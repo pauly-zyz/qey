@@ -35,3 +35,7 @@ coverage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+.next-e2e/
+test-results/
+playwright-report/
+apps/web/out/

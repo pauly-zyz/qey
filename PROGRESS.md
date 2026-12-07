@@ -108,9 +108,23 @@ submitting).
 **Decisions:** the MCP server never offers owner operations; an AI agent can only act within the
 owner's policy.
 
-## Phase 7 - Web
+## Phase 7 - Web (done)
 
-- [ ] Landing page and dashboard; Playwright tests; Vercel deployment
+- [x] Landing page: hero, 3-step how it works, WOTS+ explainer, honest limitations, SDK/MCP
+      snippets; dark, responsive (checked on desktop + Pixel 7 viewport)
+- [x] Dashboard: create vault (owner + agent keysets generated in the browser, vault address
+      predicted via CREATE2, owner backup download + confirmation REQUIRED before the create
+      transaction), policy editor, agent key file download, status (balance, keys left, remaining
+      daily limit, guardian, expiry), history (vault events), owner actions (refill with new agent
+      key file, revoke, set policy, withdraw, unfreeze) and guardian freeze
+- [x] Connected wallet (injected) only pays gas; owner key file decrypted in memory, owner leaf
+      state in IndexedDB, synced with the on-chain bitmap
+- [x] Playwright: 8 tests incl. a full create -> fund -> unlock -> withdraw flow on anvil
+      (wagmi mock connector in test mode only); vitest unit tests for the policy form; CI job
+- [x] Vercel: static export (`vercel.json` at repo root and in apps/web, security headers incl.
+      CSP), testnet chain parameters as public build env; factory address added after testnet deploy
+
+**Decisions:** D-37..D-40 in `docs/SECURITY.md`.
 
 ## Phase 8 - Hardening & testnet
 

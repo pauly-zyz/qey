@@ -94,6 +94,20 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
 - **D-29 Local policy simulation before reserving a leaf; `eth_call` simulation after signing.**
   _Why:_ predictable failures never burn keys; on-chain simulation catches the rest before broadcast.
 
+### Web dashboard (phase 7)
+
+- **D-37 Keys are generated, encrypted and used only in the browser; nothing secret is sent to a
+  server.** The site is a static export without a backend. _Why:_ no server can leak keys.
+- **D-38 The create-vault transaction is disabled until the encrypted owner backup was downloaded
+  and the user confirmed storing it.** _Why:_ losing the owner keyset makes the vault unmanageable.
+- **D-39 The connected ECDSA wallet only pays gas; it never authorizes vault funds.** The UI says
+  so explicitly. _Why:_ honest scope (no "quantum-proof" claims for the wallet or the chain).
+- **D-40 Strict security headers (CSP without third-party scripts, frame-ancestors none, no
+  referrer).** _Why:_ a static wallet UI is a phishing and XSS target; keep the surface minimal.
+  Residual risk: a compromised hosting account or supply-chain dependency could serve malicious
+  JavaScript; users handling significant value should run the dashboard locally from a verified
+  checkout.
+
 ### Relayer (phase 5)
 
 - **D-30 The relayer is untrusted for fund safety.** It cannot change a signed operation (the

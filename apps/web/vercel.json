@@ -1,0 +1,48 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm --filter @qey/sdk build && pnpm --filter @qey/web build",
+  "outputDirectory": "out",
+  "cleanUrls": true,
+  "build": {
+    "env": {
+      "NEXT_STATIC_EXPORT": "1",
+      "NEXT_DIST_DIR": "out",
+      "NEXT_PUBLIC_ELYSIUM_CHAIN_ID": "99801",
+      "NEXT_PUBLIC_ELYSIUM_RPC_URL": "https://testnet-rpc.elysium.kinetiq.xyz",
+      "NEXT_PUBLIC_ELYSIUM_EXPLORER_URL": "https://elysium.kinetiq.xyz/testnet-explorer"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+        }
+      ]
+    }
+  ]
+}

@@ -89,3 +89,30 @@ jobs:
           pnpm --filter @qey/sdk gen:vectors
           pnpm --filter @qey/sdk gen:abi
           git diff --exit-code packages/contracts/test/fixtures packages/sdk/src/abi
+
+  web-e2e:
+    name: Web (Playwright e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - run: pnpm install --frozen-lockfile
+      - name: Build contracts and SDK
+        run: pnpm --filter @qey/contracts build && pnpm --filter @qey/sdk build
+      - name: Install Chromium
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Playwright
+        working-directory: apps/web
+        run: pnpm e2e --trace off
+        env:
+          CI: "1"

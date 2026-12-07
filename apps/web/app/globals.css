@@ -1,1 +1,45 @@
 @import "tailwindcss";
+
+@theme {
+  --color-accent: #7cf3c8;
+  --color-accent-2: #8b9bff;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+.grid-bg {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(124, 243, 200, 0.12), transparent 40%),
+    radial-gradient(circle at 80% 10%, rgba(139, 155, 255, 0.14), transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    32px 32px,
+    32px 32px;
+}
+
+@utility card {
+  @apply rounded-2xl border border-white/10 bg-white/[0.03] p-6;
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 bg-accent text-neutral-950 hover:brightness-110;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 border border-white/15 text-neutral-100 hover:bg-white/5;
+}
+@utility btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 border border-red-400/40 text-red-300 hover:bg-red-500/10;
+}
+@utility input {
+  @apply w-full rounded-lg border border-white/15 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-accent focus:outline-none;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium tracking-wide text-neutral-400 uppercase;
+}

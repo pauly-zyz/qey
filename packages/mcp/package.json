@@ -1,0 +1,25 @@
+{
+  "name": "@qey/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "MCP server that lets AI agents operate a QEY Agent Vault.",
+  "type": "module",
+  "bin": {
+    "qey-mcp": "./dist/index.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@qey/sdk": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "qey",
+  "version": "0.0.0",
+  "private": true,
+  "description": "QEY - Quantum keys for AI agents. Hash-based (WOTS+) authorized smart-contract vaults on Elysium.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --workspace-concurrency=1 run build",
+    "test": "pnpm -r run test",
+    "lint": "eslint . && prettier --check . && pnpm --filter @qey/web run lint && pnpm --filter @qey/contracts run lint",
+    "format": "prettier --write . && pnpm --filter @qey/contracts run format",
+    "typecheck": "pnpm -r run typecheck",
+    "clean": "pnpm -r run clean"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.19.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

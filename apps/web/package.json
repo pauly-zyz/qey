@@ -1,0 +1,31 @@
+{
+  "name": "@qey/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "clean": "rm -rf .next"
+  },
+  "dependencies": {
+    "@qey/sdk": "workspace:*",
+    "@tanstack/react-query": "^5.108.6",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.10",
+    "wagmi": "^3.7.12"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint-config-next": "^16.5.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

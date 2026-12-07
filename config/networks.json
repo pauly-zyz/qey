@@ -1,0 +1,27 @@
+{
+  "$comment": "Network parameters for Elysium. Values marked verified=false have NOT been confirmed against official Kinetiq documentation and MUST be verified before any deployment. Runtime code reads RPC URLs from environment variables; this file is the reviewed source of chain metadata.",
+  "elysiumTestnet": {
+    "chainId": 99801,
+    "name": "Elysium Testnet",
+    "nativeCurrency": { "name": "HYPE", "symbol": "HYPE", "decimals": 18 },
+    "rpcUrlEnv": "ELYSIUM_TESTNET_RPC_URL",
+    "explorerUrlEnv": "ELYSIUM_TESTNET_EXPLORER_URL",
+    "parentChain": { "name": "HyperEVM Testnet", "chainId": 998 },
+    "verified": false,
+    "sources": [
+      "https://docs.chainstack.com/docs/elysium-tooling (third-party)",
+      "https://www.alchemy.com/rpc/elysium-testnet (third-party)"
+    ],
+    "notes": "viem's built-in 'elysiumTestnet' (chain 1338) is an unrelated chain. Always define this chain manually."
+  },
+  "elysiumMainnet": {
+    "chainId": 99901,
+    "name": "Elysium",
+    "nativeCurrency": { "name": "HYPE", "symbol": "HYPE", "decimals": 18 },
+    "rpcUrlEnv": "ELYSIUM_MAINNET_RPC_URL",
+    "explorerUrlEnv": "ELYSIUM_MAINNET_EXPLORER_URL",
+    "verified": false,
+    "sources": ["third-party report only; no official mainnet parameters found as of 2026-12-07"],
+    "notes": "Do not deploy until chain ID, RPC and explorer are confirmed from official Kinetiq docs and the owner approves."
+  }
+}

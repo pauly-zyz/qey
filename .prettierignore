@@ -1,0 +1,10 @@
+node_modules
+dist
+.next
+out
+cache
+coverage
+broadcast
+pnpm-lock.yaml
+packages/contracts/lib
+*.sol

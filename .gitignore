@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Foundry
+packages/contracts/out/
+packages/contracts/cache/
+packages/contracts/broadcast/*/31337/
+packages/contracts/broadcast/**/dry-run/
+
+# Secrets - NEVER commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+keysets/
+*.keyset.json
+*.secret.json
+
+# Tooling
+coverage/
+.turbo/
+.vercel/
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

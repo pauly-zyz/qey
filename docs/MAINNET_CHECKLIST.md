@@ -1,0 +1,73 @@
+# Mainnet checklist (Elysium, chain 99901)
+
+**No mainnet deployment happens without the project owner's explicit, written approval.** The deploy
+script refuses chain 99901 unless `QEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL` is set, the admin
+is a contract (multisig), the guarded-launch caps are finite, and no test token is deployed.
+
+## A. Decisions the owner must make (blocking)
+
+- [ ] $QEY: supply, allocation, vesting and launch venue (`docs/TOKENOMICS.md`, [ISI OLEH CHOKY]).
+      The token is NOT deployed by `Deploy.s.sol` on mainnet; `FeeManager.setQeyPricing` is a
+      timelocked call made later.
+- [ ] Fees: create fee and refill fee in HYPE (hard caps 2 HYPE / 1 HYPE), $QEY discount (max 50 %).
+- [ ] Fee recipients: treasury address and buyback/burn receiver.
+- [ ] Multisig signers and threshold (recommended: Safe, 3-of-5, hardware wallets, signers in
+      different locations).
+- [ ] Guarded-launch caps: max HYPE per vault (script allows at most 100) and max number of vaults.
+- [ ] Auditor selected and audit completed (scope: `docs/AUDIT_SCOPE.md`); all high/medium findings fixed.
+- [ ] Domain for the dashboard and relayer (for example `app.<domain>` and `relayer.<domain>`).
+- [ ] Bug bounty program (platform, rewards) and a security contact address.
+- [ ] Legal review of token and fee mechanics for the target jurisdictions.
+
+## B. Before deployment
+
+- [ ] Testnet: public deployment done, `deployments/testnet.json` committed, contracts verified,
+      e2e report attached (`docs/TESTNET_REPORT.md`), relayer soak test of at least 7 days.
+- [ ] Re-confirm network facts from the official Kinetiq docs on deployment day: chain ID 99901,
+      RPC, explorer, ArbOS version supports `cancun` opcodes (PUSH0, MCOPY, TSTORE).
+- [ ] Safe multisig created on Elysium mainnet (Safe 1.3.0 L2 singleton and proxy factory exist at
+      the canonical addresses; verify on the explorer). Record the address in `QEY_ADMIN`.
+- [ ] Deployer: fresh hardware-wallet account, funded with about 0.05 HYPE (dry-run estimate 12.9 M
+      gas; check the current gas price). It has no privileges after deployment.
+- [ ] Release commit tagged; CI green on that commit; audit report references the same commit.
+- [ ] Dry run against mainnet state (no `--broadcast`), output reviewed by two people.
+
+## C. Deployment command (requires owner approval, run by the owner)
+
+```bash
+cd packages/contracts
+export QEY_ADMIN=<SAFE_ADDRESS> QEY_TREASURY=<TREASURY> QEY_BUYBACK_RECEIVER=<BUYBACK>
+export QEY_CREATE_FEE_WEI=<FEE> QEY_REFILL_FEE_WEI=<FEE> QEY_RELAYER_MIN_STAKE_WEI=<STAKE>
+export QEY_MAX_VAULT_BALANCE_WEI=<CAP> QEY_MAX_VAULTS=<N> QEY_TIMELOCK_DELAY=172800
+export QEY_DEPLOY_TEST_TOKEN=false QEY_DEPLOYMENTS_FILE=../../deployments/mainnet.json
+# 1. dry run (no broadcast):
+forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --ledger --sender <DEPLOYER>
+# 2. only after written approval:
+QEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL \
+forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --ledger --sender <DEPLOYER> --broadcast --slow
+```
+
+## D. Right after deployment
+
+- [ ] Verify every contract on the explorer (procedure in `docs/TESTNET_REPORT.md`).
+- [ ] Check on-chain: `FeeManager.owner() == timelock`, `FeeManager.factory() == VaultFactory`,
+      `VaultFactory.owner() == Safe`, timelock `getMinDelay() >= 172800`, the proposer/executor role
+      is held by the Safe only, and the deployer holds no role.
+- [ ] Commit `deployments/mainnet.json`.
+- [ ] Relayer: mainnet config (`apps/relayer/deploy/`), hot wallet funded with a small float,
+      alert webhook tested, `/v1/health` monitored.
+- [ ] Web: set `NEXT_PUBLIC_ELYSIUM_*` to mainnet values and `NEXT_PUBLIC_QEY_FACTORY` in Vercel
+      (production environment only); keep a testnet preview.
+- [ ] Create a first vault with a small amount, run the e2e flow manually with tiny amounts.
+- [ ] Publish addresses and the audit report; announce the guarded-launch caps.
+
+## E. Raising caps (after a stable period)
+
+The Safe calls `VaultFactory.setGuardedLaunch(maxVaultNativeBalance, maxVaults)` directly
+(no timelock, so caps can also be lowered quickly in an incident). Fee changes go through the
+timelock: Safe → `TimelockController.schedule(...)` → wait 48 h → `execute(...)`.
+
+```bash
+cast calldata "setGuardedLaunch(uint256,uint256)" <newCapWei> <newMaxVaults>
+cast calldata "setFees(uint256,uint256)" <createWei> <refillWei>   # target: FeeManager, via timelock
+```

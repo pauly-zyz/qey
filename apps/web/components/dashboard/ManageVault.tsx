@@ -78,6 +78,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
   const [refillHeight, setRefillHeight] = useState(7);
   const [refillPass, setRefillPass] = useState("");
   const [revokeId, setRevokeId] = useState("");
+  const [rotatePass, setRotatePass] = useState("");
   const [wdTo, setWdTo] = useState("");
   const [wdAmount, setWdAmount] = useState("");
   const [wdToken, setWdToken] = useState("");
@@ -284,6 +285,33 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
     });
   }
 
+  async function rotateOwner() {
+    if (rotatePass.length < MIN_PASSPHRASE_LENGTH)
+      return setError(`New owner passphrase must be at least ${MIN_PASSPHRASE_LENGTH} characters.`);
+    const cur = owner;
+    await ownerAction("Rotate owner keyset", async (c) => {
+      const nextId = await c.nextKeysetId();
+      setBusy("Generating the new owner keyset…");
+      await nextFrame();
+      const height = Math.round(Math.log2(c.keyset.size));
+      const ks = Keyset.generate({
+        chainId: BigInt(publicClient!.chain!.id),
+        vault: c.vault,
+        keysetId: nextId,
+        height,
+      });
+      const file = await encryptKeyset(ks, "owner", rotatePass, { scryptN: publicConfig.scryptN });
+      // The new backup is downloaded BEFORE the rotation is submitted.
+      downloadJson(`qey-owner-${c.vault.slice(0, 10)}-ks${nextId}.keyset.json`, file);
+      setBusy("Rotate: signing with a one-time owner key…");
+      const r = await c.rotateOwnerKeyset({ root: ks.info.root, height, expectedKeysetId: nextId });
+      await cur?.state.close();
+      setOwner(null);
+      setRotatePass("");
+      return r;
+    });
+  }
+
   async function freeze() {
     if (!wallet || !publicClient || !vault) return;
     setError(null);
@@ -433,6 +461,28 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
                 </button>
               </>
             )}
+            {owner ? (
+              <div className="border-t border-white/10 pt-4">
+                <h4 className="mb-2 font-medium">Rotate owner keyset</h4>
+                <p className="mb-3 text-xs text-neutral-500">
+                  Replaces the owner keys (if the backup may be compromised or keys run low). The
+                  new encrypted backup downloads first; the old one stops working.
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    className="input"
+                    type="password"
+                    placeholder="new owner passphrase"
+                    value={rotatePass}
+                    onChange={(e) => setRotatePass(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                  <button className="btn-ghost" onClick={rotateOwner} disabled={!!busy}>
+                    Rotate
+                  </button>
+                </div>
+              </div>
+            ) : null}
             <div className="border-t border-white/10 pt-4">
               <h4 className="mb-2 font-medium">Guardian</h4>
               <p className="mb-3 text-xs text-neutral-500">

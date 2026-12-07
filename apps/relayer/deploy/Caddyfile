@@ -1,0 +1,18 @@
+# TLS reverse proxy in front of the relayer (automatic HTTPS via Let's Encrypt).
+# Replace relayer.example.com with the real domain (owner decision).
+relayer.example.com {
+	encode gzip
+	# Only the public API; /metrics stays internal (scrape it on the private network).
+	@public path /health /v1/*
+	handle @public {
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle {
+		respond 404
+	}
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}

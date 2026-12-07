@@ -146,6 +146,18 @@ owner's policy.
 via the timelock as before). Verification procedure documented (explorer API not reachable from
 CI).
 
-## Phase 9 - Mainnet readiness (no deploy)
+## Phase 9 - Mainnet readiness (done, NOT deployed)
 
-- [ ] Guarded-launch deploy script, multisig + timelock, MAINNET_CHECKLIST.md, deploy configs, public docs, INCIDENT_RUNBOOK.md, marketing drafts
+- [x] Guarded-launch deploy: `Deploy.s.sol` mainnet guards (explicit confirmation env, multisig
+      admin must be a contract, per-vault cap <= 100 HYPE, finite vault count, no test token)
+- [x] Multisig + timelock: Safe as timelock proposer/executor (48 h) and factory owner; deployer
+      keeps no role; cap and fee change procedures in docs/MAINNET_CHECKLIST.md
+- [x] docs/MAINNET_CHECKLIST.md with owner decisions, pre-flight, exact commands, post-deploy checks
+- [x] Relayer deploy config (`apps/relayer/deploy/`: Caddyfile, mainnet env example, runbook);
+      web production env example (`apps/web/production.env.example`)
+- [x] Public docs: QUICKSTART_USER, QUICKSTART_DEV, FAQ, RECOVERY; docs/README index
+- [x] docs/INCIDENT_RUNBOOK.md (severity, levers and limits, playbooks)
+- [x] marketing/ X drafts (launch thread, explainers, token posts with [ISI OLEH CHOKY])
+- [x] Dashboard: owner keyset rotation (new backup downloaded before submitting)
+
+**Not done, by rule (needs owner approval):** mainnet deployment, token launch, public posts.

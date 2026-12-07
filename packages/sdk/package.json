@@ -1,6 +1,6 @@
 {
   "name": "@qey/sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "description": "TypeScript SDK for QEY Agent Vaults: WOTS+ keysets, Merkle proofs, signed operations.",
@@ -11,23 +11,30 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "bin"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "clean": "rm -rf dist",
-    "gen:vectors": "tsx scripts/gen-vectors.ts"
+    "gen:vectors": "tsx scripts/gen-vectors.ts",
+    "gen:abi": "tsx scripts/gen-abi.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.0",
     "viem": "^2.58.10"
   },
   "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
     "tsx": "^4.23.15"
   }
 }

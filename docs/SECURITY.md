@@ -80,6 +80,20 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
 - **D-24 RelayerRegistry has no slashing in v1** and does not gate vault access. _Why:_ vaults stay
   permissionless; staking is for discovery and reward sharing only.
 
+- **D-25 Key files: AES-256-GCM, scrypt (N=2^17, r=8, p=1, min N=2^14), passphrase >= 12 chars,
+  metadata bound as AAD; cached leaf public keys re-verified against the root.** _Why:_ standard,
+  dependency-light construction; metadata swaps and cache tampering are detected.
+- **D-26 A leaf is durably reserved (fsync / committed IndexedDB transaction) before signing and is
+  never released**, even if signing, simulation or submission fails. _Why:_ WOTS+ is one-time; two
+  signatures with one leaf would enable forgeries.
+- **D-27 Exclusive per-key-file lock** (O_EXCL lock file / Web Locks). Stale locks are only taken
+  over when the owning PID is dead on the same host. _Why:_ two processes sharing a key file could
+  reserve the same leaf.
+- **D-28 The SDK cross-checks the vault-computed digest against its own before signing.** _Why:_
+  catches wrong chain, wrong vault or contract/SDK version drift before a leaf is spent.
+- **D-29 Local policy simulation before reserving a leaf; `eth_call` simulation after signing.**
+  _Why:_ predictable failures never burn keys; on-chain simulation catches the rest before broadcast.
+
 ## Static analysis (Slither 0.11.6)
 
 Run `cd packages/contracts && slither . --fail-low` (config in `slither.config.json`, also in CI).

@@ -67,11 +67,16 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 
 **Decisions:** D-19..D-24 in `docs/SECURITY.md`.
 
-## Phase 4 - SDK + anti-reuse state manager
+## Phase 4 - SDK + anti-reuse state manager (done)
 
-- [ ] Encrypted key files (AES-256-GCM + scrypt), QeyClient, owner tools
-- [ ] Atomic leaf reservation (file / IndexedDB) before signing, bitmap sync, process lock, < 20% warning
-- [ ] Concurrency and crash tests
+- [x] `generateKeyset`, encrypted key files (AES-256-GCM + scrypt, AAD-bound metadata)
+- [x] `QeyClient` (getStatus, simulate, transfer, call), `OwnerClient` (all owner ops), `createVaultArgs`, `predictVaultAddress`
+- [x] Relayer API types + `RelayerClient`; relayer and direct submitters
+- [x] `LeafStateManager` with file / IndexedDB / memory backends: durable reservation before signing, never released, on-chain bitmap sync, exclusive lock, < 20% warning
+- [x] Tests: 38 (key files, concurrency, SIGKILL crash, multi-process lock, IndexedDB, 8 end-to-end tests on anvil against the real contracts)
+- [x] ABIs generated from Foundry artifacts (CI checks they are current); docs/SDK.md
+
+**Decisions:** D-25..D-29 in `docs/SECURITY.md`.
 
 ## Phase 5 - Relayer
 

@@ -10,3 +10,4 @@ packages/contracts/lib
 *.sol
 packages/contracts/snapshots
 packages/contracts/test/fixtures
+packages/sdk/src/abi

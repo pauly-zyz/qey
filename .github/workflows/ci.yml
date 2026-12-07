@@ -72,10 +72,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Lint
         run: pnpm lint
-      - name: Typecheck
-        run: pnpm typecheck
       - name: Build
         run: pnpm build
+      - name: Typecheck
+        run: pnpm typecheck
       - name: Test
         run: pnpm test
       - name: Cross-implementation fuzz (Solidity <-> TypeScript via FFI)

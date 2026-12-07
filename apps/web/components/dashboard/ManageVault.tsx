@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAccount, usePublicClient, useWalletClient } from "wagmi";
 import {
-  formatEther,
   getAddress,
   isAddress,
   parseEther,
@@ -30,6 +29,7 @@ import {
 } from "@qey/sdk";
 import { publicConfig } from "@/lib/config";
 import { downloadJson, nextFrame } from "@/lib/download";
+import { formatHype } from "@/lib/format";
 import { defaultPolicyForm, toPolicyInput, type PolicyForm } from "@/lib/policy-form";
 import { PolicyEditor } from "./PolicyEditor";
 import { AddressLink, Field, Notice, TxLink, errMsg } from "./ui";
@@ -365,7 +365,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
 
       {status && vault ? (
         <div className="grid gap-4 md:grid-cols-4" data-testid="vault-status">
-          <Stat label="Balance" value={`${formatEther(status.balance)} HYPE`} />
+          <Stat label="Balance" value={`${formatHype(status.balance)} HYPE`} />
           <Stat
             label="Agent keys left"
             value={
@@ -376,8 +376,8 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
           />
           <Stat
             label="Remaining today"
-            value={`${formatEther(status.hypeRemaining)} HYPE`}
-            sub={`daily ${formatEther(status.hypeDaily)} · per tx ${formatEther(status.hypeMaxPerTx)}`}
+            value={`${formatHype(status.hypeRemaining)} HYPE`}
+            sub={`daily ${formatHype(status.hypeDaily)} · per tx ${formatHype(status.hypeMaxPerTx)}`}
           />
           <Stat
             label="Owner keys left"
@@ -414,7 +414,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
                   ? "never"
                   : new Date(Number(status.expiry) * 1000).toLocaleString()}
               </span>
-              <span>Max relayer fee: {formatEther(status.maxRelayerFee)} HYPE</span>
+              <span>Max relayer fee: {formatHype(status.maxRelayerFee)} HYPE</span>
             </div>
           </div>
         </div>

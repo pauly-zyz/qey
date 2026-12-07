@@ -165,4 +165,10 @@ CI).
 - [x] marketing/ X drafts (launch thread, explainers, token posts with [ISI OLEH CHOKY])
 - [x] Dashboard: owner keyset rotation (new backup downloaded before submitting)
 
-**Not done, by rule (needs owner approval):** mainnet deployment, token launch, public posts.
+- [x] **Mainnet deployment (owner approved, 2026-12-07):** Safe 1-of-1 admin, timelock 48 h,
+      registry, fee manager, factory (`deployments/mainnet.json`); on-chain role checks passed;
+      mainnet-fork e2e and tiny-amount mainnet smoke test passed; fee distribution verified;
+      dashboard configured with the mainnet factory. Details: docs/MAINNET_REPORT.md.
+
+**Open (owner):** add Safe signers + raise threshold (D-42), explorer source verification, audit,
+public relayer hosting, $QEY token decisions and launch, public posts.

@@ -60,6 +60,8 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
 - Docs: `https://elysium.kinetiq.xyz/docs/<page>.md` (markdown versions). Safe 1.3.0, Multicall3,
   Permit2, CREATE2 deployer are at their usual addresses. ERC-4337 EntryPoint v0.6-v0.9 bytecode
   exists at canonical addresses on testnet, but no official bundler/paymaster is documented.
+- QEY mainnet deployment (2026-12-07): `deployments/mainnet.json` (VaultFactory
+  `0xe04a56E5696fcA50b899387335ECf1beFecdB9d9`, admin Safe `0x63a4AFC537CbD8310282e97cd658B34cC71d52d2`).
 - RPC URLs, chain IDs and explorer URLs live in `config/networks.json` and `.env` (see
   `.env.example`). viem's built-in `elysiumTestnet` (chain 1338) is an UNRELATED chain.
 - Cloud environment "qey" allows the Kinetiq/Elysium hosts above.

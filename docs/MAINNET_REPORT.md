@@ -1,7 +1,8 @@
 # Mainnet report (Elysium, chain 99901)
 
-Status: **not deployed yet**. This file collects the pre-deployment evidence that replaces the
-public testnet phase (D-41) and, after deployment, the addresses and smoke-test transactions.
+Status: **deployed 2026-12-07 (guarded launch), unaudited.** This file collects the pre-deployment
+evidence that replaces the public testnet phase (D-41), the addresses and the smoke-test
+transactions.
 
 ## Network check (2026-12-07)
 
@@ -33,8 +34,51 @@ vault, 50 vaults, no test token.
 
 ## Deployment
 
-_Pending: Safe address, deployer funding and broadcast._
+Block 19,251,972. Machine-readable: [`deployments/mainnet.json`](../deployments/mainnet.json).
+
+| Contract                        | Address                                      |
+| ------------------------------- | -------------------------------------------- |
+| VaultFactory                    | `0xe04a56E5696fcA50b899387335ECf1beFecdB9d9` |
+| FeeManager                      | `0x010a90bE9B8E778048A2EE1A0132413F37205b63` |
+| RelayerRegistry                 | `0xb1bFfa2f0129A182018500F097984EAF40E27DAb` |
+| TimelockController (48 h)       | `0x398efa2689f3EDB9Ac9050b77951a050Af8f902e` |
+| Admin Safe 1.3.0 (1-of-1)       | `0x63a4AFC537CbD8310282e97cd658B34cC71d52d2` |
+| Safe owner (project owner)      | `0x4b08C1DbE28e4e260037299e8cb4B34c7FBe2195` |
+| Deployer (no role after deploy) | `0x22c918820d1F81782f43C763efcd9E2d10495bB4` |
+
+Parameters: create fee 0.01 HYPE, refill fee 0.005 HYPE, relayer min stake 1 HYPE, max 1 HYPE per
+vault, max 50 vaults, split 50 % buyback / 30 % treasury / 20 % relayer pool, treasury and
+buyback receiver = Safe, no test token. Safe created with tx
+`0x705d01ae4ddb65919c374dc45f6a7480e0173b7d114987f2b2554d78de2061d8`.
+
+Post-deploy checks (all ✅): `FeeManager.owner() == timelock`, `FeeManager.factory() ==
+VaultFactory`, `VaultFactory.owner() == Safe`, `getMinDelay() == 172800`, proposer / executor /
+canceller roles held by the Safe only, `DEFAULT_ADMIN_ROLE` held by the timelock itself only, the
+deployer holds no role.
+
+Explorer source verification: not done from CI/this environment (the explorer is behind a bot
+checkpoint). Procedure in `TESTNET_REPORT.md`; to be run by the owner.
+
+An earlier Safe `0x2B11ebC29271C754B1628Ff4652DCf3921B3bd6b` (owner `0x58eA…EC1F`) was created
+by mistake and is not used by the protocol.
 
 ## Smoke test on mainnet (tiny amounts)
 
-_Pending._
+`QEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL pnpm --filter @qey/sdk e2e` with the deployer as payer
+and guardian. Full transaction list: [`deployments/mainnet-e2e.json`](../deployments/mainnet-e2e.json).
+
+| Step                                                      | Result / tx                                                              |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Create vault `0x859E8D5371FFc78e6ABa4c510DA8E6C3d52492dc` | ✅ 3,435,808 gas, `0xdee42e70…c61ca9`                                    |
+| Fund 0.02 HYPE                                            | ✅ `0x607d9638…4aaa`                                                     |
+| 16 agent transfers until exhausted                        | ✅ avg 235,252 gas, max 283,982 gas                                      |
+| Exhausted keyset rejected                                 | ✅                                                                       |
+| Refill (fee 0.005 HYPE)                                   | ✅ `0xf9c6a62a…0061`                                                     |
+| Over-limit rejected (local and on-chain)                  | ✅                                                                       |
+| Guardian freeze blocks agent                              | ✅ `0xfb4fba27…ef9f4d`                                                   |
+| Owner unfreeze, agent works again                         | ✅ `0x9b0733bd…588d9d`                                                   |
+| Owner withdraw                                            | ✅ `0x07b6df75…015717`                                                   |
+| `FeeManager.distribute()`                                 | ✅ 0.012 HYPE to the Safe, 0.003 HYPE to the registry, `0xec4afb77…edef` |
+
+Dashboard (static build with mainnet config) loads the smoke-test vault's status and full event
+history from the public RPC.

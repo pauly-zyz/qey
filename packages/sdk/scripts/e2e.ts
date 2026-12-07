@@ -76,7 +76,11 @@ async function main() {
   const chainId = await probe.getChainId();
   if (chainId !== Number(dep.chainId))
     throw new Error(`RPC chain ${chainId} != deployment chain ${dep.chainId}`);
-  if (chainId === 99901) throw new Error("refusing to run the e2e script on mainnet");
+  // Mainnet only as an owner-approved smoke test with tiny amounts (MAINNET_CHECKLIST.md, section D).
+  if (chainId === 99901 && process.env.QEY_E2E_ALLOW_MAINNET !== "I_HAVE_OWNER_APPROVAL")
+    throw new Error(
+      "refusing to run on mainnet without QEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL",
+    );
   const chain = defineElysiumChain({ chainId, name: `chain-${chainId}`, rpcUrl, testnet: true });
   const publicClient = createPublicClient({
     chain,

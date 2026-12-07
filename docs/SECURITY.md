@@ -119,6 +119,18 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   mainnet, with real but capped funds. The contracts remain unaudited until an audit is published;
   UI and docs keep saying so.
 
+- **D-42 (2026-12-07) Launch admin is a Safe 1-of-1 owned by the project owner's wallet.** The
+  checklist recommends 3-of-5 hardware signers; the owner provided one address. _Risk:_ the protocol
+  admin path (guarded-launch caps immediately, fees after 48 h) depends on one ECDSA key. Vault
+  funds are NOT affected: vaults have no admin. _Mitigation / to do:_ add signers and raise the
+  threshold through the Safe (`addOwnerWithThreshold`) before raising caps.
+- **D-43 The mainnet deployer was a fresh hot key inside the build environment** (owner approved),
+  not a hardware wallet. It holds no role after deployment (verified on-chain); the remaining
+  balance is returned to the owner. _Why acceptable:_ deployment correctness was verified on-chain
+  afterwards and the key controls nothing.
+- **D-44 The e2e script runs on mainnet only with `QEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL`**
+  and tiny amounts. _Why:_ keeps accidental mainnet runs impossible.
+
 ### Relayer (phase 5)
 
 - **D-30 The relayer is untrusted for fund safety.** It cannot change a signed operation (the

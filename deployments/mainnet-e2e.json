@@ -1,0 +1,56 @@
+{
+  "chainId": 99901,
+  "factory": "0xe04a56E5696fcA50b899387335ECf1beFecdB9d9",
+  "payer": "0x22c918820d1F81782f43C763efcd9E2d10495bB4",
+  "steps": [
+    {
+      "name": "create vault",
+      "vault": "0x859E8D5371FFc78e6ABa4c510DA8E6C3d52492dc",
+      "tx": "0xdee42e705ce32d1106b302ec1ff80734e053f2b55eee5534be40f72eb6c61ca9",
+      "gasUsed": "3435808",
+      "createFee": "10000000000000000"
+    },
+    {
+      "name": "fund vault",
+      "amount": "0.02",
+      "tx": "0x607d9638d9d63b28e5a775a04a21bafd5e8d9d3f0c2c713179433d7b16e34aaa"
+    },
+    {
+      "name": "agent transactions until exhausted",
+      "count": 16,
+      "avgGasUsed": "235252",
+      "maxGasUsed": "283982"
+    },
+    {
+      "name": "exhausted keyset rejected",
+      "reason": "no unused keys left in this key file (owner must refill)"
+    },
+    {
+      "name": "refill and transact with the new keyset",
+      "keysetId": "3",
+      "tx": "0xf9c6a62a7eab568ab958bc88e126dde68b52fce40333d327bcde14413e9d0061",
+      "refillFee": "5000000000000000"
+    },
+    {
+      "name": "over-limit rejected (local + on-chain)",
+      "onchain": "The contract function \"executeAgentOp\" reverted."
+    },
+    {
+      "name": "guardian freeze blocks the agent",
+      "tx": "0xfb4fba27a56c8e6d5c6a019dd43a17c966fe4cf9d532bf9956f05a9e84ef9f4d",
+      "reason": "vault is frozen by the guardian"
+    },
+    {
+      "name": "owner unfreeze; agent works again",
+      "tx": "0x9b0733bdbdc46e30cb9d7fc40ec0380a300d77943f2b2c4d0d081f9a7c588d9d"
+    },
+    {
+      "name": "owner withdraw",
+      "amount": "0.014739999999999999",
+      "tx": "0x07b6df755e01094ee3220bc051d00b4e519365b99c55c95e537a7fb59c015717"
+    }
+  ],
+  "totalCostHype": "0.019456990747950001",
+  "recipientReceived": "0.000260000000000001",
+  "finishedAt": "2026-12-07T12:24:00.732Z"
+}

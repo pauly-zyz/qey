@@ -1,0 +1,16 @@
+{
+  "admin": "0x63a4AFC537CbD8310282e97cd658B34cC71d52d2",
+  "chainId": 99901,
+  "createFeeWei": 10000000000000000,
+  "deployedAtBlock": 19251972,
+  "deployer": "0x22c918820d1F81782f43C763efcd9E2d10495bB4",
+  "feeManager": "0x010a90bE9B8E778048A2EE1A0132413F37205b63",
+  "maxVaultBalanceWei": 1000000000000000000,
+  "maxVaults": 50,
+  "refillFeeWei": 5000000000000000,
+  "relayerRegistry": "0xb1bFfa2f0129A182018500F097984EAF40E27DAb",
+  "testToken": "0x0000000000000000000000000000000000000000",
+  "timelock": "0x398efa2689f3EDB9Ac9050b77951a050Af8f902e",
+  "timelockDelay": 172800,
+  "vaultFactory": "0xe04a56E5696fcA50b899387335ECf1beFecdB9d9"
+}

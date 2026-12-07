@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "qey": {
+      "command": "node",
+      "args": ["/absolute/path/to/qey/packages/mcp/dist/index.js"],
+      "env": {
+        "QEY_KEY_FILE": "/absolute/path/to/agent.keyset.json",
+        "QEY_PASSPHRASE_FILE": "/absolute/path/to/agent.passphrase",
+        "QEY_RPC_URL": "https://testnet-rpc.elysium.kinetiq.xyz",
+        "QEY_CHAIN_ID": "99801",
+        "QEY_RELAYER_URL": "https://relayer.example.invalid",
+        "QEY_EXPLORER_URL": "https://elysium.kinetiq.xyz/testnet-explorer"
+      }
+    }
+  }
+}

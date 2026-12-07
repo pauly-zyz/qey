@@ -1,0 +1,38 @@
+# Example deployment of the QEY relayer. Copy to docker-compose.yml and adjust.
+# Run from the repository root:  docker compose -f apps/relayer/docker-compose.example.yml up -d
+#
+# Secrets:
+#   ./secrets/relayer.key  - hot-wallet private key (0x + 64 hex), chmod 600, owned by uid 1000.
+#                            Keep only a small HYPE float on it; it pays gas, never holds user funds.
+services:
+  relayer:
+    build:
+      context: ../..
+      dockerfile: apps/relayer/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    ports:
+      - "127.0.0.1:8787:8787" # put a TLS reverse proxy in front; do not expose directly
+    environment:
+      RELAYER_RPC_URL: ${RELAYER_RPC_URL:-https://testnet-rpc.elysium.kinetiq.xyz}
+      RELAYER_CHAIN_ID: ${RELAYER_CHAIN_ID:-99801}
+      RELAYER_FACTORY: ${RELAYER_FACTORY:?set the VaultFactory address}
+      RELAYER_PRIVATE_KEY_FILE: /run/secrets/relayer_key
+      RELAYER_CORS_ORIGINS: ${RELAYER_CORS_ORIGINS:-}
+      RELAYER_API_KEYS: ${RELAYER_API_KEYS:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      MIN_BALANCE_WEI: ${MIN_BALANCE_WEI:-500000000000000000}
+      LOG_LEVEL: info
+    secrets: [relayer_key]
+    volumes:
+      - relayer-data:/data
+    tmpfs: ["/tmp"]
+
+secrets:
+  relayer_key:
+    file: ./secrets/relayer.key
+
+volumes:
+  relayer-data:

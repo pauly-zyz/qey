@@ -94,6 +94,30 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
 - **D-29 Local policy simulation before reserving a leaf; `eth_call` simulation after signing.**
   _Why:_ predictable failures never burn keys; on-chain simulation catches the rest before broadcast.
 
+### Relayer (phase 5)
+
+- **D-30 The relayer is untrusted for fund safety.** It cannot change a signed operation (the
+  digest covers target, value, data, deadline and `maxRelayerFee`), and the vault caps its
+  reimbursement by both the signed cap and the policy `maxRelayerFee`. A malicious relayer can at
+  worst refuse or delay service or take the full fee cap. _Why:_ keeps the trust boundary at the
+  vault; users can switch relayers or submit directly.
+- **D-31 Simulate from the relayer's own address with the exact fee before accepting, and again
+  before broadcasting; deterministic reverts are never retried.** _Why:_ the hot wallet does not
+  pay for transactions that would revert, and attackers cannot drain it with invalid signatures.
+- **D-32 Only vaults registered in the configured `VaultFactory` are served.** _Why:_ a fake
+  "vault" contract could pass simulation and then behave differently, or simply waste gas.
+- **D-33 Hot-wallet key from a mode-600 file only (never an env var, never logged); balance
+  monitor with alert webhook; requests refused below a hard floor.** _Why:_ env vars leak through
+  process listings and crash dumps; a drained relayer should fail closed and loudly.
+- **D-34 Serial submission with a local nonce counter, resync on nonce errors.** _Why:_ simplest
+  correct nonce handling; throughput is bounded by 100 ms blocks, which is ample for v1.
+- **D-35 Abuse limits: global IP rate limit, per-vault ops/minute limit, 64 KiB body limit,
+  16 KiB calldata limit, gas cap per op, optional bearer API keys (constant-time compare), CORS
+  off by default.** _Why:_ the endpoint is public and each accepted op costs the operator gas.
+- **D-36 One record per (vault, keysetId, leafIndex) in the relayer DB.** _Why:_ duplicate
+  submissions of the same leaf are rejected before any gas is spent; the vault bitmap remains the
+  authoritative replay protection.
+
 ## Static analysis (Slither 0.11.6)
 
 Run `cd packages/contracts && slither . --fail-low` (config in `slither.config.json`, also in CI).

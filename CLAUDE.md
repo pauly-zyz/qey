@@ -50,14 +50,19 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
    docs/MAINNET_CHECKLIST.md, relayer & web deploy config, public docs (quickstarts, FAQ, recovery),
    docs/INCIDENT_RUNBOOK.md, marketing drafts in marketing/ (token numbers marked [ISI OLEH CHOKY]).
 
-## Networks (verify before use - never hard-code in source)
+## Networks (verified 2026-12-07 from official Kinetiq docs - never hard-code in source)
 
-- Elysium mainnet: chain ID 99901 (third-party source only, UNVERIFIED), gas token HYPE.
-- Elysium testnet: chain ID 99801 (Chainstack/Alchemy docs, UNVERIFIED against official Kinetiq
-  docs), HYPE from faucet or bridged from HyperEVM testnet (chain 998).
+- Elysium mainnet: chain ID **99901**, public RPC `https://rpc.elysium.kinetiq.xyz`, explorer
+  `elysium.kinetiq.xyz/explorer`, settles to HyperEVM (999). Gas token HYPE. ArbOS 61.
+- Elysium testnet: chain ID **99801** (also confirmed via eth_chainId), RPC
+  `https://testnet-rpc.elysium.kinetiq.xyz`, explorer `elysium.kinetiq.xyz/testnet-explorer`,
+  settles to HyperEVM testnet (998). HYPE via faucet or bridge.
+- Docs: `https://elysium.kinetiq.xyz/docs/<page>.md` (markdown versions). Safe 1.3.0, Multicall3,
+  Permit2, CREATE2 deployer are at their usual addresses. ERC-4337 EntryPoint v0.6-v0.9 bytecode
+  exists at canonical addresses on testnet, but no official bundler/paymaster is documented.
 - RPC URLs, chain IDs and explorer URLs live in `config/networks.json` and `.env` (see
-  `.env.example`), never in library code. viem's built-in `elysiumTestnet` (chain 1338) is an
-  UNRELATED chain - do not use it.
+  `.env.example`). viem's built-in `elysiumTestnet` (chain 1338) is an UNRELATED chain.
+- Cloud environment "qey" allows the Kinetiq/Elysium hosts above.
 
 ## Stack / layout
 

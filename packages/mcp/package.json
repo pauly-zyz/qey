@@ -1,6 +1,6 @@
 {
   "name": "@qey/mcp",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "description": "MCP server that lets AI agents operate a QEY Agent Vault.",
@@ -20,6 +20,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@qey/sdk": "workspace:*",
+    "viem": "^2.58.10",
     "zod": "^4.6.7"
   }
 }

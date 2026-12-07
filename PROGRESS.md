@@ -23,11 +23,9 @@ Status legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 **Open questions / assumptions**
 
-- Elysium chain IDs (testnet 99801, mainnet 99901), RPC and explorer URLs are from third-party
-  sources and could not be confirmed against official Kinetiq docs from this environment
-  (network access to kinetiq.xyz blocked). Marked `verified: false` in `config/networks.json`.
-- ERC-4337 EntryPoint / paymaster availability on Elysium: unknown. Current design does not
-  depend on 4337 (custom relayer). To be checked before Phase 5.
+- RESOLVED (2026-12-07): chain IDs, RPC and explorer URLs verified against the official Kinetiq
+  docs and `eth_chainId` (testnet 99801, mainnet 99901); `config/networks.json` is `verified: true`.
+- RESOLVED: ERC-4337 checked in phase 5 (see docs/RELAYER.md); QEY's own relayer is primary.
 
 ## Phase 1 - WOTS+ & Merkle cryptography (done)
 
@@ -78,14 +76,37 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 
 **Decisions:** D-25..D-29 in `docs/SECURITY.md`.
 
-## Phase 5 - Relayer
+## Phase 5 - Relayer (done)
 
-- [ ] ERC-4337 availability check (docs/RELAYER.md)
-- [ ] /v1/ops, /v1/ops/:id, /v1/quote, /v1/health; simulation, nonce mgmt, retry, rate limit, metrics, balance alert, Docker
+- [x] ERC-4337 availability check (docs/RELAYER.md): EntryPoint v0.6-v0.9 bytecode exists on
+      testnet, but no documented bundler/paymaster -> own relayer is the primary path
+- [x] Fastify service: `/v1/ops`, `/v1/ops/:id`, `/v1/quote`, `/v1/health`, `/health`, `/metrics`
+- [x] Validation (zod), factory-registered vaults only, deadline check, fee pricing
+      (min(signed cap, policy cap, cost + margin)), simulation from the relayer address before
+      accepting and again before broadcasting
+- [x] SQLite op store (unique per leaf), serial worker with local nonce manager and resync,
+      retries with backoff, receipt tracking (`callSuccess`, `relayerFee`), restart reconciliation
+- [x] Rate limits (IP + per-vault), optional API keys, CORS allowlist, body/calldata/gas caps
+- [x] Prometheus metrics, hot-wallet balance monitor + webhook alert, hard balance floor (503)
+- [x] Dockerfile (non-root, read-only) + docker-compose example; key only via mounted secret file
+- [x] Tests on anvil against the real contracts via the SDK `RelayerClient` (12 tests)
 
-## Phase 6 - MCP server
+**Decisions:** D-30..D-36 in `docs/SECURITY.md`. SDK gained `QeyClient.signCall` (sign without
+submitting).
 
-- [ ] qey_status, qey_transfer, qey_call, qey_simulate, qey_history; secrets only from env; example configs and agent script
+## Phase 6 - MCP server (done)
+
+- [x] Tools: `qey_status`, `qey_transfer`, `qey_call`, `qey_simulate`, `qey_history` (+ `qey_version`)
+- [x] Key file path and passphrase only from env (`QEY_PASSPHRASE` or mode-600 `QEY_PASSPHRASE_FILE`);
+      redacted from every tool output; config errors name variables, never values
+- [x] Agent key files only (owner key files refused); chain ID checked against key file and RPC
+- [x] Every result shows keys left and remaining daily limit; policy violations are rejected
+      locally as tool errors without using a key; signing tools are serialised per process
+- [x] Example configs (Claude Desktop, Claude Code `.mcp.json`) and an example agent script
+- [x] 10 tests (incl. end-to-end on anvil with an encrypted key file)
+
+**Decisions:** the MCP server never offers owner operations; an AI agent can only act within the
+owner's policy.
 
 ## Phase 7 - Web
 

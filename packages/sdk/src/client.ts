@@ -402,6 +402,24 @@ export class QeyClient extends BaseClient {
     return this.submit(signed, leafIndex);
   }
 
+  /**
+   * Reserves a leaf and signs an agent call WITHOUT submitting it (offline signing, custom
+   * relaying). The leaf is burned locally even if the signed operation is never used.
+   */
+  async signCall(
+    call: CallIntent,
+    maxRelayerFee: bigint,
+  ): Promise<{ leafIndex: number; signed: SignedOperation }> {
+    await this.syncLeaves();
+    return this.reserveAndSign({
+      opType: OpType.AgentCall,
+      target: getAddress(call.target),
+      value: call.value,
+      data: call.data,
+      maxRelayerFee,
+    });
+  }
+
   /** Transfers native HYPE (token omitted) or an ERC-20 token. */
   transfer(p: { to: Address; amount: bigint; token?: Address }): Promise<SubmitResult> {
     if (!p.token || p.token === NATIVE)

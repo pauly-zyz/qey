@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.next
+**/out
+**/cache
+**/coverage
+.git
+.env
+.env.*
+keysets
+*.keyset.json
+**/secrets
+packages/contracts/lib

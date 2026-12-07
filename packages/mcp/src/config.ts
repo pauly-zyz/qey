@@ -13,6 +13,12 @@ export const McpConfigSchema = z.object({
   QEY_CHAIN_ID: z.coerce.number().int().positive(),
   QEY_RELAYER_URL: z.string().url().optional(),
   QEY_RELAYER_API_KEY: z.string().optional(),
+  /**
+   * Direct mode (no relayer): mode-600 file with a 0x-hex private key of a small ECDSA wallet that
+   * only PAYS GAS. It cannot authorize vault funds (that needs a WOTS+ key). Exactly one of
+   * QEY_RELAYER_URL and QEY_GAS_KEY_FILE must be set.
+   */
+  QEY_GAS_KEY_FILE: z.string().optional(),
   /** Comma-separated ERC-20 addresses to include in status output. */
   QEY_TOKENS: z.string().optional(),
   QEY_EXPLORER_URL: z.string().url().optional(),
@@ -34,6 +40,19 @@ export function loadMcpConfig(env: NodeJS.ProcessEnv = process.env): McpConfig {
     );
   }
   return r.data;
+}
+
+/** Reads a mode-600 file holding a 0x-prefixed 32-byte hex private key. Never echoes the value. */
+export function readGasKeyFile(path: string): `0x${string}` {
+  const st = statSync(path);
+  if (process.platform !== "win32" && (st.mode & 0o077) !== 0) {
+    throw new Error("QEY_GAS_KEY_FILE must not be accessible by group/others (chmod 600)");
+  }
+  const key = readFileSync(path, "utf8").trim();
+  if (!/^0x[0-9a-fA-F]{64}$/.test(key)) {
+    throw new Error("QEY_GAS_KEY_FILE does not contain a 0x-prefixed 32-byte hex private key");
+  }
+  return key as `0x${string}`;
 }
 
 /** Resolves the passphrase from QEY_PASSPHRASE or a mode-600 QEY_PASSPHRASE_FILE. */

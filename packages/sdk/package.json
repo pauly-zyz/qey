@@ -1,7 +1,6 @@
 {
   "name": "@qey/sdk",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "TypeScript SDK for QEY Agent Vaults: WOTS+ keysets, Merkle proofs, signed operations.",
   "type": "module",
@@ -19,7 +18,7 @@
   },
   "files": [
     "dist",
-    "bin"
+    "README.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -37,5 +36,27 @@
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",
     "tsx": "^4.23.15"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pauly-zyz/qey.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/pauly-zyz/qey#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "qey",
+    "wots",
+    "hash-based-signatures",
+    "post-quantum",
+    "ai-agents",
+    "wallet",
+    "elysium",
+    "hyperliquid"
+  ]
 }

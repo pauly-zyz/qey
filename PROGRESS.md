@@ -172,5 +172,11 @@ CI).
 
 - [x] Explorer source verification of all mainnet contracts (incl. AgentVault)
 
-**Open (owner):** add Safe signers + raise threshold (D-42), audit,
-public relayer hosting, $QEY token decisions and launch, public posts.
+- [x] MCP direct mode (`QEY_GAS_KEY_FILE`, D-45): agents can transact without a hosted relayer
+- [x] Dashboard Playwright flow against a mainnet fork with the deployed factory
+- [x] `@qey/sdk` and `@qey/mcp` publish-ready (README, files, metadata; tarball install + MCP
+      handshake verified); release workflow `.github/workflows/release.yml` (tag `v*`, `NPM_TOKEN`)
+
+**Open (owner):** add Safe signers + raise threshold (D-42), audit, npm organization "qey" +
+`NPM_TOKEN` secret then push tag `v0.1.0`, public relayer hosting (optional now), $QEY token
+decisions and launch, public posts.

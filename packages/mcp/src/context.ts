@@ -1,7 +1,21 @@
-import { createPublicClient, getAddress, http, type Address, type PublicClient } from "viem";
-import { QeyClient, RelayerClient, defineElysiumChain, keyFileInfo } from "@qey/sdk";
+import {
+  createPublicClient,
+  createWalletClient,
+  getAddress,
+  http,
+  type Address,
+  type PublicClient,
+} from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import {
+  QeyClient,
+  RelayerClient,
+  defineElysiumChain,
+  keyFileInfo,
+  type Submitter,
+} from "@qey/sdk";
 import { openKeyFile, readKeyFile } from "@qey/sdk/node";
-import { resolvePassphrase, type McpConfig } from "./config.js";
+import { readGasKeyFile, resolvePassphrase, type McpConfig } from "./config.js";
 
 /** Everything a tool needs to operate the vault. */
 export interface VaultContext {
@@ -9,12 +23,14 @@ export interface VaultContext {
   publicClient: PublicClient;
   explorerUrl?: string;
   historyBlocks: number;
+  /** Direct mode only: the ECDSA wallet that pays gas (never authorizes vault funds). */
+  gasPayer?: Address;
   /** Values that must never appear in tool output. */
   secrets: string[];
   close(): Promise<void>;
 }
 
-/** Opens the agent key file from env configuration and builds a relayer-backed client. */
+/** Opens the agent key file from env configuration and builds a relayer-backed or direct client. */
 export async function openVaultContext(cfg: McpConfig): Promise<VaultContext> {
   const passphrase = resolvePassphrase(cfg);
   const meta = keyFileInfo(await readKeyFile(cfg.QEY_KEY_FILE));
@@ -28,7 +44,11 @@ export async function openVaultContext(cfg: McpConfig): Promise<VaultContext> {
       `key file is for chain ${meta.chainId}, but QEY_CHAIN_ID is ${cfg.QEY_CHAIN_ID}`,
     );
   }
-  if (!cfg.QEY_RELAYER_URL) throw new Error("QEY_RELAYER_URL is required");
+  if (!cfg.QEY_RELAYER_URL === !cfg.QEY_GAS_KEY_FILE) {
+    throw new Error(
+      "set exactly one of QEY_RELAYER_URL (relayer mode) or QEY_GAS_KEY_FILE (direct mode)",
+    );
+  }
 
   const chain = defineElysiumChain({
     chainId: cfg.QEY_CHAIN_ID,
@@ -47,9 +67,21 @@ export async function openVaultContext(cfg: McpConfig): Promise<VaultContext> {
   }
 
   const { keyset, state } = await openKeyFile(cfg.QEY_KEY_FILE, passphrase);
-  const relayer = new RelayerClient(cfg.QEY_RELAYER_URL, {
-    ...(cfg.QEY_RELAYER_API_KEY ? { apiKey: cfg.QEY_RELAYER_API_KEY } : {}),
-  });
+  let submitter: Submitter;
+  let gasPayer: Address | undefined;
+  if (cfg.QEY_RELAYER_URL) {
+    const relayer = new RelayerClient(cfg.QEY_RELAYER_URL, {
+      ...(cfg.QEY_RELAYER_API_KEY ? { apiKey: cfg.QEY_RELAYER_API_KEY } : {}),
+    });
+    submitter = { type: "relayer", relayer };
+  } else {
+    const account = privateKeyToAccount(readGasKeyFile(cfg.QEY_GAS_KEY_FILE!));
+    gasPayer = account.address;
+    submitter = {
+      type: "direct",
+      wallet: createWalletClient({ chain, transport: http(cfg.QEY_RPC_URL), account }),
+    };
+  }
   const tokens: Address[] = (cfg.QEY_TOKENS ?? "")
     .split(",")
     .map((t) => t.trim())
@@ -60,7 +92,7 @@ export async function openVaultContext(cfg: McpConfig): Promise<VaultContext> {
     vault: keyset.info.vault,
     keyset,
     state,
-    submitter: { type: "relayer", relayer },
+    submitter,
     trackedTokens: tokens,
     deadlineSeconds: cfg.QEY_DEADLINE_SECONDS,
   });
@@ -69,9 +101,13 @@ export async function openVaultContext(cfg: McpConfig): Promise<VaultContext> {
     publicClient,
     ...(cfg.QEY_EXPLORER_URL ? { explorerUrl: cfg.QEY_EXPLORER_URL } : {}),
     historyBlocks: cfg.QEY_HISTORY_BLOCKS,
-    secrets: [passphrase, cfg.QEY_KEY_FILE, cfg.QEY_RELAYER_API_KEY ?? ""].filter(
-      (s) => s.length >= 4,
-    ),
+    ...(gasPayer ? { gasPayer } : {}),
+    secrets: [
+      passphrase,
+      cfg.QEY_KEY_FILE,
+      cfg.QEY_RELAYER_API_KEY ?? "",
+      cfg.QEY_GAS_KEY_FILE ?? "",
+    ].filter((s) => s.length >= 4),
     close: () => state.close(),
   };
 }

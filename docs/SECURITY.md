@@ -131,6 +131,13 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
 - **D-44 The e2e script runs on mainnet only with `QEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL`**
   and tiny amounts. _Why:_ keeps accidental mainnet runs impossible.
 
+- **D-45 MCP direct mode (`QEY_GAS_KEY_FILE`) as an alternative to a relayer.** The agent host
+  holds a small ECDSA wallet that only pays gas; vault funds still need a WOTS+ signature that
+  passes the policy, and the vault pays this wallet no fee (`relayerFee = 0`). Key only from a
+  mode-600 file, never an env var or tool output; exactly one of relayer/direct mode. _Why:_ lets
+  agents transact before a public relayer is hosted. _Risk:_ if the agent host is compromised, the
+  attacker gets the gas wallet's HYPE (keep it small) and, as before, only what the policy allows.
+
 ### Relayer (phase 5)
 
 - **D-30 The relayer is untrusted for fund safety.** It cannot change a signed operation (the

@@ -1,5 +1,5 @@
 import { zeroAddress as NATIVE } from "viem";
-import { artifact, devAccount, publicClient, startAnvil, wallet } from "./chain";
+import { FORK_URL, artifact, devAccount, publicClient, startAnvil, wallet } from "./chain";
 import { E2E_FACTORY } from "../playwright.config";
 
 /** Starts anvil and deploys the VaultFactory (no fees, no caps) at a deterministic address. */
@@ -12,6 +12,17 @@ export default async function globalSetup() {
     } catch {
       await new Promise((r) => setTimeout(r, 100));
     }
+  }
+  if (FORK_URL) {
+    // Fork mode: use the real deployed factory.
+    const code = await publicClient.getCode({ address: E2E_FACTORY as `0x${string}` });
+    if (!code || code === "0x") {
+      proc.kill();
+      throw new Error(`no VaultFactory code at ${E2E_FACTORY} on the fork`);
+    }
+    return async () => {
+      proc.kill("SIGTERM");
+    };
   }
   const { abi, bytecode } = artifact("VaultFactory.sol", "VaultFactory");
   const w = wallet(0);

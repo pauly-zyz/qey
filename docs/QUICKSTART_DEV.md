@@ -51,6 +51,21 @@ Add the server to Claude Desktop or Claude Code (`packages/mcp/examples/`). Tool
 `qey_transfer`, `qey_call`, `qey_simulate`, `qey_history`. Secrets come only from environment
 variables (`QEY_KEY_FILE`, `QEY_PASSPHRASE_FILE`).
 
+Choose how operations reach the chain (exactly one):
+
+- **Direct mode** (works today, no relayer needed): create a small wallet that only pays gas,
+  fund it with a little HYPE (about 0.00012 HYPE per transaction at 0.5 gwei), and point
+  `QEY_GAS_KEY_FILE` at a chmod-600 file containing its `0x…` private key. It cannot move vault
+  funds; `qey_status` shows its balance and warns when it runs low.
+
+  ```bash
+  cast wallet new                     # copy the private key
+  umask 077 && printf '0x…\n' > ~/.qey/gas.key
+  ```
+
+- **Relayer mode**: set `QEY_RELAYER_URL` to a QEY relayer; the vault reimburses the relayer
+  within your policy's fee cap.
+
 ## Run a relayer
 
 ```bash

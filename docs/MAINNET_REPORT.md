@@ -85,3 +85,15 @@ and guardian. Full transaction list: [`deployments/mainnet-e2e.json`](../deploym
 
 Dashboard (static build with mainnet config) loads the smoke-test vault's status and full event
 history from the public RPC.
+
+## Dashboard flow against the real deployment (mainnet fork)
+
+`pnpm --filter @qey/web e2e:mainnet-fork` runs the Playwright dashboard test on an anvil fork of
+Elysium mainnet with the deployed VaultFactory (real create fee and caps): generate keys in the
+browser, download the encrypted owner backup (create stays disabled until it is confirmed), create
+the vault (0.01 HYPE fee paid), fund 0.5 HYPE, unlock the owner file, withdraw 0.1 HYPE. ✅ passed
+(2026-12-07).
+
+Finding: the public anvil dev addresses carry EIP-7702 delegations to "sweeper" contracts on
+Elysium mainnet, so HYPE sent there is forwarded immediately. Never use well-known test keys or
+addresses on mainnet.

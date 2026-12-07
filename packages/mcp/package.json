@@ -1,7 +1,6 @@
 {
   "name": "@qey/mcp",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "description": "MCP server that lets AI agents operate a QEY Agent Vault.",
   "type": "module",
@@ -22,5 +21,32 @@
     "@qey/sdk": "workspace:*",
     "viem": "^2.58.10",
     "zod": "^4.6.7"
-  }
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pauly-zyz/qey.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/pauly-zyz/qey#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "qey",
+    "wots",
+    "hash-based-signatures",
+    "post-quantum",
+    "ai-agents",
+    "wallet",
+    "elysium",
+    "hyperliquid"
+  ]
 }

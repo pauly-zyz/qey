@@ -36,6 +36,7 @@ coverage/
 .vscode/*
 !.vscode/extensions.json
 .next-e2e/
+.next-e2e-fork/
 test-results/
 playwright-report/
 apps/web/out/

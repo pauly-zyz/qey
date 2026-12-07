@@ -261,7 +261,12 @@ export function createServer(opts: ServerOptions = {}): McpServer {
     guard(async () => {
       const c = await ctx();
       const s = await c.client.getStatus();
-      return ok(`${statusText(s)}\n${footer(s)}`);
+      let gas = "";
+      if (c.gasPayer) {
+        const bal = await c.publicClient.getBalance({ address: c.gasPayer });
+        gas = `\nGas wallet (pays gas only, cannot move vault funds): ${c.gasPayer}, ${formatUnits(bal, 18)} HYPE${bal < 10n ** 15n ? " (LOW - top it up)" : ""}`;
+      }
+      return ok(`${statusText(s)}${gas}\n${footer(s)}`);
     }),
   );
 

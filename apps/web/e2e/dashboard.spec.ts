@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { formatEther, getAddress, parseEther, type Address } from "viem";
-import { devAccount, publicClient, wallet } from "./chain";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { FORK_URL, devAccount, publicClient, wallet } from "./chain";
+
+// Guarded-launch caps on the mainnet fork allow at most 1 HYPE per vault.
+const FUND = FORK_URL ? "0.5" : "3";
+const WITHDRAW = FORK_URL ? "0.1" : "1";
 
 const OWNER_PASS = "owner passphrase for e2e 1";
 const AGENT_PASS = "agent passphrase for e2e 2";
@@ -43,7 +48,7 @@ test("create a vault with mandatory backup, then manage it as owner", async ({ p
   expect(getAddress(owner.json.vault)).toBe(vault);
 
   // Fund the vault from another account.
-  const h = await wallet(1).sendTransaction({ to: vault, value: parseEther("3") });
+  const h = await wallet(1).sendTransaction({ to: vault, value: parseEther(FUND) });
   await publicClient.waitForTransactionReceipt({ hash: h });
 
   await page.goto(`/dashboard?vault=${vault}`);
@@ -51,7 +56,7 @@ test("create a vault with mandatory backup, then manage it as owner", async ({ p
   if (await connect.isVisible()) await connect.click();
   await expect(page.getByTestId("connected-address")).toBeVisible();
   const status = page.getByTestId("vault-status");
-  await expect(status).toContainText("3 HYPE");
+  await expect(status).toContainText(`${FUND} HYPE`);
   await expect(status).toContainText("128 / 128");
   await expect(status).toContainText("32 / 32");
 
@@ -62,14 +67,16 @@ test("create a vault with mandatory backup, then manage it as owner", async ({ p
   await expect(page.getByText(/Owner key file unlocked/)).toBeVisible({ timeout: 30_000 });
 
   // Withdraw 1 HYPE to account #8 (signed with a one-time owner key, gas paid by the wallet).
-  const to = devAccount(8).address;
+  // On a mainnet fork the public anvil dev addresses carry EIP-7702 "sweeper" delegations that
+  // forward incoming HYPE, so withdraw to a fresh address there.
+  const to = FORK_URL ? privateKeyToAccount(generatePrivateKey()).address : devAccount(8).address;
   const before = await publicClient.getBalance({ address: to });
   await page.getByTestId("wd-to").fill(to);
-  await page.getByTestId("wd-amount").fill("1");
+  await page.getByTestId("wd-amount").fill(WITHDRAW);
   await page.getByTestId("withdraw").click();
   await expect(page.getByText("Withdraw: done")).toBeVisible({ timeout: 30_000 });
   const after = await publicClient.getBalance({ address: to });
-  expect(formatEther(after - before)).toBe("1");
+  expect(formatEther(after - before)).toBe(WITHDRAW);
   await expect(status).toContainText("31 / 32");
   await expect(page.getByTestId("history")).toContainText("Withdrawn");
 });

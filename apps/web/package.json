@@ -11,7 +11,8 @@
     "test": "vitest run --passWithNoTests",
     "lint": "eslint .",
     "clean": "rm -rf .next",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:mainnet-fork": "E2E_FORK_URL=https://rpc.elysium.kinetiq.xyz E2E_FACTORY=0xe04a56E5696fcA50b899387335ECf1beFecdB9d9 playwright test e2e/dashboard.spec.ts --project desktop"
   },
   "dependencies": {
     "@qey/sdk": "workspace:*",

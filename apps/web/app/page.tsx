@@ -43,7 +43,7 @@ const mcpSnippet = `{
         "QEY_PASSPHRASE_FILE": "/path/to/agent.passphrase",
         "QEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
         "QEY_CHAIN_ID": "99901",
-        "QEY_RELAYER_URL": "https://your-relayer.example"
+        "QEY_GAS_KEY_FILE": "/path/to/gas.key"
       }
     }
   }

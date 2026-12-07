@@ -5,7 +5,10 @@ import { defineConfig, devices } from "@playwright/test";
  * node on port 8545 with the VaultFactory at the first deployment address of account #0.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
-export const E2E_FACTORY = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+const FORK = !!process.env.E2E_FORK_URL;
+export const E2E_FACTORY =
+  process.env.E2E_FACTORY ?? (FORK ? "" : "0x5FbDB2315678afecb367f032d93F642f64180aa3");
+if (FORK && !E2E_FACTORY) throw new Error("fork mode needs E2E_FACTORY (deployed VaultFactory)");
 
 export default defineConfig({
   testDir: "./e2e",
@@ -30,10 +33,10 @@ export default defineConfig({
     timeout: 300_000,
     reuseExistingServer: !process.env.CI,
     env: {
-      NEXT_DIST_DIR: ".next-e2e",
+      NEXT_DIST_DIR: FORK ? ".next-e2e-fork" : ".next-e2e",
       NEXT_PUBLIC_QEY_E2E: "1",
       NEXT_PUBLIC_QEY_SCRYPT_N: String(1 << 14),
-      NEXT_PUBLIC_ELYSIUM_CHAIN_ID: "31337",
+      NEXT_PUBLIC_ELYSIUM_CHAIN_ID: FORK ? (process.env.E2E_FORK_CHAIN_ID ?? "99901") : "31337",
       NEXT_PUBLIC_ELYSIUM_RPC_URL: "http://127.0.0.1:8545",
       NEXT_PUBLIC_QEY_FACTORY: E2E_FACTORY,
     },

@@ -18,7 +18,7 @@ import {
 import { openKeyFile } from "@qey/sdk/node";
 import { createServer, redact } from "../src/server.js";
 import { loadMcpConfig } from "../src/config.js";
-import type { VaultContext } from "../src/context.js";
+import { openVaultContext, type VaultContext } from "../src/context.js";
 import {
   anvilBinary,
   deploy,
@@ -79,6 +79,7 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
   let dir: string;
   let client: Client;
   let ctx: VaultContext;
+  let ctxClosed = false;
   const recipient = devAccount(5).address;
 
   beforeAll(async () => {
@@ -148,13 +149,6 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     client = await connect(createServer({ open: async () => ctx }));
   }, 60_000);
 
-  afterAll(async () => {
-    await client?.close();
-    await ctx?.close();
-    a?.stop();
-    if (dir) rmSync(dir, { recursive: true, force: true });
-  });
-
   it("qey_status shows keys left and remaining daily limit", async () => {
     const r = await client.callTool({ name: "qey_status", arguments: {} });
     const t = text(r);
@@ -219,5 +213,68 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
       expect(t).not.toContain(PASSPHRASE);
       expect(t).not.toContain(dir);
     }
+  });
+
+  it("direct mode from env config: gas wallet pays, status shows it, secrets stay hidden", async () => {
+    const gasKeyPath = join(dir, "gas.key");
+    // anvil dev key #2 (public test key)
+    writeFileSync(
+      gasKeyPath,
+      "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a\n",
+      { mode: 0o600 },
+    );
+    // Same key file as the other tests: release their exclusive lock first (runs last).
+    await ctx.close();
+    ctxClosed = true;
+    const directKeyPath = join(dir, "agent.keyset.json");
+    const cfg = loadMcpConfig({
+      QEY_KEY_FILE: directKeyPath,
+      QEY_PASSPHRASE: PASSPHRASE,
+      QEY_RPC_URL: a.url,
+      QEY_CHAIN_ID: String(a.chain.id),
+      QEY_GAS_KEY_FILE: gasKeyPath,
+      QEY_HISTORY_BLOCKS: "10000",
+    });
+    const dctx = await openVaultContext(cfg);
+    expect(dctx.gasPayer).toBe(devAccount(2).address);
+    const dclient = await connect(createServer({ open: async () => dctx }));
+    try {
+      const st = text(await dclient.callTool({ name: "qey_status", arguments: {} }));
+      expect(st).toContain("Gas wallet (pays gas only");
+      const tx = text(
+        await dclient.callTool({
+          name: "qey_transfer",
+          arguments: { to: recipient, amount: "0.01" },
+        }),
+      );
+      expect(tx).toContain("Keys left:");
+      expect(tx).not.toContain(gasKeyPath);
+      expect(tx).not.toContain(PASSPHRASE);
+    } finally {
+      await dclient.close();
+      await dctx.close();
+    }
+  });
+
+  it("refuses both or neither of relayer and gas key", async () => {
+    const base = {
+      QEY_KEY_FILE: join(dir, "agent.keyset.json"),
+      QEY_PASSPHRASE: PASSPHRASE,
+      QEY_RPC_URL: a.url,
+      QEY_CHAIN_ID: String(a.chain.id),
+    };
+    await expect(openVaultContext(loadMcpConfig(base))).rejects.toThrow(/exactly one/);
+    await expect(
+      openVaultContext(
+        loadMcpConfig({ ...base, QEY_RELAYER_URL: "http://x.invalid", QEY_GAS_KEY_FILE: "/x" }),
+      ),
+    ).rejects.toThrow(/exactly one/);
+  });
+
+  afterAll(async () => {
+    await client?.close();
+    if (!ctxClosed) await ctx?.close();
+    a?.stop();
+    if (dir) rmSync(dir, { recursive: true, force: true });
   });
 });

@@ -258,7 +258,10 @@ export default function DocsPage() {
                 <C>qey_simulate</C> and <C>qey_history</C> to Claude Desktop, Claude Code or any MCP
                 client. The key file path and passphrase come only from environment variables (
                 <C>QEY_KEY_FILE</C>, <C>QEY_PASSPHRASE_FILE</C>) and never appear in tool output.
-                Every result shows the keys left and the remaining daily limit. See the{" "}
+                Every result shows the keys left and the remaining daily limit. Operations reach the
+                chain either through a relayer (<C>QEY_RELAYER_URL</C>) or directly, paid by a small
+                gas-only wallet (<C>QEY_GAS_KEY_FILE</C>, chmod 600) that cannot move vault funds.
+                See the{" "}
                 <Link href="/#developers" className="text-accent hover:underline">
                   example configuration
                 </Link>

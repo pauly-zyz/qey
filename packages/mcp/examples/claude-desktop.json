@@ -6,10 +6,10 @@
       "env": {
         "QEY_KEY_FILE": "/absolute/path/to/agent.keyset.json",
         "QEY_PASSPHRASE_FILE": "/absolute/path/to/agent.passphrase",
-        "QEY_RPC_URL": "https://testnet-rpc.elysium.kinetiq.xyz",
-        "QEY_CHAIN_ID": "99801",
-        "QEY_RELAYER_URL": "https://relayer.example.invalid",
-        "QEY_EXPLORER_URL": "https://elysium.kinetiq.xyz/testnet-explorer"
+        "QEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
+        "QEY_CHAIN_ID": "99901",
+        "QEY_GAS_KEY_FILE": "/absolute/path/to/gas.key",
+        "QEY_EXPLORER_URL": "https://elysium.kinetiq.xyz/explorer"
       }
     }
   }

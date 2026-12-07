@@ -170,5 +170,7 @@ CI).
       mainnet-fork e2e and tiny-amount mainnet smoke test passed; fee distribution verified;
       dashboard configured with the mainnet factory. Details: docs/MAINNET_REPORT.md.
 
-**Open (owner):** add Safe signers + raise threshold (D-42), explorer source verification, audit,
+- [x] Explorer source verification of all mainnet contracts (incl. AgentVault)
+
+**Open (owner):** add Safe signers + raise threshold (D-42), audit,
 public relayer hosting, $QEY token decisions and launch, public posts.

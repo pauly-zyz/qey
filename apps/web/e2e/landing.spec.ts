@@ -33,7 +33,14 @@ test("navigates to the dashboard", async ({ page }) => {
 test("docs page covers quickstart, FAQ, recovery and security", async ({ page }) => {
   await page.goto("/docs");
   await expect(page.getByRole("heading", { level: 1, name: "Docs" })).toBeVisible();
-  for (const name of ["Quickstart for owners", "Developers", "FAQ", "Recovery", "Security model"]) {
+  for (const name of [
+    "Quickstart for owners",
+    "Developers",
+    "FAQ",
+    "Recovery",
+    "Security model",
+    "Contracts",
+  ]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await page.getByText("Is QEY quantum-proof?").click();

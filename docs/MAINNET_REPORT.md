@@ -56,8 +56,11 @@ VaultFactory`, `VaultFactory.owner() == Safe`, `getMinDelay() == 172800`, propos
 canceller roles held by the Safe only, `DEFAULT_ADMIN_ROLE` held by the timelock itself only, the
 deployer holds no role.
 
-Explorer source verification: not done from CI/this environment (the explorer is behind a bot
-checkpoint). Procedure in `TESTNET_REPORT.md`; to be run by the owner.
+Explorer source verification (2026-12-07): ✅ VaultFactory, FeeManager, RelayerRegistry,
+TimelockController and the smoke-test AgentVault are verified on
+`https://elysium.kinetiq.xyz/explorer` (solc v0.8.28, via the Blockscout-compatible API at
+`https://elysium.kinetiq.xyz/explorer/api/`). Every vault has the same bytecode as the verified
+AgentVault.
 
 An earlier Safe `0x2B11ebC29271C754B1628Ff4652DCf3921B3bd6b` (owner `0x58eA…EC1F`) was created
 by mistake and is not used by the protocol.

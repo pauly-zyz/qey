@@ -59,7 +59,8 @@ forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --led
 
 ## D. Right after deployment
 
-- [ ] Verify every contract on the explorer (procedure in `docs/TESTNET_REPORT.md`).
+- [x] Verify every contract on the explorer: done 2026-12-07 with
+      `forge verify-contract <addr> <path:Name> --chain-id 99901 --verifier blockscout --verifier-url https://elysium.kinetiq.xyz/explorer/api/ --constructor-args <abi-encoded>`.
 - [ ] Check on-chain: `FeeManager.owner() == timelock`, `FeeManager.factory() == VaultFactory`,
       `VaultFactory.owner() == Safe`, timelock `getMinDelay() >= 172800`, the proposer/executor role
       is held by the Safe only, and the deployer holds no role.

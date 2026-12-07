@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { Code } from "@/components/Code";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { explorerAddress } from "@/lib/config";
+import mainnet from "../../../../deployments/mainnet.json";
 
 export const metadata: Metadata = {
   title: "Docs",
@@ -17,6 +19,7 @@ const toc = [
   { id: "faq", label: "FAQ" },
   { id: "recovery", label: "Recovery" },
   { id: "security", label: "Security model" },
+  { id: "contracts", label: "Contracts" },
 ];
 
 const faq: { q: string; a: ReactNode }[] = [
@@ -100,6 +103,14 @@ const recovery: [string, string][] = [
     "Vault is frozen",
     "Only an owner key can unfreeze (Manage vault, Unfreeze). Investigate first: the guardian froze it for a reason.",
   ],
+];
+
+const contracts: [string, string, string][] = [
+  ["VaultFactory", mainnet.vaultFactory, "Creates vaults (CREATE2); guarded-launch caps"],
+  ["FeeManager", mainnet.feeManager, "Creation and refill fees, split and distribution"],
+  ["RelayerRegistry", mainnet.relayerRegistry, "Relayer stakes and fee rewards"],
+  ["TimelockController", mainnet.timelock, "48 h delay on every fee change"],
+  ["Admin multisig (Safe)", mainnet.admin, "Proposes timelock calls, sets launch caps"],
 ];
 
 const sdkSnippet = `import { createPublicClient, http, parseEther } from "viem";
@@ -342,6 +353,47 @@ export default function DocsPage() {
                   checkout.
                 </li>
               </ul>
+            </Section>
+
+            <Section id="contracts" title="Contracts">
+              <p>
+                Elysium mainnet (chain {mainnet.chainId}), deployed at block{" "}
+                {mainnet.deployedAtBlock.toLocaleString("en-US")}. Source code is verified on the
+                explorer. Vaults themselves have no admin and cannot be upgraded.
+              </p>
+              <div className="overflow-hidden rounded-2xl border border-white/10">
+                <dl className="divide-y divide-white/5">
+                  {contracts.map(([name, addr, role]) => {
+                    const href = explorerAddress(addr);
+                    return (
+                      <div
+                        key={name}
+                        className="grid gap-1 px-5 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-6"
+                      >
+                        <dt>
+                          <div className="font-medium text-white">{name}</div>
+                          <div className="text-sm text-neutral-500">{role}</div>
+                        </dt>
+                        <dd className="break-all font-mono text-sm">
+                          {href ? (
+                            <a href={href} className="text-accent hover:underline" rel="noreferrer">
+                              {addr}
+                            </a>
+                          ) : (
+                            addr
+                          )}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </div>
+              <p className="text-sm text-neutral-400">
+                Guarded launch: at most {Number(BigInt(mainnet.maxVaultBalanceWei) / 10n ** 18n)}{" "}
+                HYPE per vault and {mainnet.maxVaults} vaults. Create fee{" "}
+                {Number(mainnet.createFeeWei) / 1e18} HYPE, refill fee{" "}
+                {Number(mainnet.refillFeeWei) / 1e18} HYPE.
+              </p>
             </Section>
           </div>
         </div>

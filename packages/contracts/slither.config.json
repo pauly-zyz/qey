@@ -1,0 +1,5 @@
+{
+  "filter_paths": "lib/|test/|script/",
+  "compile_force_framework": "foundry",
+  "detectors_to_exclude": "arbitrary-send-eth,weak-prng,timestamp,assembly,low-level-calls,cyclomatic-complexity,too-many-digits,missing-zero-check,reentrancy-events,naming-convention"
+}

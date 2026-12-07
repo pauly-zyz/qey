@@ -1,6 +1,7 @@
 # Security model and decisions
 
-Every cryptographic or security-relevant decision is recorded here with its rationale.
+Every security-relevant decision is recorded here with its rationale. The cryptographic
+specification lives in [CRYPTO.md](CRYPTO.md); the threat model in [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Scope and honest limitations
 
@@ -12,8 +13,78 @@ Every cryptographic or security-relevant decision is recorded here with its rati
 
 ## Decision log
 
-| #   | Date       | Decision                                                                                                         | Rationale                                                                                                                        |
-| --- | ---------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| D-0 | 2026-12-07 | Secrets (keys, seeds, keyset material) are never committed; `.env`, `keysets/`, `*.keyset.json` are gitignored.  | Repo contents are public-by-default risk; one-time keys leaking would allow forged authorization.                                |
-| D-1 | 2026-12-07 | Network parameters are loaded from config/env, and marked unverified until confirmed from official Kinetiq docs. | A wrong chain ID breaks replay protection (signatures will be domain-bound to chain ID) and could send funds to the wrong chain. |
-| D-2 | 2026-12-07 | The guardian role can only freeze; it can never move funds or change policy.                                     | Keeps the only ECDSA-controlled vault role strictly risk-reducing.                                                               |
+- **D-0 (2026-12-07) Secrets never committed.** `.env`, `keysets/`, `*.keyset.json` are gitignored.
+  _Why:_ leaked one-time keys allow forged authorization.
+- **D-1 Network parameters from config/env, marked unverified until confirmed** from official
+  Kinetiq docs. _Why:_ a wrong chain ID breaks replay protection and can send funds to the wrong chain.
+- **D-2 Guardian can only freeze.** It can never move funds or change policy. _Why:_ keeps the only
+  ECDSA-controlled vault role strictly risk-reducing.
+- **D-3 WOTS+ with keccak256, n=32, w=16, len=67.** _Why:_ keccak256 is the cheapest EVM hash; w=16
+  balances signature size (2144 B) against verify gas (~92k average).
+- **D-4 Tweakable hash keyed by leafTweak = H(tag, chainId, vault, keysetId, leafIndex)** plus
+  (chain, step) and domain bytes. _Why:_ prevents multi-target attacks and any cross-context reuse
+  of hash values; binds each key to one vault on one chain.
+- **D-5 Merkle leaves/nodes prefixed 0x00/0x01; proof length = height; leafIndex < 2^height.**
+  _Why:_ rules out node/leaf confusion and index aliasing.
+- **D-6 EIP-712 digest with chainId (from `block.chainid` at runtime) and verifyingContract.**
+  _Why:_ prevents replay across chains (including forks) and across vaults; typed data is readable
+  by tooling.
+- **D-7 Secret chain keys = keccak256(abi.encode(SK_TAG, seed, keysetId, leafIndex, i))** from a
+  32-byte CSPRNG seed. _Why:_ only the seed needs protection and backup; keccak256 with a secret
+  prefix is a PRF (no length extension).
+- **D-8 Leaf marked used before any external call; all execute paths `nonReentrant`.** _Why:_ one
+  signature can never authorize two executions.
+- **D-9 Failure semantics.** Bad signatures and policy violations revert (no leaf consumed). A
+  failing target call does not revert: the leaf stays burned, spend accounting is rolled back and
+  the relayer is paid. _Why:_ relayers simulate first so policy failures never land; a landed
+  signature must never stay reusable; relayers must not lose gas.
+- **D-10 Gas-griefing check.** If the target call fails while <= 1/63 of the pre-call gas remains,
+  the transaction reverts. _Why:_ a relayer cannot force out-of-gas failures to burn leaves (63/64
+  rule).
+- **D-11 Conservative rolling daily limit:** 13 buckets x 2 h; a spend is checked against a 24-26 h
+  window that always covers the last 24 h. _Why:_ exact windows need unbounded history; this
+  guarantees no 24 h interval ever exceeds `dailyLimit` at ~13 storage reads.
+- **D-12 ERC-20 metering** decodes `transfer`, `approve`, `increaseAllowance`, `transferFrom` amounts
+  on the target token; spending a token needs an explicit limit (fail closed). _Limitation:_ other
+  selectors on token contracts (permit, Permit2, ERC-777 `send`) are not metered and must not be
+  allowlisted unless the owner accepts that.
+- **D-13 Relayer fee** is requested by the submitter, capped by `min(op.maxRelayerFee,
+policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sender`. _Why:_ Orbit
+  parent-chain data costs are invisible to `gasleft()`; a signed cap bounds cost without metering.
+  Fees are separate from the HYPE daily limit, bounded by keyset size x cap.
+- **D-14 Last unused owner leaf is reserved for owner-keyset rotation.** _Why:_ the vault can never
+  lose its admin path.
+- **D-15 Owner ops work while frozen.** _Why:_ the owner must be able to recover during an incident.
+  _Limitation:_ the guardian cannot defend against owner-keyset compromise.
+- **D-16 Full CREATE2 deployment (no proxy, no delegatecall)**, salt = keccak(creator, salt),
+  initialized in the same transaction by the factory only. _Why:_ immutable code; address known in
+  advance so the owner keyset can be bound to it; no one can occupy another creator's address.
+- **D-17 One active agent keyset; refill revokes the previous one; refill/rotation carry the
+  expected keysetId.** _Why:_ pending signatures of an old keyset die on refill; keys generated for a
+  wrong id fail closed.
+- **D-18 Guarded launch:** the factory owner (timelock) sets `maxVaultNativeBalance` (checked on
+  plain HYPE deposits) and `maxVaults`. _Limitation:_ ERC-20 deposits cannot be blocked on-chain.
+
+## Static analysis (Slither 0.11.6)
+
+Run `cd packages/contracts && slither . --fail-low` (config in `slither.config.json`, also in CI).
+Excluded detectors, with triage:
+
+- `arbitrary-send-eth` (`_withdraw`, `_payRelayer`, refill fee): by design; owner-signed withdraw,
+  capped relayer fee, factory-pinned fee manager.
+- `weak-prng` (`% BUCKET_COUNT`): ring-buffer index, not randomness.
+- `timestamp`: deadlines, expiry and buckets intentionally use `block.timestamp`.
+- `assembly`, `low-level-calls`: reviewed; required for verifier gas and bounded return-data copying.
+- `reentrancy-events`: `VaultCreated` emitted after the trusted fee-manager call; ordering only.
+- `missing-zero-check` (guardian): zero guardian is valid (feature disabled).
+- `cyclomatic-complexity`, `too-many-digits`, `naming-convention`: informational.
+
+Fixed after the first run: refill and `createVault` follow checks-effects-interactions; the
+`Initialized` event indexes `guardian`.
+
+## Known limitations (vault)
+
+- Policy meters native value and standard ERC-20 selectors only (D-12).
+- Relayer fees are not part of the HYPE daily limit (D-13).
+- The guardian protects against agent misbehaviour, not owner-keyset compromise (D-15).
+- Elysium, its settlement chain and every relayer/guardian account rely on ECDSA.

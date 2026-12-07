@@ -35,6 +35,25 @@ jobs:
         env:
           FOUNDRY_PROFILE: ci
 
+  slither:
+    name: Static analysis (Slither)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install slither-analyzer==0.11.6
+      - run: slither . --fail-low
+
   typescript:
     name: TypeScript (build, lint, test)
     runs-on: ubuntu-latest

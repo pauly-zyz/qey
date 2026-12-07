@@ -43,14 +43,18 @@ Status legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 **Decisions:** D-3..D-7 in `docs/SECURITY.md`. Positional (not sorted) Merkle tree because the leaf
 index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 
-## Phase 2 - Core contracts: AgentVault, Policy, VaultFactory
+## Phase 2 - Core contracts: AgentVault, Policy, VaultFactory (done)
 
-- [ ] AgentVault: executeAgentOp / executeOwnerOp / freeze; leaf marked used before execution; ReentrancyGuard; no delegatecall; non-upgradeable
-- [ ] Policy library: maxPerTx + rolling 24 h dailyLimit per token (HYPE + ERC-20), target+selector allowlist, expiry, maxRelayerFee, pause
-- [ ] Owner ops: refill, revoke, set policy, withdraw, unfreeze, rotate owner keyset (+ set guardian, owner call)
-- [ ] Relayer reimbursement in HYPE capped by op + policy
-- [ ] VaultFactory with CREATE2 + predictAddress
-- [ ] Unit, fuzz, invariant tests; cross-vault / cross-chain replay tests; Slither
+- [x] AgentVault: executeAgentOp / executeOwnerOp / freeze; leaf marked used before execution; ReentrancyGuard; no delegatecall; non-upgradeable
+- [x] Policy library: maxPerTx + conservative rolling 24 h dailyLimit per token (HYPE + ERC-20), target+selector allowlist, expiry, maxRelayerFee, pause
+- [x] Owner ops: refill, revoke, set policy, withdraw, unfreeze, rotate owner keyset, set guardian, owner call; last owner leaf reserved for rotation
+- [x] Relayer reimbursement in HYPE capped by op + policy; gas-griefing protection
+- [x] VaultFactory: CREATE2 + predictAddress, fee hook, guarded-launch caps (max balance per vault, max vaults)
+- [x] 67 unit tests, 5 invariants (no leaf reuse, daily limit never exceeded in any 24 h, frozen rejects agent ops, guardian cannot move funds, bitmap consistency), cross-vault and cross-chain replay tests
+- [x] Coverage: 99.7% lines / 98.8% branches on src/
+- [x] Slither: 0 findings after triage (docs/SECURITY.md); CI job added
+
+**Decisions:** D-8..D-18 in `docs/SECURITY.md`.
 
 ## Phase 3 - Fees, $QEY token, treasury
 

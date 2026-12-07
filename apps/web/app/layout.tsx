@@ -1,18 +1,30 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Providers } from "./providers";
 
+const description =
+  "Agent Vaults on Elysium where every agent transaction is authorized by a one-time, hash-based (WOTS+) key and checked against the owner's policy.";
+
 export const metadata: Metadata = {
-  title: "QEY - Quantum keys for AI agents",
-  description:
-    "Agent Vaults on Elysium where every agent transaction is authorized by a one-time, hash-based (WOTS+) key and checked against the owner's policy.",
+  title: { default: "QEY - Quantum keys for AI agents", template: "%s - QEY" },
+  description,
+  applicationName: "QEY",
+  openGraph: {
+    type: "website",
+    siteName: "QEY",
+    title: "QEY - Quantum keys for AI agents",
+    description,
+  },
+  twitter: { card: "summary", title: "QEY - Quantum keys for AI agents", description },
 };
+
+export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-neutral-950 text-neutral-100 antialiased">
+      <body className="flex min-h-screen flex-col bg-neutral-950 text-neutral-100 antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -124,6 +124,10 @@ owner's policy.
 - [x] Vercel: static export (`vercel.json` at repo root and in apps/web, security headers incl.
       CSP), testnet chain parameters as public build env; factory address added after testnet deploy
 
+- [x] Website polish: `/docs` page (owner quickstart, developers, FAQ, recovery, security
+      model), mobile menu, shared footer, custom 404, favicon, Open Graph/Twitter metadata;
+      Playwright now 14 tests (docs, navigation on desktop + mobile, 404)
+
 **Decisions:** D-37..D-40 in `docs/SECURITY.md`.
 
 ## Phase 8 - Hardening & testnet (done except the public broadcast)

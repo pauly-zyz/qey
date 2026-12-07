@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Code } from "@/components/Code";
+import { Footer } from "@/components/Footer";
 
 const steps = [
   {
@@ -52,7 +53,7 @@ export default function Home() {
   return (
     <>
       <Nav />
-      <main>
+      <main className="flex-1">
         <section className="grid-bg border-b border-white/5">
           <div className="mx-auto max-w-6xl px-6 pt-20 pb-24 sm:pt-28">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs text-accent">
@@ -82,7 +83,9 @@ export default function Home() {
                 ["0", "ECDSA keys hold funds"],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt className="font-mono text-2xl text-white">{k}</dt>
+                  <dt className="whitespace-nowrap font-mono text-xl text-white sm:text-2xl">
+                    {k}
+                  </dt>
                   <dd className="text-sm text-neutral-400">{v}</dd>
                 </div>
               ))}
@@ -200,12 +203,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-white/5">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-sm text-neutral-500 sm:flex-row sm:justify-between">
-          <span>QEY · Agent Vaults on Elysium</span>
-          <span>Testnet preview. Unaudited software. Not financial advice.</span>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

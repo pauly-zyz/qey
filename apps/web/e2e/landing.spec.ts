@@ -29,3 +29,33 @@ test("navigates to the dashboard", async ({ page }) => {
   await page.getByRole("link", { name: "Create a vault" }).click();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 });
+
+test("docs page covers quickstart, FAQ, recovery and security", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(page.getByRole("heading", { level: 1, name: "Docs" })).toBeVisible();
+  for (const name of ["Quickstart for owners", "Developers", "FAQ", "Recovery", "Security model"]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  await page.getByText("Is QEY quantum-proof?").click();
+  await expect(page.getByText(/No, and no product on Elysium/)).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("navigation reaches the docs on every viewport", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByLabel("Menu").click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Docs" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Docs" })).toBeVisible();
+});
+
+test("unknown pages show a 404 with a way home", async ({ page }) => {
+  await page.goto("/does-not-exist");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "QEY — Quantum keys for AI agents.",
+  );
+});

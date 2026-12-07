@@ -83,9 +83,16 @@ contract FeeManager is IFeeManager, TimelockOwned, ReentrancyGuard {
         address buybackReceiver_,
         RelayerRegistry registry_,
         uint256 createFeeHype_,
-        uint256 refillFeeHype_
+        uint256 refillFeeHype_,
+        address factory_
     ) TimelockOwned(timelock) {
         _setRecipients(treasury_, buybackReceiver_, registry_);
+        // The factory can be fixed at deployment (address predicted by the deployer) so that fee
+        // collection works immediately; otherwise it is set once later through the timelock.
+        if (factory_ != address(0)) {
+            factory = factory_;
+            emit FactorySet(factory_);
+        }
         _setFees(createFeeHype_, refillFeeHype_);
         _setSplit(Split({burnBps: 5000, treasuryBps: 3000, relayerBps: 2000}));
     }

@@ -9,7 +9,10 @@ evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
 via_ir = false
-fs_permissions = [{ access = "read", path = "./test/fixtures" }]
+fs_permissions = [
+  { access = "read", path = "./test/fixtures" },
+  { access = "read-write", path = "../../deployments" },
+]
 gas_reports = ["*"]
 remappings = [
   "forge-std/=lib/forge-std/src/",
@@ -40,3 +43,12 @@ elysium_mainnet = "${ELYSIUM_MAINNET_RPC_URL}"
 # FFI is only enabled in this profile (used by the TS CI job after building the SDK).
 [profile.ffi]
 ffi = true
+
+# Long fuzz / invariant campaign (phase 8): FOUNDRY_PROFILE=deep forge test
+[profile.deep.fuzz]
+runs = 20000
+
+[profile.deep.invariant]
+runs = 1000
+depth = 100
+fail_on_revert = false

@@ -48,7 +48,7 @@ abstract contract FeeBase is Test {
         executors[0] = multisig;
         timelock = new TimelockController(48 hours, proposers, executors, address(0));
         registry = new RelayerRegistry(address(timelock), 1 ether);
-        fm = new FeeManager(address(timelock), treasury, buyback, registry, 0.1 ether, 0.05 ether);
+        fm = new FeeManager(address(timelock), treasury, buyback, registry, 0.1 ether, 0.05 ether, address(0));
         qey = new QEYToken(address(this));
         vm.startPrank(address(timelock));
         fm.setQeyPricing(address(qey), 1000e18, 2000); // 1 HYPE = 1000 QEY, 20% discount
@@ -73,14 +73,14 @@ contract FeeManagerTest is FeeBase {
 
     function test_ownerMustBeTimelock() public {
         vm.expectRevert(abi.encodeWithSelector(TimelockOwned.OwnerNotTimelock.selector, address(this)));
-        new FeeManager(address(this), treasury, buyback, registry, 0, 0);
+        new FeeManager(address(this), treasury, buyback, registry, 0, 0, address(0));
         FakeTimelock short = new FakeTimelock(47 hours);
         vm.expectRevert(abi.encodeWithSelector(TimelockOwned.OwnerNotTimelock.selector, address(short)));
-        new FeeManager(address(short), treasury, buyback, registry, 0, 0);
+        new FeeManager(address(short), treasury, buyback, registry, 0, 0, address(0));
         vm.expectRevert(abi.encodeWithSelector(TimelockOwned.OwnerNotTimelock.selector, address(qey)));
-        new FeeManager(address(qey), treasury, buyback, registry, 0, 0);
+        new FeeManager(address(qey), treasury, buyback, registry, 0, 0, address(0));
         FakeTimelock ok = new FakeTimelock(48 hours);
-        new FeeManager(address(ok), treasury, buyback, registry, 0, 0);
+        new FeeManager(address(ok), treasury, buyback, registry, 0, 0, address(0));
     }
 
     function test_transferOwnershipRequiresTimelock() public {
@@ -133,6 +133,14 @@ contract FeeManagerTest is FeeBase {
         vm.prank(multisig);
         timelock.execute(address(fm), 0, call, bytes32(0), bytes32(0));
         assertEq(fm.createFeeHype(), 0.2 ether);
+    }
+
+    function test_factoryFixedAtDeployment() public {
+        FeeManager f2 = new FeeManager(address(timelock), treasury, buyback, registry, 0, 0, address(0xF00D));
+        assertEq(f2.factory(), address(0xF00D));
+        vm.prank(address(timelock));
+        vm.expectRevert(FeeManager.FactoryAlreadySet.selector);
+        f2.setFactory(address(2));
     }
 
     function test_setFactoryOnce() public {

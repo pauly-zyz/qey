@@ -27,7 +27,8 @@
     "test": "vitest run",
     "clean": "rm -rf dist",
     "gen:vectors": "tsx scripts/gen-vectors.ts",
-    "gen:abi": "tsx scripts/gen-abi.ts"
+    "gen:abi": "tsx scripts/gen-abi.ts",
+    "e2e": "tsx scripts/e2e.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.0",

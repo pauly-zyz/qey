@@ -126,9 +126,25 @@ owner's policy.
 
 **Decisions:** D-37..D-40 in `docs/SECURITY.md`.
 
-## Phase 8 - Hardening & testnet
+## Phase 8 - Hardening & testnet (done except the public broadcast)
 
-- [ ] Coverage >= 95%, long fuzz/invariants, threat model, testnet deploy, e2e script, TESTNET_REPORT.md, AUDIT_SCOPE.md
+- [x] Coverage 99.81 % lines / 99.24 % branches on `src/` (target >= 95 %)
+- [x] Long campaign profile `deep`: invariants 300-500 runs x depth 100, WOTS fuzz 2,000 runs; all pass
+- [x] docs/THREAT_MODEL.md (assets, actors, trust boundaries, threats per component, residual risk)
+- [x] `script/Deploy.s.sol`: timelock (>= 48 h, multisig proposer/executor), registry, fee manager
+      (factory address predicted, so fees work without a timelock round-trip), factory with
+      guarded-launch caps, test token on testnet only; writes `deployments/<network>.json`;
+      mainnet guards (explicit confirmation, multisig admin, finite caps); 3 Foundry tests
+- [x] Dry run against live Elysium testnet state: OK, ~12.9 M gas (~0.0026 HYPE)
+- [x] E2E script `pnpm --filter @qey/sdk e2e`: create -> exhaust keyset -> refill -> over-limit
+      rejected -> freeze -> unfreeze -> withdraw; passes on anvil and on an anvil fork of testnet
+- [x] docs/TESTNET_REPORT.md, docs/AUDIT_SCOPE.md, deployments/README.md, `.env.example` updated
+- [ ] Broadcast to the public testnet + explorer verification: **blocked on a funded testnet
+      deployer key (owner action)**; commands ready in deployments/README.md
+
+**Decisions:** FeeManager takes an optional factory address at construction (set once; otherwise
+via the timelock as before). Verification procedure documented (explorer API not reachable from
+CI).
 
 ## Phase 9 - Mainnet readiness (no deploy)
 

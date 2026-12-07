@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {Test} from "forge-std/Test.sol";
+import {Deploy} from "../script/Deploy.s.sol";
+import {VaultFactory} from "../src/VaultFactory.sol";
+import {FeeManager} from "../src/fees/FeeManager.sol";
+import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
+
+contract DeployScriptTest is Test {
+    Deploy internal script;
+    address internal admin = makeAddr("multisig");
+
+    function setUp() public {
+        script = new Deploy();
+        vm.setEnv("QEY_ADMIN", vm.toString(admin));
+        vm.setEnv("QEY_DEPLOYMENTS_FILE", "../../deployments/local-test.json");
+        vm.setEnv("QEY_CREATE_FEE_WEI", "10000000000000000");
+        vm.setEnv("QEY_CONFIRM_MAINNET", "");
+    }
+
+    function test_deployWiresEverything() public {
+        Deploy.Deployed memory d = script.run();
+        VaultFactory f = VaultFactory(d.factory);
+        FeeManager fm = FeeManager(payable(d.feeManager));
+        assertEq(address(f.feeManager()), d.feeManager);
+        assertEq(fm.factory(), d.factory, "fee manager must know the factory from deployment");
+        assertEq(fm.owner(), d.timelock);
+        assertEq(f.owner(), admin);
+        assertEq(TimelockController(payable(d.timelock)).getMinDelay(), 48 hours);
+        assertEq(fm.createFeeHype(), 0.01 ether);
+        assertTrue(d.testToken != address(0));
+        assertEq(f.maxVaultNativeBalance(), 10 ether);
+    }
+
+    function test_rejectsShortTimelock() public {
+        vm.setEnv("QEY_TIMELOCK_DELAY", "3600");
+        Deploy.Config memory c = script.readConfig();
+        vm.expectRevert(bytes("timelock delay < 48h"));
+        script.checkConfig(c);
+        vm.setEnv("QEY_TIMELOCK_DELAY", "172800");
+    }
+
+    function test_mainnetGuards() public {
+        vm.chainId(99_901);
+        Deploy.Config memory c = script.readConfig();
+        assertFalse(c.deployTestToken, "no test token by default on mainnet");
+        vm.expectRevert(bytes("mainnet requires QEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL"));
+        script.checkConfig(c);
+
+        vm.setEnv("QEY_CONFIRM_MAINNET", "I_HAVE_OWNER_APPROVAL");
+        vm.expectRevert(bytes("mainnet admin must be a multisig contract"));
+        script.checkConfig(c);
+
+        vm.etch(admin, hex"00"); // pretend the admin is a contract (multisig)
+        c.maxVaultBalance = 1000 ether;
+        vm.expectRevert(bytes("mainnet per-vault cap must be 0 < cap <= 100 HYPE"));
+        script.checkConfig(c);
+
+        c.maxVaultBalance = 10 ether;
+        c.maxVaults = type(uint256).max;
+        vm.expectRevert(bytes("mainnet vault count cap must be finite"));
+        script.checkConfig(c);
+
+        c.maxVaults = 500;
+        c.deployTestToken = true;
+        vm.expectRevert(bytes("no test token on mainnet"));
+        script.checkConfig(c);
+
+        c.deployTestToken = false;
+        script.checkConfig(c); // all guards satisfied
+        vm.setEnv("QEY_CONFIRM_MAINNET", "");
+    }
+}

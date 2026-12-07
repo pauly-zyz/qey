@@ -33,6 +33,7 @@ contract WotsTest is Test {
 
     /// forge-config: default.fuzz.runs = 32
     /// forge-config: ci.fuzz.runs = 128
+    /// forge-config: deep.fuzz.runs = 2000
     function testFuzz_signVerify(bytes32 seed, bytes32 digest, uint8 leafRaw) public view {
         WotsSigner.Ctx memory c = _ctx(seed);
         uint256 leafIndex = leafRaw % 16;
@@ -43,6 +44,7 @@ contract WotsTest is Test {
 
     /// forge-config: default.fuzz.runs = 32
     /// forge-config: ci.fuzz.runs = 128
+    /// forge-config: deep.fuzz.runs = 2000
     function testFuzz_tamperedRejected(
         bytes32 seed,
         bytes32 digest,

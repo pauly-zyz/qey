@@ -173,6 +173,8 @@ contract VaultInvariantsTest is Test {
     /// forge-config: default.invariant.depth = 40
     /// forge-config: ci.invariant.runs = 64
     /// forge-config: ci.invariant.depth = 60
+    /// forge-config: deep.invariant.runs = 500
+    /// forge-config: deep.invariant.depth = 100
     function invariant_dailyLimitNeverExceeded() public view {
         uint256 n = handler.spendCount();
         for (uint256 i = 0; i < n; ++i) {
@@ -188,24 +190,32 @@ contract VaultInvariantsTest is Test {
 
     /// forge-config: default.invariant.runs = 16
     /// forge-config: default.invariant.depth = 40
+    /// forge-config: deep.invariant.runs = 300
+    /// forge-config: deep.invariant.depth = 100
     function invariant_leafNeverReused() public view {
         assertFalse(handler.reuseAccepted());
     }
 
     /// forge-config: default.invariant.runs = 16
     /// forge-config: default.invariant.depth = 40
+    /// forge-config: deep.invariant.runs = 300
+    /// forge-config: deep.invariant.depth = 100
     function invariant_frozenRejectsAgentOps() public view {
         assertFalse(handler.frozenOpAccepted());
     }
 
     /// forge-config: default.invariant.runs = 16
     /// forge-config: default.invariant.depth = 40
+    /// forge-config: deep.invariant.runs = 300
+    /// forge-config: deep.invariant.depth = 100
     function invariant_guardianCannotMoveFunds() public view {
         assertFalse(handler.guardianMovedFunds());
     }
 
     /// forge-config: default.invariant.runs = 16
     /// forge-config: default.invariant.depth = 40
+    /// forge-config: deep.invariant.runs = 300
+    /// forge-config: deep.invariant.depth = 100
     function invariant_usedCountMatchesBitmap() public view {
         AgentVault.Keyset memory k = vault.getKeyset(2);
         assertEq(k.used, handler.successes());

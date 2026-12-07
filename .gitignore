@@ -39,3 +39,5 @@ coverage/
 test-results/
 playwright-report/
 apps/web/out/
+deployments/local*.json
+packages/contracts/broadcast/

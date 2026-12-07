@@ -32,6 +32,11 @@ export const feeManagerAbi = [
         "name": "refillFeeHype_",
         "type": "uint256",
         "internalType": "uint256"
+      },
+      {
+        "name": "factory_",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "stateMutability": "nonpayable"

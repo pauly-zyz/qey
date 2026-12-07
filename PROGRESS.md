@@ -56,11 +56,16 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 
 **Decisions:** D-8..D-18 in `docs/SECURITY.md`.
 
-## Phase 3 - Fees, $QEY token, treasury
+## Phase 3 - Fees, $QEY token, treasury (done)
 
-- [ ] FeeManager (createVault/refill fees in HYPE or $QEY with discount, 50/30/20 split, hard-coded caps, timelocked admin)
-- [ ] QEYToken.sol (testnet only), RelayerRegistry (stake, claim, 7-day unstake delay)
-- [ ] docs/TOKENOMICS.md (supply/allocation/venue left for the owner)
+- [x] FeeManager: creation + refill fees in HYPE or $QEY (discount), 50/30/20 split, hard caps, pull-style distribution
+- [x] TimelockOwned: owner must be a timelock with >= 48 h delay (enforced on-chain)
+- [x] QEYToken.sol (testnet only), RelayerRegistry (HYPE stake, pro-rata HYPE/ERC-20 rewards, 7-day unstake delay)
+- [x] Integration with VaultFactory / AgentVault refill (signed maxFee)
+- [x] 22 new tests; total coverage 99.8% lines / 99.2% branches; Slither clean
+- [x] docs/TOKENOMICS.md (supply/allocation/venue left for the owner)
+
+**Decisions:** D-19..D-24 in `docs/SECURITY.md`.
 
 ## Phase 4 - SDK + anti-reuse state manager
 

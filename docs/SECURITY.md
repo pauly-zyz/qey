@@ -65,6 +65,21 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
 - **D-18 Guarded launch:** the factory owner (timelock) sets `maxVaultNativeBalance` (checked on
   plain HYPE deposits) and `maxVaults`. _Limitation:_ ERC-20 deposits cannot be blocked on-chain.
 
+- **D-19 Fee admin = multisig behind a TimelockController with >= 48 h delay, enforced on-chain**
+  (`TimelockOwned` checks `getMinDelay()` at construction and on every ownership transfer;
+  renouncing is disabled). _Why:_ users get two days to react to any fee or recipient change.
+- **D-20 Hard-coded fee caps** (2 HYPE create, 1 HYPE refill, 50% max discount, 50% max treasury
+  share). _Why:_ even a compromised admin cannot set abusive fees.
+- **D-21 Fees accrue in FeeManager and are pushed by a permissionless `distribute()`.** _Why:_ a
+  reverting recipient can never block vault creation or refills.
+- **D-22 Only the registered factory may pull creation fees from a payer** (`collectCreateFee`);
+  refill fees are paid by the calling vault itself. _Why:_ prevents third parties from draining a
+  user's $QEY approval.
+- **D-23 Refill fee bounded by the owner-signed `maxFee`.** _Why:_ protects against fee changes
+  between signing and execution.
+- **D-24 RelayerRegistry has no slashing in v1** and does not gate vault access. _Why:_ vaults stay
+  permissionless; staking is for discovery and reward sharing only.
+
 ## Static analysis (Slither 0.11.6)
 
 Run `cd packages/contracts && slither . --fail-low` (config in `slither.config.json`, also in CI).
@@ -78,6 +93,7 @@ Excluded detectors, with triage:
 - `reentrancy-events`: `VaultCreated` emitted after the trusted fee-manager call; ordering only.
 - `missing-zero-check` (guardian): zero guardian is valid (feature disabled).
 - `cyclomatic-complexity`, `too-many-digits`, `naming-convention`: informational.
+- `calls-loop` (`RelayerRegistry.claim`): bounded to <= 5 reward assets, state cleared first.
 
 Fixed after the first run: refill and `createVault` follow checks-effects-interactions; the
 `Initialized` event indexes `guardian`.

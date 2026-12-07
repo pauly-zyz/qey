@@ -108,6 +108,17 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   JavaScript; users handling significant value should run the dashboard locally from a verified
   checkout.
 
+### Launch (phase 8/9)
+
+- **D-41 (2026-12-07) No public testnet phase; launch directly on mainnet behind a guarded launch.**
+  Owner decision. _Compensating controls:_ full deploy + e2e on an anvil fork of mainnet state
+  before broadcast, very low per-vault and vault-count caps for the first 30 days (the Safe can
+  lower them instantly), a tiny-amount smoke test on mainnet right after deployment, and the
+  existing on-chain mainnet guards in `Deploy.s.sol`. _Residual risk:_ issues that only appear on a
+  live network (RPC/explorer behaviour, relayer under real traffic, wallet UX) surface first on
+  mainnet, with real but capped funds. The contracts remain unaudited until an audit is published;
+  UI and docs keep saying so.
+
 ### Relayer (phase 5)
 
 - **D-30 The relayer is untrusted for fund safety.** It cannot change a signed operation (the

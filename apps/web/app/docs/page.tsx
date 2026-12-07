@@ -65,7 +65,7 @@ const faq: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Is the code audited?",
-    a: "Not yet. Until an independent audit is done, use testnet funds only.",
+    a: "Not yet. Until an independent audit is done, keep amounts small; guarded-launch caps limit how much a vault can hold.",
   },
 ];
 
@@ -107,7 +107,7 @@ import { QeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
 const chain = defineElysiumChain({
-  chainId: 99801, name: "Elysium Testnet", rpcUrl: process.env.QEY_RPC_URL!, testnet: true,
+  chainId: 99901, name: "Elysium", rpcUrl: process.env.QEY_RPC_URL!,
 });
 const publicClient = createPublicClient({ chain, transport: http() });
 const { keyset, state } = await openKeyFile(process.env.QEY_KEY_FILE!, process.env.QEY_PASSPHRASE!);
@@ -146,8 +146,8 @@ export default function DocsPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
         <h1 className="text-4xl font-semibold tracking-tight">Docs</h1>
         <p className="mt-3 max-w-2xl text-neutral-400">
-          Everything you need to run an Agent Vault. Network: Elysium testnet (chain 99801) until
-          the mainnet launch. QEY is unaudited: use test funds.
+          Everything you need to run an Agent Vault. Network: Elysium mainnet (chain 99901), guarded
+          launch with deposit caps. QEY is unaudited: start with small amounts.
         </p>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[220px_1fr]">
@@ -170,8 +170,8 @@ export default function DocsPage() {
               <h3 className="font-medium text-white">Before you start</h3>
               <ul className="list-disc space-y-1 pl-5">
                 <li>
-                  A browser wallet (for example MetaMask or Rabby) with a little testnet HYPE. It
-                  only <strong>pays gas</strong>; it never controls the vault.
+                  A browser wallet (for example MetaMask or Rabby) with a little HYPE. It only{" "}
+                  <strong>pays gas</strong>; it never controls the vault.
                 </li>
                 <li>
                   Two strong passphrases (at least 12 characters): one for the{" "}

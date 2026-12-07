@@ -3,7 +3,11 @@
 `testnet.json` / `mainnet.json` are written by `packages/contracts/script/Deploy.s.sol` and are
 committed. `local*.json` files (anvil runs) are gitignored.
 
-Testnet deployment (Elysium testnet, chain 99801):
+Mainnet (Elysium, chain 99901) is the launch target; the public testnet phase was skipped by owner
+decision (D-41). Follow `docs/MAINNET_CHECKLIST.md` for the mainnet deployment. The testnet
+commands below remain for optional experiments.
+
+Testnet deployment (Elysium testnet, chain 99801, optional):
 
 ```bash
 cd packages/contracts

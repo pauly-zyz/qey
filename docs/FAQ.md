@@ -43,4 +43,4 @@ Then nobody can refill, change the policy or withdraw. The agent can keep spendi
 policy until its keys or the expiry run out. See [RECOVERY.md](RECOVERY.md).
 
 **Is the code audited?**
-Not yet. The audit scope is in [AUDIT_SCOPE.md](AUDIT_SCOPE.md). Until the audit, use testnet funds only.
+Not yet. The audit scope is in [AUDIT_SCOPE.md](AUDIT_SCOPE.md). Until the audit, keep amounts small; launch caps limit how much a vault can hold.

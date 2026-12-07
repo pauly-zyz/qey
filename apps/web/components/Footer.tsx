@@ -26,7 +26,7 @@ export function Footer() {
           </Link>
         </nav>
         <p className="sm:text-right">
-          Testnet preview. Unaudited software. Use test funds only. Not financial advice.
+          Guarded launch. Unaudited software. Start with small amounts. Not financial advice.
         </p>
       </div>
     </footer>

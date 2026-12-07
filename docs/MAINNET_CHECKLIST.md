@@ -21,8 +21,18 @@ is a contract (multisig), the guarded-launch caps are finite, and no test token 
 
 ## B. Before deployment
 
-- [ ] Testnet: public deployment done, `deployments/testnet.json` committed, contracts verified,
-      e2e report attached (`docs/TESTNET_REPORT.md`), relayer soak test of at least 7 days.
+- [ ] **No public testnet phase** (owner decision 2026-12-07, D-41 in `docs/SECURITY.md`). The
+      substitutes below are mandatory instead:
+  - [ ] Full deploy + e2e lifecycle on an anvil **fork of Elysium mainnet** (real mainnet state),
+        output attached to the release notes:
+        `anvil --fork-url https://rpc.elysium.kinetiq.xyz --chain-id 31337`, then the local devnet
+        commands in `docs/QUICKSTART_DEV.md` against `http://127.0.0.1:8545`. (The fork gets its own
+        chain ID so the e2e script, which refuses chain 99901, can run; the mainnet guards are
+        covered by `test/Deploy.t.sol`.)
+  - [ ] Relayer run against the mainnet fork for at least 24 h with the e2e traffic replayed.
+  - [ ] Launch caps for the first 30 days kept deliberately low (recommended: at most 1 HYPE per
+        vault and 50 vaults) and raised only after the post-deploy smoke test (section D) and a
+        quiet period.
 - [ ] Re-confirm network facts from the official Kinetiq docs on deployment day: chain ID 99901,
       RPC, explorer, ArbOS version supports `cancun` opcodes (PUSH0, MCOPY, TSTORE).
 - [ ] Safe multisig created on Elysium mainnet (Safe 1.3.0 L2 singleton and proxy factory exist at
@@ -57,8 +67,11 @@ forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --led
 - [ ] Relayer: mainnet config (`apps/relayer/deploy/`), hot wallet funded with a small float,
       alert webhook tested, `/v1/health` monitored.
 - [ ] Web: set `NEXT_PUBLIC_ELYSIUM_*` to mainnet values and `NEXT_PUBLIC_QEY_FACTORY` in Vercel
-      (production environment only); keep a testnet preview.
-- [ ] Create a first vault with a small amount, run the e2e flow manually with tiny amounts.
+      (already set to mainnet chain parameters in `vercel.json`).
+- [ ] Smoke test on mainnet with tiny amounts (replaces the testnet run): create a vault from the
+      dashboard, fund 0.01 HYPE, one agent transfer through the relayer, one over-limit attempt
+      (must be rejected), refill, freeze + unfreeze, withdraw everything. Record transaction hashes
+      in `docs/MAINNET_REPORT.md`.
 - [ ] Publish addresses and the audit report; announce the guarded-launch caps.
 
 ## E. Raising caps (after a stable period)

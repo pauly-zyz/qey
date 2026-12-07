@@ -5,19 +5,19 @@ confirmed with `eth_chainId` = `0x185d9`).
 
 ## Status
 
-| Item                                              | Status                                                      |
-| ------------------------------------------------- | ----------------------------------------------------------- |
-| Deploy script (`script/Deploy.s.sol`)             | Done; tested in Foundry (3 tests incl. mainnet guards)      |
-| Dry run against live testnet state (no broadcast) | ✅ passed: 12.9 M gas total, about 0.0026 HYPE at 0.2 gwei  |
-| Full deploy + e2e on an anvil **fork of testnet** | ✅ all steps passed (below)                                 |
-| Broadcast to the public testnet                   | ⏳ waiting for a funded testnet deployer key (owner action) |
-| `deployments/testnet.json`                        | ⏳ written automatically by the deploy script               |
-| Explorer verification                             | ⏳ after deployment (procedure below)                       |
+| Item                                              | Status                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------- |
+| Deploy script (`script/Deploy.s.sol`)             | Done; tested in Foundry (3 tests incl. mainnet guards)     |
+| Dry run against live testnet state (no broadcast) | ✅ passed: 12.9 M gas total, about 0.0026 HYPE at 0.2 gwei |
+| Full deploy + e2e on an anvil **fork of testnet** | ✅ all steps passed (below)                                |
+| Broadcast to the public testnet                   | ⏭️ skipped by owner decision (D-41)                        |
+| `deployments/testnet.json`                        | ⏭️ not produced                                            |
+| Explorer verification                             | procedure below, applied to mainnet instead                |
 
-The public broadcast has not happened yet because this environment holds no funded testnet
-account. Following the working rules, no key was created or funded on the owner's behalf. Once a
-testnet key with about 0.1 HYPE is available, the two commands in `deployments/README.md` finish
-this phase.
+On 2026-12-07 the project owner decided to skip the public testnet and launch directly on
+mainnet behind a guarded launch (D-41 in `SECURITY.md`). The fork results below remain valid
+evidence; the mainnet-fork run, launch caps and smoke test that replace the public testnet are
+listed in `MAINNET_CHECKLIST.md`.
 
 ## E2E lifecycle (anvil fork of Elysium testnet, real testnet state)
 

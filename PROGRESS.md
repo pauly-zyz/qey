@@ -143,8 +143,9 @@ owner's policy.
 - [x] E2E script `pnpm --filter @qey/sdk e2e`: create -> exhaust keyset -> refill -> over-limit
       rejected -> freeze -> unfreeze -> withdraw; passes on anvil and on an anvil fork of testnet
 - [x] docs/TESTNET_REPORT.md, docs/AUDIT_SCOPE.md, deployments/README.md, `.env.example` updated
-- [ ] Broadcast to the public testnet + explorer verification: **blocked on a funded testnet
-      deployer key (owner action)**; commands ready in deployments/README.md
+- [x] ~~Broadcast to the public testnet~~: **skipped by owner decision (2026-12-07, D-41)**. Replaced
+      by a mainnet-fork e2e, low launch caps and a tiny-amount mainnet smoke test
+      (docs/MAINNET_CHECKLIST.md). Web build env switched to mainnet chain parameters.
 
 **Decisions:** FeeManager takes an optional factory address at construction (set once; otherwise
 via the timelock as before). Verification procedure documented (explorer API not reachable from

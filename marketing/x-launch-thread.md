@@ -1,9 +1,9 @@
-# Thread: testnet launch
+# Thread: mainnet guarded launch
 
 1/
 AI agents are getting wallets. Most of them get a normal private key: one leak and everything goes.
 
-We built something different: QEY. Quantum keys for AI agents. Now on Elysium testnet. 🧵
+We built something different: QEY. Quantum keys for AI agents. Now live on Elysium mainnet, guarded launch. 🧵
 
 2/
 In a QEY Agent Vault, your agent holds no reusable private key.
@@ -33,6 +33,6 @@ For builders:
 • your own relayer, or ours
 
 7/
-Status: testnet, unaudited. Use test HYPE only.
+Status: unaudited, guarded launch with deposit caps. Start small.
 Try it: [ISI OLEH CHOKY: link dashboard]
 Docs: [ISI OLEH CHOKY: link docs]

@@ -1,10 +1,11 @@
 # Quickstart for vault owners
 
-Network: Elysium testnet (chain 99801) until mainnet launch. QEY is unaudited: use test funds.
+Network: Elysium mainnet (chain 99901), guarded launch with deposit caps. QEY is unaudited: start
+with small amounts.
 
 ## 1. Before you start
 
-- A browser wallet (for example MetaMask or Rabby) with a little testnet HYPE. It only **pays gas**;
+- A browser wallet (for example MetaMask or Rabby) with a little HYPE. It only **pays gas**;
   it never controls the vault.
 - Two strong passphrases (at least 12 characters): one for the **owner backup**, one for the
   **agent key file**. Store them in a password manager.

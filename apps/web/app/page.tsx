@@ -41,8 +41,8 @@ const mcpSnippet = `{
       "env": {
         "QEY_KEY_FILE": "/path/to/agent.keyset.json",
         "QEY_PASSPHRASE_FILE": "/path/to/agent.passphrase",
-        "QEY_RPC_URL": "https://testnet-rpc.elysium.kinetiq.xyz",
-        "QEY_CHAIN_ID": "99801",
+        "QEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
+        "QEY_CHAIN_ID": "99901",
         "QEY_RELAYER_URL": "https://your-relayer.example"
       }
     }
@@ -57,7 +57,7 @@ export default function Home() {
         <section className="grid-bg border-b border-white/5">
           <div className="mx-auto max-w-6xl px-6 pt-20 pb-24 sm:pt-28">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs text-accent">
-              On Elysium · testnet preview · unaudited
+              On Elysium · guarded launch · unaudited
             </p>
             <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">
               QEY — Quantum keys for AI agents.
@@ -177,7 +177,10 @@ export default function Home() {
                 </li>
                 <li>The optional guardian is ECDSA. It can only freeze</li>
                 <li>Tokens you hold (ERC-20 contracts) have their own admin keys</li>
-                <li>Contracts are unaudited. Use testnet funds only until an audit is done</li>
+                <li>
+                  Contracts are unaudited. Keep amounts small; launch caps limit deposits until an
+                  audit is done
+                </li>
                 <li>Lose your owner backup and passphrase and the vault cannot be recovered</li>
               </ul>
             </div>

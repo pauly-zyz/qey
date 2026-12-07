@@ -59,3 +59,11 @@ jobs:
         run: pnpm build
       - name: Test
         run: pnpm test
+      - name: Cross-implementation fuzz (Solidity <-> TypeScript via FFI)
+        working-directory: packages/contracts
+        run: forge test --match-contract FfiCross -vv
+        env:
+          FOUNDRY_PROFILE: ffi
+          QEY_FFI: "1"
+      - name: Check committed test vectors are up to date
+        run: pnpm --filter @qey/sdk gen:vectors && git diff --exit-code packages/contracts/test/fixtures

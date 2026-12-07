@@ -17,10 +17,3 @@ Every cryptographic or security-relevant decision is recorded here with its rati
 | D-0 | 2026-12-07 | Secrets (keys, seeds, keyset material) are never committed; `.env`, `keysets/`, `*.keyset.json` are gitignored.  | Repo contents are public-by-default risk; one-time keys leaking would allow forged authorization.                                |
 | D-1 | 2026-12-07 | Network parameters are loaded from config/env, and marked unverified until confirmed from official Kinetiq docs. | A wrong chain ID breaks replay protection (signatures will be domain-bound to chain ID) and could send funds to the wrong chain. |
 | D-2 | 2026-12-07 | The guardian role can only freeze; it can never move funds or change policy.                                     | Keeps the only ECDSA-controlled vault role strictly risk-reducing.                                                               |
-
-## Pending decisions (Phase 1)
-
-- Hash function (keccak256 for cheap on-chain verification vs. alternatives), WOTS+ parameters
-  (n, w, len), tweakable-hash / address scheme, domain separation between agent and owner keysets,
-  message binding (chain ID, vault address, nonce/leaf index), Merkle tree construction (leaf
-  hashing, second-preimage protection).

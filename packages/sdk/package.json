@@ -20,9 +20,14 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "gen:vectors": "tsx scripts/gen-vectors.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.5.0",
     "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
   }
 }

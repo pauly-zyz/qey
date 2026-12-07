@@ -5,21 +5,50 @@ This file is loaded into every Claude Code session. Keep it current.
 ## Product
 
 **QEY ($QEY) - "Quantum keys for AI agents."** A smart-contract wallet ("Agent Vault") for AI
-agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas paid in HYPE,
-~100 ms blocks, full EVM).
+agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas paid in HYPE, full EVM).
 
-- The agent does **not** hold an ECDSA private key. It holds a **keyset**: N WOTS+ (hash-based,
-  quantum-resistant) one-time keys committed to by a single Merkle root.
-- Each key (leaf) authorizes **exactly one** transaction. Once used, the leaf is marked in an
-  on-chain bitmap and is never accepted again.
-- Every agent transaction must pass the owner's **Policy**: per-transaction limit, daily limit,
-  allowlist of target + function selector, expiry date, pause status.
-- When the keyset is exhausted the agent stops until the owner registers a new keyset ("refill").
-- Owner admin actions (refill, policy change, withdraw, unfreeze) are also WOTS+-authorized, using a
-  separate **owner keyset**. An optional ECDSA **guardian** can ONLY freeze (risk-reducing; it can
-  never move funds).
-- Gas is paid by a **relayer**. The vault reimburses the relayer in HYPE, capped by Policy. User
-  funds are never held by any ECDSA wallet.
+- The agent holds no ECDSA key but a **keyset**: N WOTS+ (hash-based) one-time keys under one Merkle
+  root. One leaf = one transaction; used leaves are marked in an on-chain bitmap, never accepted again.
+- Every agent transaction must pass the owner's **Policy**: maxPerTx and dailyLimit (rolling 24 h)
+  per token incl. ERC-20, target+selector allowlist, expiry, maxRelayerFee, pause.
+- Keyset exhausted -> agent stops until the owner refills.
+- Owner actions (refill, revoke, set policy, withdraw, unfreeze, rotate owner keyset) are WOTS+-signed
+  with a separate owner keyset. Optional ECDSA guardian can ONLY freeze.
+- A relayer pays gas; the vault reimburses it in HYPE within policy caps. Funds are never held by an
+  ECDSA wallet.
+
+### Phase spec (summary)
+
+1. Crypto: WOTS+ (keccak256, n=32, w=16, len=67), tweakable hash with domain separation (chainId,
+   vault, keysetId, leafIndex, chain, step); prefixed Merkle tree; keysets 2^4..2^10; EIP-712-style
+   operation digest. Solidity verifier + TS keygen/sign/verify, >= 50 cross vectors, fuzz, gas report.
+2. Core: AgentVault (executeAgentOp, executeOwnerOp, freeze; mark leaf used BEFORE execution;
+   ReentrancyGuard; no arbitrary delegatecall; non-upgradeable), Policy library, VaultFactory
+   (CREATE2 + predictAddress). Invariants: no leaf reuse, dailyLimit never exceeded, frozen rejects
+   all agent ops, guardian cannot move funds. Cross-vault/chain replay tests. Slither.
+3. Fees: FeeManager (createVault & refill fees, HYPE or $QEY with discount; default split 50%
+   burn/buyback, 30% treasury, 20% relayer pool; hard-coded fee caps; admin = multisig + 48 h
+   timelock). $QEY address set later. QEYToken.sol testnet-only. RelayerRegistry (stake, claim,
+   7-day unstake delay). docs/TOKENOMICS.md with supply/allocation/venue left blank for the owner.
+4. SDK: generateKeyset, encrypted agent key file (AES-256-GCM + scrypt), QeyClient (getStatus,
+   transfer, call, local policy simulation), owner tools. Anti-reuse state manager: atomic leaf
+   reservation to disk/IndexedDB BEFORE signing, failed leaves stay burned, on-chain bitmap sync,
+   process lock, warning when < 20% left. Concurrency & crash tests.
+5. Relayer: check ERC-4337 availability (docs/RELAYER.md); own relayer is primary. /v1/ops,
+   /v1/ops/:id, /v1/quote, /v1/health; simulate before submit, nonce mgmt, retry, rate limit,
+   metrics, hot-wallet balance alert, Docker.
+6. MCP: qey_status, qey_transfer, qey_call, qey_simulate, qey_history. Key file & passphrase only
+   from env, never in output. Output shows remaining keys & remaining daily limit. Example configs.
+7. Web: landing (hero, 3-step how it works, WOTS+ explainer, honest limitations, SDK/MCP snippets;
+   dark, responsive) + dashboard (create vault with in-browser owner keyset + mandatory encrypted
+   backup, policy, agent key file download, balances/keys/history, refill/revoke/policy/withdraw/
+   freeze). Playwright tests. Deployed via Vercel (GitHub integration).
+8. Hardening & testnet: contract coverage >= 95%, longer fuzz/invariants, threat model, testnet
+   deploy (deployments/testnet.json, verification), e2e script, docs/TESTNET_REPORT.md,
+   docs/AUDIT_SCOPE.md.
+9. Mainnet readiness (NO deploy): guarded-launch deploy script (TVL cap), multisig + timelock,
+   docs/MAINNET_CHECKLIST.md, relayer & web deploy config, public docs (quickstarts, FAQ, recovery),
+   docs/INCIDENT_RUNBOOK.md, marketing drafts in marketing/ (token numbers marked [ISI OLEH CHOKY]).
 
 ## Networks (verify before use - never hard-code in source)
 
@@ -53,13 +82,14 @@ Commands (from repo root): `pnpm install`, `pnpm build`, `pnpm test`, `pnpm lint
    `PROGRESS.md` (done, decisions, next), then commit with a clear message.
 2. Never write private keys, seeds or secrets to the repo. Use `.env` (gitignored) and
    `.env.example`. Keyset material is gitignored (`keysets/`, `*.keyset.json`).
-3. Security over speed. Record every cryptographic or security decision, with rationale, in
-   `docs/SECURITY.md`.
+3. Security over speed. Record every security decision, with rationale, in `docs/SECURITY.md`;
+   cryptographic specification and decisions in `docs/CRYPTO.md`.
 4. If something is uncertain (contract addresses, RPC, EntryPoint/paymaster availability on
    Elysium), CHECK first; do not guess. If it still cannot be confirmed, write down the assumption
    and ask the project owner.
 5. STOP and ask the project owner for approval before: deploying to mainnet, using real funds,
-   creating or launching a token on a launchpad, or changing anything outside this repo.
+   launching a token, publishing to npm, contacting outside parties, or changing anything outside
+   this repo.
 6. Never claim "100% quantum-proof" in UI, docs or marketing. State limits honestly: Elysium itself
    and the relayer still use ECDSA. What is quantum-resistant is fund authorization in the vault.
 7. Code, comments and docs are written in English. Reports to the project owner are written in

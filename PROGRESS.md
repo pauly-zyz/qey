@@ -29,60 +29,58 @@ Status legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 - ERC-4337 EntryPoint / paymaster availability on Elysium: unknown. Current design does not
   depend on 4337 (custom relayer). To be checked before Phase 5.
 
-## Phase 1 - WOTS+ & Merkle cryptography (Solidity + TypeScript, cross-tested)
+## Phase 1 - WOTS+ & Merkle cryptography (done)
 
-- [ ] Specify parameters (hash, n, w, len, address/tweak scheme, domain separation) in `docs/SECURITY.md`
-- [ ] TypeScript WOTS+ keygen/sign/verify and Merkle tree/proofs
-- [ ] Solidity WOTS+ verifier and Merkle proof verifier (gas-measured)
-- [ ] Cross-test vectors (TS-generated vectors verified in Foundry, and vice versa via FFI or fixtures)
-- [ ] Fuzz and negative tests (tampered signature, wrong leaf, wrong root, wrong message)
+- [x] Spec: keccak256, n=32, w=16, len=67, tweakable hash with leafTweak(chainId, vault, keysetId, leafIndex) + (chain, step) - `docs/CRYPTO.md`
+- [x] Merkle tree with 0x00/0x01 prefixes, heights 4..10
+- [x] EIP-712 operation digest (opType, keysetId, leafIndex, target, value, data, maxRelayerFee, deadline)
+- [x] Solidity: `WOTS.sol` (assembly verifier), `KeysetMerkle.sol`, `WotsAuth.sol`, `OperationLib.sol`
+- [x] TypeScript: `packages/sdk/src/crypto` (keygen, sign, recover/verify, Merkle, digest)
+- [x] Cross-tests: 76 vectors (52 valid, 24 tampered) verified in Foundry; FFI fuzz (Solidity input -> TS sign -> Solidity verify)
+- [x] Fuzz tests with a Solidity reference signer; malformed-input reverts
+- [x] Gas report: avg ~92k, worst ~158k gas per verification (docs/CRYPTO.md section 10)
 
-## Phase 2 - Core contracts: AgentVault, Policy, Factory
+**Decisions:** D-3..D-7 in `docs/SECURITY.md`. Positional (not sorted) Merkle tree because the leaf
+index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 
-- [ ] AgentVault: execute with WOTS+ auth, used-leaf bitmap, nonce/domain binding (chain ID, vault address)
-- [ ] Policy: per-tx limit, daily limit, target+selector allowlist, expiry, pause
-- [ ] Owner keyset admin actions (refill, policy update, withdraw, unfreeze); guardian freeze-only
-- [ ] Relayer gas reimbursement in HYPE, capped by Policy
-- [ ] Factory (deterministic deployment) and events
-- [ ] Unit, fuzz and invariant tests
+## Phase 2 - Core contracts: AgentVault, Policy, VaultFactory
 
-## Phase 3 - Fees, $QEY token (optional / replaceable), treasury
+- [ ] AgentVault: executeAgentOp / executeOwnerOp / freeze; leaf marked used before execution; ReentrancyGuard; no delegatecall; non-upgradeable
+- [ ] Policy library: maxPerTx + rolling 24 h dailyLimit per token (HYPE + ERC-20), target+selector allowlist, expiry, maxRelayerFee, pause
+- [ ] Owner ops: refill, revoke, set policy, withdraw, unfreeze, rotate owner keyset (+ set guardian, owner call)
+- [ ] Relayer reimbursement in HYPE capped by op + policy
+- [ ] VaultFactory with CREATE2 + predictAddress
+- [ ] Unit, fuzz, invariant tests; cross-vault / cross-chain replay tests; Slither
 
-- [ ] Fee model and treasury contract
-- [ ] Optional $QEY token design (no launch without explicit approval)
-- [ ] Tests
+## Phase 3 - Fees, $QEY token, treasury
 
-## Phase 4 - TypeScript SDK + anti-reuse state manager
+- [ ] FeeManager (createVault/refill fees in HYPE or $QEY with discount, 50/30/20 split, hard-coded caps, timelocked admin)
+- [ ] QEYToken.sol (testnet only), RelayerRegistry (stake, claim, 7-day unstake delay)
+- [ ] docs/TOKENOMICS.md (supply/allocation/venue left for the owner)
 
-- [ ] Keyset generation, encrypted storage, leaf reservation with crash-safe state
-- [ ] Operation building/signing, vault reads, policy pre-checks
-- [ ] Tests against a local Anvil deployment
+## Phase 4 - SDK + anti-reuse state manager
+
+- [ ] Encrypted key files (AES-256-GCM + scrypt), QeyClient, owner tools
+- [ ] Atomic leaf reservation (file / IndexedDB) before signing, bitmap sync, process lock, < 20% warning
+- [ ] Concurrency and crash tests
 
 ## Phase 5 - Relayer
 
-- [ ] Fastify API: submit signed operation, simulate, rate limit, reimbursement check
-- [ ] Secure gas key handling (keystore/KMS), monitoring
-- [ ] Tests
+- [ ] ERC-4337 availability check (docs/RELAYER.md)
+- [ ] /v1/ops, /v1/ops/:id, /v1/quote, /v1/health; simulation, nonce mgmt, retry, rate limit, metrics, balance alert, Docker
 
-## Phase 6 - MCP server for AI agents
+## Phase 6 - MCP server
 
-- [ ] Tools: vault status, policy, propose/sign/submit operation, keyset remaining
-- [ ] Safe defaults and human-readable confirmations
-- [ ] Tests
+- [ ] qey_status, qey_transfer, qey_call, qey_simulate, qey_history; secrets only from env; example configs and agent script
 
-## Phase 7 - Dashboard & landing page
+## Phase 7 - Web
 
-- [ ] Landing page with honest security scope
-- [ ] Dashboard: create vault, view policy/keyset usage, owner actions
-- [ ] Tests
+- [ ] Landing page and dashboard; Playwright tests; Vercel deployment
 
-## Phase 8 - Security hardening, testnet, end-to-end tests
+## Phase 8 - Hardening & testnet
 
-- [ ] Internal review, static analysis (slither etc.), invariant tests
-- [ ] Testnet deployment (after verifying network parameters)
-- [ ] End-to-end tests: agent -> MCP -> SDK -> relayer -> vault
+- [ ] Coverage >= 95%, long fuzz/invariants, threat model, testnet deploy, e2e script, TESTNET_REPORT.md, AUDIT_SCOPE.md
 
-## Phase 9 - Mainnet preparation & launch
+## Phase 9 - Mainnet readiness (no deploy)
 
-- [ ] External audit readiness, deployment runbook, monitoring
-- [ ] Mainnet deployment - **requires explicit owner approval**
+- [ ] Guarded-launch deploy script, multisig + timelock, MAINNET_CHECKLIST.md, deploy configs, public docs, INCIDENT_RUNBOOK.md, marketing drafts

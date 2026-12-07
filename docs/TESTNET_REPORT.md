@@ -67,6 +67,6 @@ CI. Two options, in order of preference:
    `forge verify-contract <address> <path:Contract> --show-standard-json-input > vf.json`
    (compiler 0.8.28, optimizer 200 runs, EVM cancun).
 
-Contracts to verify: TimelockController, RelayerRegistry, FeeManager, VaultFactory, QEYToken
+Contracts to verify: TimelockController, RelayerRegistry, FeeManager, VaultFactory, QKEYToken
 (testnet only). Vaults are deployed by the factory with identical bytecode; verify one example
 vault so that the others match.

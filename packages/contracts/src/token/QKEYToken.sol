@@ -6,12 +6,12 @@ import {ERC20Burnable} from "@openzeppelin/contracts/token/ERC20/extensions/ERC2
 import {ERC20Permit} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
-/// @title QEYToken (TESTNET ONLY)
-/// @notice Minimal mintable test token standing in for $QEY on testnets and local devnets.
-/// @dev NOT for mainnet: the real $QEY address is configured later in FeeManager (it may be a token
+/// @title QKEYToken (TESTNET ONLY)
+/// @notice Minimal mintable test token standing in for $QKEY on testnets and local devnets.
+/// @dev NOT for mainnet: the real $QKEY address is configured later in FeeManager (it may be a token
 ///      launched elsewhere). Deployment scripts refuse to deploy this contract on mainnet chain IDs.
-contract QEYToken is ERC20, ERC20Burnable, ERC20Permit, Ownable {
-    constructor(address owner_) ERC20("QEY Test Token", "tQEY") ERC20Permit("QEY Test Token") Ownable(owner_) {}
+contract QKEYToken is ERC20, ERC20Burnable, ERC20Permit, Ownable {
+    constructor(address owner_) ERC20("QKEY Test Token", "tQKEY") ERC20Permit("QKEY Test Token") Ownable(owner_) {}
 
     function mint(address to, uint256 amount) external onlyOwner {
         _mint(to, amount);

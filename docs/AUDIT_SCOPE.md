@@ -20,7 +20,7 @@ OpenZeppelin Contracts v5.7.0. Target chain: Elysium (Arbitrum Orbit, ArbOS 61, 
 | `src/fees/TimelockOwned.sol`     |    27 | Timelock ownership enforcement                            |
 | `script/Deploy.s.sol`            |     – | Deployment wiring and mainnet guards (review recommended) |
 
-Total ≈ 1,084 nSLOC. Out of scope: `src/token/QEYToken.sol` (testnet only), tests, TypeScript
+Total ≈ 1,084 nSLOC. Out of scope: `src/token/QKEYToken.sol` (testnet only), tests, TypeScript
 packages (a separate review of `packages/sdk/src/crypto`, `keyfile.ts` and `state/` is
 recommended).
 

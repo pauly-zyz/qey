@@ -4,7 +4,7 @@ This file is loaded into every Claude Code session. Keep it current.
 
 ## Product
 
-**QEY ($QEY) - "Quantum keys for AI agents."** A smart-contract wallet ("Agent Vault") for AI
+**QEY ($QKEY) - "Quantum keys for AI agents."** A smart-contract wallet ("Agent Vault") for AI
 agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas paid in HYPE, full EVM).
 
 - The agent holds no ECDSA key but a **keyset**: N WOTS+ (hash-based) one-time keys under one Merkle
@@ -26,9 +26,9 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
    ReentrancyGuard; no arbitrary delegatecall; non-upgradeable), Policy library, VaultFactory
    (CREATE2 + predictAddress). Invariants: no leaf reuse, dailyLimit never exceeded, frozen rejects
    all agent ops, guardian cannot move funds. Cross-vault/chain replay tests. Slither.
-3. Fees: FeeManager (createVault & refill fees, HYPE or $QEY with discount; default split 50%
+3. Fees: FeeManager (createVault & refill fees, HYPE or $QKEY with discount; default split 50%
    burn/buyback, 30% treasury, 20% relayer pool; hard-coded fee caps; admin = multisig + 48 h
-   timelock). $QEY address set later. QEYToken.sol testnet-only. RelayerRegistry (stake, claim,
+   timelock). $QKEY address set later. QKEYToken.sol testnet-only. RelayerRegistry (stake, claim,
    7-day unstake delay). docs/TOKENOMICS.md with supply/allocation/venue left blank for the owner.
 4. SDK: generateKeyset, encrypted agent key file (AES-256-GCM + scrypt), QeyClient (getStatus,
    transfer, call, local policy simulation), owner tools. Anti-reuse state manager: atomic leaf

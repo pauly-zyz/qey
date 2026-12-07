@@ -1,8 +1,8 @@
-# $QEY token posts (DO NOT POST before the owner approves the token launch)
+# $QKEY token posts (DO NOT POST before the owner approves the token launch)
 
 ## Announcement draft
 
-$QEY is the utility token of the QEY protocol.
+$QKEY is the utility token of the QEY protocol.
 
 • Total supply: [ISI OLEH CHOKY]
 • Allocation: [ISI OLEH CHOKY]
@@ -11,7 +11,7 @@ $QEY is the utility token of the QEY protocol.
 • Contract address: [ISI OLEH CHOKY: only after deployment and verification]
 
 Utility (as implemented in the contracts):
-• pay vault creation and refill fees in $QEY with a discount of [ISI OLEH CHOKY]% (max 50% by contract)
+• pay vault creation and refill fees in $QKEY with a discount of [ISI OLEH CHOKY]% (max 50% by contract)
 • protocol fees are split: 50% buyback/burn, 30% treasury, 20% relayer staking pool (default split, changeable only by multisig + 48 h timelock, within hard caps)
 
 Not financial advice. No returns are promised.

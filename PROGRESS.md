@@ -54,11 +54,11 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 
 **Decisions:** D-8..D-18 in `docs/SECURITY.md`.
 
-## Phase 3 - Fees, $QEY token, treasury (done)
+## Phase 3 - Fees, $QKEY token, treasury (done)
 
-- [x] FeeManager: creation + refill fees in HYPE or $QEY (discount), 50/30/20 split, hard caps, pull-style distribution
+- [x] FeeManager: creation + refill fees in HYPE or $QKEY (discount), 50/30/20 split, hard caps, pull-style distribution
 - [x] TimelockOwned: owner must be a timelock with >= 48 h delay (enforced on-chain)
-- [x] QEYToken.sol (testnet only), RelayerRegistry (HYPE stake, pro-rata HYPE/ERC-20 rewards, 7-day unstake delay)
+- [x] QKEYToken.sol (testnet only), RelayerRegistry (HYPE stake, pro-rata HYPE/ERC-20 rewards, 7-day unstake delay)
 - [x] Integration with VaultFactory / AgentVault refill (signed maxFee)
 - [x] 22 new tests; total coverage 99.8% lines / 99.2% branches; Slither clean
 - [x] docs/TOKENOMICS.md (supply/allocation/venue left for the owner)
@@ -178,5 +178,5 @@ CI).
       handshake verified); release workflow `.github/workflows/release.yml` (tag `v*`, `NPM_TOKEN`)
 
 **Open (owner):** add Safe signers + raise threshold (D-42), audit, npm organization "qey" +
-`NPM_TOKEN` secret then push tag `v0.1.0`, public relayer hosting (optional now), $QEY token
+`NPM_TOKEN` secret then push tag `v0.1.0`, public relayer hosting (optional now), $QKEY token
 decisions and launch, public posts.

@@ -7,7 +7,7 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {FeeManager} from "../src/fees/FeeManager.sol";
 import {RelayerRegistry} from "../src/fees/RelayerRegistry.sol";
 import {TimelockOwned} from "../src/fees/TimelockOwned.sol";
-import {QEYToken} from "../src/token/QEYToken.sol";
+import {QKEYToken} from "../src/token/QKEYToken.sol";
 import {VaultFactory} from "../src/VaultFactory.sol";
 import {AgentVault} from "../src/AgentVault.sol";
 import {Policy} from "../src/libraries/Policy.sol";
@@ -35,7 +35,7 @@ abstract contract FeeBase is Test {
     TimelockController internal timelock;
     FeeManager internal fm;
     RelayerRegistry internal registry;
-    QEYToken internal qey;
+    QKEYToken internal qey;
     address internal multisig = makeAddr("multisig");
     address internal treasury = makeAddr("treasury");
     address internal buyback = makeAddr("buyback");
@@ -49,7 +49,7 @@ abstract contract FeeBase is Test {
         timelock = new TimelockController(48 hours, proposers, executors, address(0));
         registry = new RelayerRegistry(address(timelock), 1 ether);
         fm = new FeeManager(address(timelock), treasury, buyback, registry, 0.1 ether, 0.05 ether, address(0));
-        qey = new QEYToken(address(this));
+        qey = new QKEYToken(address(this));
         vm.startPrank(address(timelock));
         fm.setQeyPricing(address(qey), 1000e18, 2000); // 1 HYPE = 1000 QEY, 20% discount
         registry.addRewardToken(address(qey));

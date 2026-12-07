@@ -74,7 +74,7 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   reverting recipient can never block vault creation or refills.
 - **D-22 Only the registered factory may pull creation fees from a payer** (`collectCreateFee`);
   refill fees are paid by the calling vault itself. _Why:_ prevents third parties from draining a
-  user's $QEY approval.
+  user's $QKEY approval.
 - **D-23 Refill fee bounded by the owner-signed `maxFee`.** _Why:_ protects against fee changes
   between signing and execution.
 - **D-24 RelayerRegistry has no slashing in v1** and does not gate vault access. _Why:_ vaults stay
@@ -137,6 +137,12 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   mode-600 file, never an env var or tool output; exactly one of relayer/direct mode. _Why:_ lets
   agents transact before a public relayer is hosted. _Risk:_ if the agent host is compromised, the
   attacker gets the gas wallet's HYPE (keep it small) and, as before, only what the policy allows.
+
+- **D-46 (2026-12-07) Ticker renamed to $QKEY; deployed contract sources not edited.** Comments and
+  identifiers in the deployed contracts (FeeManager, RelayerRegistry, VaultFactory, IFeeManager)
+  still say "QEY"/`qey*`. _Why:_ editing them would change the metadata hash, so the repository
+  would no longer reproduce the verified on-chain bytecode. The test token is now `QKEYToken`
+  (`tQKEY`, never deployed on mainnet).
 
 ### Relayer (phase 5)
 

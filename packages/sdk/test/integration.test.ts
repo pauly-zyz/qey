@@ -54,7 +54,7 @@ describe.skipIf(!enabled)("SDK <-> contracts on anvil", () => {
       2n ** 256n - 1n,
       2n ** 256n - 1n,
     ]);
-    token = await deploy(a, "QEYToken.sol", "QEYToken", [deployer]);
+    token = await deploy(a, "QKEYToken.sol", "QKEYToken", [deployer]);
 
     const salt = `0x${"01".repeat(32)}` as Hex;
     vault = await predictVaultAddress(a.publicClient, factory, deployer, salt);
@@ -146,7 +146,7 @@ describe.skipIf(!enabled)("SDK <-> contracts on anvil", () => {
     expect(s.keysLeftOnChain).toBe(16n);
     expect(s.keysLeftLocal).toBe(16);
     expect(s.assets[0]!.balance).toBe(parseEther("10"));
-    expect(s.assets[1]!.symbol).toBe("tQEY");
+    expect(s.assets[1]!.symbol).toBe("tQKEY");
     expect(s.assets[1]!.remainingDaily).toBe(parseEther("150"));
   });
 

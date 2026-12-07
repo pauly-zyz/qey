@@ -6,7 +6,7 @@ import {TimelockController} from "@openzeppelin/contracts/governance/TimelockCon
 import {VaultFactory} from "../src/VaultFactory.sol";
 import {FeeManager} from "../src/fees/FeeManager.sol";
 import {RelayerRegistry} from "../src/fees/RelayerRegistry.sol";
-import {QEYToken} from "../src/token/QEYToken.sol";
+import {QKEYToken} from "../src/token/QKEYToken.sol";
 import {IFeeManager} from "../src/interfaces/IFeeManager.sol";
 
 /// @title QEY deployment (testnet and guarded mainnet launch)
@@ -100,7 +100,7 @@ contract Deploy is Script {
         VaultFactory factory = new VaultFactory(c.admin, IFeeManager(address(fm)), c.maxVaultBalance, c.maxVaults);
         require(address(factory) == predictedFactory, "factory address prediction failed");
         address token;
-        if (c.deployTestToken) token = address(new QEYToken(c.admin));
+        if (c.deployTestToken) token = address(new QKEYToken(c.admin));
         vm.stopBroadcast();
 
         d = Deployed(address(timelock), address(registry), address(fm), address(factory), token);

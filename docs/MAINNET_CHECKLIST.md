@@ -6,10 +6,10 @@ is a contract (multisig), the guarded-launch caps are finite, and no test token 
 
 ## A. Decisions the owner must make (blocking)
 
-- [ ] $QEY: supply, allocation, vesting and launch venue (`docs/TOKENOMICS.md`, [ISI OLEH CHOKY]).
+- [ ] $QKEY: supply, allocation, vesting and launch venue (`docs/TOKENOMICS.md`, [ISI OLEH CHOKY]).
       The token is NOT deployed by `Deploy.s.sol` on mainnet; `FeeManager.setQeyPricing` is a
       timelocked call made later.
-- [ ] Fees: create fee and refill fee in HYPE (hard caps 2 HYPE / 1 HYPE), $QEY discount (max 50 %).
+- [ ] Fees: create fee and refill fee in HYPE (hard caps 2 HYPE / 1 HYPE), $QKEY discount (max 50 %).
 - [ ] Fee recipients: treasury address and buyback/burn receiver.
 - [ ] Multisig signers and threshold (recommended: Safe, 3-of-5, hardware wallets, signers in
       different locations).

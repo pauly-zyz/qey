@@ -1,11 +1,18 @@
 name: Release (npm)
 
-# Publishes @qey/sdk and @qey/mcp when a tag like v0.1.0 is pushed.
+# Publishes @qey/sdk and @qey/mcp when a tag like v0.1.0 is pushed, or when started by hand
+# (Actions -> Release (npm) -> Run workflow) with the version to publish.
 # Requires the repository secret NPM_TOKEN (an npm automation token of an account that owns the
 # "qey" npm organization). The tag must match the package versions.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (must equal packages/sdk and packages/mcp versions)"
+        required: true
+        default: "0.1.0"
 
 permissions:
   contents: read
@@ -28,9 +35,11 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      - name: Check tag matches package versions
+      - name: Check version matches package versions
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          tag="${GITHUB_REF_NAME#v}"
+          tag="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
           for p in packages/sdk packages/mcp; do
             v=$(node -p "require('./$p/package.json').version")
             [ "$v" = "$tag" ] || { echo "$p is $v, tag is $tag"; exit 1; }

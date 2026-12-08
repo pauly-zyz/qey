@@ -177,6 +177,9 @@ CI).
 - [x] `@qey/sdk` and `@qey/mcp` publish-ready (README, files, metadata; tarball install + MCP
       handshake verified); release workflow `.github/workflows/release.yml` (tag `v*`, `NPM_TOKEN`)
 
-**Open (owner):** add Safe signers + raise threshold (D-42), audit, npm organization "qey" +
-`NPM_TOKEN` secret then push tag `v0.1.0`, public relayer hosting (optional now), $QKEY token
+- [x] **npm (2026-12-08):** `@qey/sdk@0.1.0` and `@qey/mcp@0.1.0` published from GitHub Actions
+      (manual `Release (npm)` run); install and `npx -y @qey/mcp` handshake verified from the registry
+
+**Open (owner):** add Safe signers + raise threshold (D-42), audit, switch npm publishing to
+Trusted Publishing and delete the `NPM_TOKEN`, public relayer hosting (optional now), $QKEY token
 decisions and launch, public posts.

@@ -2,8 +2,8 @@
   "mcpServers": {
     "qey": {
       "type": "stdio",
-      "command": "node",
-      "args": ["${QEY_REPO}/packages/mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@qey/mcp"],
       "env": {
         "QEY_KEY_FILE": "${QEY_KEY_FILE}",
         "QEY_PASSPHRASE_FILE": "${QEY_PASSPHRASE_FILE}",

@@ -1,6 +1,13 @@
 # Quickstart for developers
 
-## Repository
+## Install from npm
+
+```bash
+npm install @qey/sdk viem          # SDK
+npx -y @qey/mcp                    # MCP server (configured through environment variables)
+```
+
+## Repository (contributors)
 
 ```bash
 git clone https://github.com/pauly-zyz/qey && cd qey
@@ -43,9 +50,8 @@ policy is checked locally before a key is spent; the vault digest is cross-check
 
 ## Give an AI agent a vault (MCP)
 
-```bash
-pnpm --filter @qey/mcp build
-```
+No build needed: MCP clients start it with `npx -y @qey/mcp` (or `pnpm --filter @qey/mcp build`
+and `node packages/mcp/dist/index.js` from a checkout).
 
 Add the server to Claude Desktop or Claude Code (`packages/mcp/examples/`). Tools: `qey_status`,
 `qey_transfer`, `qey_call`, `qey_simulate`, `qey_history`. Secrets come only from environment

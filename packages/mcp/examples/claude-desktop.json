@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "qey": {
-      "command": "node",
-      "args": ["/absolute/path/to/qey/packages/mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@qey/mcp"],
       "env": {
         "QEY_KEY_FILE": "/absolute/path/to/agent.keyset.json",
         "QEY_PASSPHRASE_FILE": "/absolute/path/to/agent.passphrase",

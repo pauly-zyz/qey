@@ -1,5 +1,7 @@
 # @qey/sdk
 
+`npm install @qey/sdk viem` ([npm](https://www.npmjs.com/package/@qey/sdk)).
+
 TypeScript SDK for QEY Agent Vaults (viem-based; hashing via `@noble/hashes`; encryption via
 WebCrypto). Runs in Node.js >= 22 and modern browsers. File-system helpers live in `@qey/sdk/node`.
 

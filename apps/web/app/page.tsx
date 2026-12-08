@@ -36,8 +36,8 @@ console.log(await agent.getStatus()); // keys left, remaining daily limit`;
 const mcpSnippet = `{
   "mcpServers": {
     "qey": {
-      "command": "node",
-      "args": ["/path/to/qey/packages/mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@qey/mcp"],
       "env": {
         "QEY_KEY_FILE": "/path/to/agent.keyset.json",
         "QEY_PASSPHRASE_FILE": "/path/to/agent.passphrase",

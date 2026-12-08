@@ -251,6 +251,9 @@ export default function DocsPage() {
                 signing and never reuses it, checks the policy locally before a key is spent, and
                 cross-checks the digest the vault computes against its own.
               </p>
+              <Code title="install">
+                {"npm install @qey/sdk viem\nnpx -y @qey/mcp   # MCP server"}
+              </Code>
               <Code title="agent.ts — @qey/sdk">{sdkSnippet}</Code>
               <h3 className="pt-2 font-medium text-white">Give an AI agent a vault (MCP)</h3>
               <p>

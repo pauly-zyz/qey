@@ -90,8 +90,8 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 - [x] Prometheus metrics, hot-wallet balance monitor + webhook alert, hard balance floor (503)
 - [x] Dockerfile (non-root, read-only) + docker-compose example; key only via mounted secret file
 - [x] Tests on anvil against the real contracts via the SDK `RelayerClient` (12 tests)
-- [x] Verified against the deployed mainnet contracts on a fork (`pnpm --filter @qey/mcp
-  e2e:relayer-fork`, 2026-12-08; see docs/MAINNET_REPORT.md)
+- [x] Verified against the deployed mainnet contracts on a fork, 2026-12-08:
+      `pnpm --filter @qey/mcp e2e:relayer-fork` (see docs/MAINNET_REPORT.md)
 
 **Decisions:** D-30..D-36 in `docs/SECURITY.md`. SDK gained `QeyClient.signCall` (sign without
 submitting).

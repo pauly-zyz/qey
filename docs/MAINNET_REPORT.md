@@ -97,3 +97,26 @@ the vault (0.01 HYPE fee paid), fund 0.5 HYPE, unlock the owner file, withdraw 0
 Finding: the public anvil dev addresses carry EIP-7702 delegations to "sweeper" contracts on
 Elysium mainnet, so HYPE sent there is forwarded immediately. Never use well-known test keys or
 addresses on mainnet.
+
+## Relayer + MCP agent flow against the real deployment (mainnet fork)
+
+`pnpm --filter @qey/mcp e2e:relayer-fork` (script `packages/mcp/scripts/relayer-fork-e2e.ts`;
+needs `anvil` on PATH and the built `sdk`, `relayer` and `mcp` packages) forks Elysium mainnet,
+starts the real relayer (`apps/relayer/dist`) with a fresh hot-wallet key file, creates a vault
+through the deployed VaultFactory (real 0.01 HYPE create fee; policy maxPerTx 0.05, daily 0.1,
+maxRelayerFee 0.002, recipient allowlisted) and then drives the MCP server in relayer mode, with
+config from env only and an encrypted agent key file:
+
+| Step                                     | Result                                                      |
+| ---------------------------------------- | ----------------------------------------------------------- |
+| relayer `/v1/health`                     | `status: ok`                                                |
+| `qey_status`                             | Keys left 16/16, remaining daily limit 0.1 HYPE             |
+| `qey_transfer` 0.01 HYPE via relayer     | recipient +0.01; relayer reimbursed ~0.00047 HYPE (net > 0) |
+| `qey_simulate` 0.06 HYPE                 | `REJECTED (no key was used)`                                |
+| `qey_transfer` 0.06 HYPE (over maxPerTx) | tool error, no leaf used                                    |
+| `qey_history`                            | on-chain op (leaf #0, success) + session log, keys 15/16    |
+| relayer `/v1/quote` (agent)              | suggested maxRelayerFee ~0.0007 HYPE                        |
+
+✅ passed (2026-12-08, fork block ~19.97M). `qey_call` is covered by the anvil test suite
+(`packages/mcp/test`). Phases 5-6 are therefore verified against the deployed mainnet contracts,
+not only against a local deployment.

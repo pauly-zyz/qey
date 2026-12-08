@@ -90,6 +90,8 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 - [x] Prometheus metrics, hot-wallet balance monitor + webhook alert, hard balance floor (503)
 - [x] Dockerfile (non-root, read-only) + docker-compose example; key only via mounted secret file
 - [x] Tests on anvil against the real contracts via the SDK `RelayerClient` (12 tests)
+- [x] Verified against the deployed mainnet contracts on a fork (`pnpm --filter @qey/mcp
+    e2e:relayer-fork`, 2026-12-08; see docs/MAINNET_REPORT.md)
 
 **Decisions:** D-30..D-36 in `docs/SECURITY.md`. SDK gained `QeyClient.signCall` (sign without
 submitting).
@@ -103,7 +105,10 @@ submitting).
 - [x] Every result shows keys left and remaining daily limit; policy violations are rejected
       locally as tool errors without using a key; signing tools are serialised per process
 - [x] Example configs (Claude Desktop, Claude Code `.mcp.json`) and an example agent script
-- [x] 10 tests (incl. end-to-end on anvil with an encrypted key file)
+- [x] 12 tests (incl. end-to-end on anvil with an encrypted key file, direct gas-key mode)
+- [x] Published as `@qey/mcp` on npm (`npx -y @qey/mcp`), direct mode via `QEY_GAS_KEY_FILE`
+- [x] Mainnet-fork e2e: real relayer + MCP agent (status, transfer, simulate, over-limit refusal,
+      history, quote) against the deployed VaultFactory - passed 2026-12-08
 
 **Decisions:** the MCP server never offers owner operations; an AI agent can only act within the
 owner's policy.

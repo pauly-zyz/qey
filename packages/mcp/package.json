@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "start": "node dist/index.js",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "e2e:relayer-fork": "tsx scripts/relayer-fork-e2e.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -48,5 +49,8 @@
     "wallet",
     "elysium",
     "hyperliquid"
-  ]
+  ],
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
 }

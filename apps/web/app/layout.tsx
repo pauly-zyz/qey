@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Providers } from "./providers";
+import { Spotlight } from "@/components/fx/Spotlight";
 
 const description =
   "Agent Vaults on Elysium where every agent transaction is authorized by a one-time, hash-based (WOTS+) key and checked against the owner's policy.";
@@ -24,7 +25,11 @@ export const viewport: Viewport = { themeColor: "#0a0a0a", colorScheme: "dark" }
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-neutral-950 text-neutral-100 antialiased">
+      <body className="flex min-h-screen flex-col bg-ink text-neutral-100 antialiased">
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        <Spotlight />
         <Providers>{children}</Providers>
       </body>
     </html>

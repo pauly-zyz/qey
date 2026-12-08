@@ -53,6 +53,8 @@ test("create a vault with mandatory backup, then manage it as owner", async ({ p
 
   await page.goto(`/dashboard?vault=${vault}`);
   const connect = page.getByTestId("connect");
+  // Wait until the page settled on either state before deciding whether to connect.
+  await expect(connect.or(page.getByTestId("connected-address")).first()).toBeVisible();
   if (await connect.isVisible()) await connect.click();
   await expect(page.getByTestId("connected-address")).toBeVisible();
   const status = page.getByTestId("vault-status");

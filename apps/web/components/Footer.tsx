@@ -1,31 +1,61 @@
 import Link from "next/link";
+import { Mark } from "./Mark";
+import { explorerAddress } from "@/lib/config";
+import mainnet from "../../../deployments/mainnet.json";
 
 export function Footer() {
+  const factory = mainnet.vaultFactory;
+  const href = explorerAddress(factory);
   return (
-    <footer className="border-t border-white/5">
-      <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 text-sm text-neutral-500 sm:grid-cols-3">
+    <footer className="relative border-t border-white/[0.06] bg-black/30">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 text-sm text-neutral-500 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <div className="font-medium text-neutral-300">QKEY</div>
-          <p className="mt-1">Agent Vaults on Elysium.</p>
+          <div className="flex items-center gap-2.5 font-semibold text-neutral-200">
+            <Mark size={30} />
+            QKEY
+          </div>
+          <p className="mt-3 max-w-xs leading-relaxed">
+            Agent Vaults on Elysium. Hash-based one-time keys and owner policies for AI agents.
+          </p>
+          <p className="mt-4 font-mono text-xs">
+            VaultFactory{" "}
+            {href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-neutral-400 hover:text-accent"
+              >
+                {factory.slice(0, 6)}…{factory.slice(-4)}
+              </a>
+            ) : (
+              <span className="text-neutral-400">
+                {factory.slice(0, 6)}…{factory.slice(-4)}
+              </span>
+            )}
+          </p>
         </div>
-        <nav aria-label="Footer" className="flex flex-col gap-1">
-          <Link href="/dashboard" className="hover:text-neutral-300">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-2">
+          <Link href="/dashboard" className="hover:text-neutral-200">
             Dashboard
           </Link>
-          <Link href="/docs" className="hover:text-neutral-300">
+          <Link href="/docs" className="hover:text-neutral-200">
             Quickstart
           </Link>
-          <Link href="/docs#faq" className="hover:text-neutral-300">
+          <Link href="/docs#developers" className="hover:text-neutral-200">
+            Developers
+          </Link>
+          <Link href="/docs#faq" className="hover:text-neutral-200">
             FAQ
           </Link>
-          <Link href="/docs#recovery" className="hover:text-neutral-300">
+          <Link href="/docs#recovery" className="hover:text-neutral-200">
             Recovery
           </Link>
-          <Link href="/docs#security" className="hover:text-neutral-300">
+          <Link href="/docs#security" className="hover:text-neutral-200">
             Security model
           </Link>
         </nav>
-        <p className="sm:text-right">
+        <p className="leading-relaxed md:text-right">
           Guarded launch. Unaudited software. Start with small amounts. Not financial advice.
         </p>
       </div>

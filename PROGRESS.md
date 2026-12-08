@@ -202,3 +202,13 @@ decisions and launch, public posts.
       tags, deployed contract sources/ABI, key file format tag, IndexedDB name, npm scope `@qey/*`
       (see D-48)
 - [x] All tests green; relayer + MCP mainnet-fork e2e re-run with the new tool names
+
+## Web redesign (2026-12-08)
+
+- [x] New visual identity matching the $QKEY logo/banner: animated Q-key mark (nav, hero, favicon),
+      Inter + JetBrains Mono (self-hosted via @fontsource), aurora + grid backdrop
+- [x] Hero: hash-rain canvas, shimmer headline, replaying MCP agent console (example session)
+- [x] Live strip read from Elysium mainnet (latest block, vaults created / cap, create fee)
+- [x] Animated keyset/Merkle visualizer, scroll reveals, pointer spotlight, marquee, copy buttons
+- [x] All motion disabled under prefers-reduced-motion; content visible without JavaScript
+- [x] Playwright 14/14 green (dashboard connect race fixed)

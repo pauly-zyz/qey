@@ -15,6 +15,8 @@
     "e2e:mainnet-fork": "E2E_FORK_URL=https://rpc.elysium.kinetiq.xyz E2E_FACTORY=0xe04a56E5696fcA50b899387335ECf1beFecdB9d9 playwright test e2e/dashboard.spec.ts --project desktop"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@qey/sdk": "workspace:*",
     "@tanstack/react-query": "^5.108.6",
     "next": "^16.5.0",
@@ -24,11 +26,11 @@
     "wagmi": "^3.7.12"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "eslint-config-next": "^16.5.0",
-    "tailwindcss": "^4.3.5",
-    "@playwright/test": "1.63.0"
+    "tailwindcss": "^4.3.5"
   }
 }

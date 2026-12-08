@@ -1,9 +1,13 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 @theme {
   --color-accent: #7cf3c8;
   --color-accent-2: #8b9bff;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-ink: #05070a;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
@@ -11,34 +15,321 @@ html {
   scroll-behavior: smooth;
 }
 
+body {
+  background-color: var(--color-ink);
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  background: rgba(124, 243, 200, 0.3);
+  color: #fff;
+}
+
+/* Page backdrop: aurora glows + a fine grid that fades out towards the bottom. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 60rem;
+  height: 60rem;
+  border-radius: 9999px;
+  filter: blur(120px);
+  opacity: 0.22;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.aurora::before {
+  left: -18rem;
+  top: -26rem;
+  background: radial-gradient(circle, #7cf3c8, transparent 65%);
+}
+.aurora::after {
+  right: -22rem;
+  top: -20rem;
+  background: radial-gradient(circle, #8b9bff, transparent 65%);
+  animation-delay: -9s;
+}
 .grid-bg {
   background-image:
-    radial-gradient(circle at 20% 0%, rgba(124, 243, 200, 0.12), transparent 40%),
-    radial-gradient(circle at 80% 10%, rgba(139, 155, 255, 0.14), transparent 45%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size:
-    auto,
-    auto,
-    32px 32px,
-    32px 32px;
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6rem, 3rem, 0) scale(1.15);
+  }
+}
+
+/* Brand mark: a comet of light runs around the 16 key segments. */
+@keyframes seg {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  5% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.5;
+  }
+}
+.mark-seg {
+  animation: seg 3s linear infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.mark-core {
+  animation: breathe 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.float {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: fade-up 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before,
+  .aurora::after,
+  .mark-seg,
+  .mark-core,
+  .float,
+  .caret {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---- Motion layer ------------------------------------------------------------------------ */
+
+/* Scroll reveal (see components/fx/Reveal.tsx). */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Pointer spotlight on cards (see components/fx/Spotlight.tsx). */
+.card,
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+.card::before,
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(124, 243, 200, 0.09),
+    transparent 45%
+  );
+}
+.card:hover::before,
+.spot:hover::before {
+  opacity: 1;
+}
+
+/* Shimmer across gradient text. */
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+.shimmer {
+  background-size: 200% auto;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Endless marquee. */
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* A spark travelling along the "how it works" connector. */
+@keyframes travel {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.spark {
+  position: absolute;
+  top: -2px;
+  height: 5px;
+  width: 80px;
+  margin-left: -40px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, #c9fbe9, rgba(124, 243, 200, 0.5), transparent);
+  animation: travel 4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+/* Shine sweep on primary buttons. */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transition: none;
+}
+.shine:hover::after {
+  transform: translateX(120%) skewX(-20deg);
+  transition: transform 0.7s ease;
+}
+
+/* Rotating conic border for highlighted panels. */
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+.glow-border {
+  position: relative;
+}
+.glow-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0deg,
+    rgba(124, 243, 200, 0.9) 60deg,
+    rgba(139, 155, 255, 0.9) 120deg,
+    transparent 180deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-angle 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .shimmer,
+  .marquee-track,
+  .spark,
+  .glow-border::after {
+    animation: none;
+  }
+  .spark {
+    display: none;
+  }
+}
+
+@utility text-gradient {
+  @apply bg-gradient-to-r from-accent via-[#b6f7e0] to-accent-2 bg-clip-text text-transparent;
+}
+
+@utility eyebrow {
+  @apply font-mono text-xs font-medium tracking-[0.2em] text-accent uppercase;
 }
 
 @utility card {
-  @apply rounded-2xl border border-white/10 bg-white/[0.03] p-6;
+  @apply rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] backdrop-blur-sm;
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 bg-accent text-neutral-950 hover:brightness-110;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-neutral-950 shadow-[0_0_0_1px_rgba(124,243,200,0.4),0_8px_30px_-8px_rgba(124,243,200,0.6)] transition hover:-translate-y-px hover:shadow-[0_0_0_1px_rgba(124,243,200,0.6),0_12px_40px_-8px_rgba(124,243,200,0.8)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0;
 }
 @utility btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 border border-white/15 text-neutral-100 hover:bg-white/5;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-4 py-2 text-sm font-medium text-neutral-100 transition hover:border-white/30 hover:bg-white/[0.07] disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-danger {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 border border-red-400/40 text-red-300 hover:bg-red-500/10;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-400/40 px-4 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility input {
-  @apply w-full rounded-lg border border-white/15 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-accent focus:outline-none;
+  @apply w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none;
 }
 @utility label {
   @apply mb-1 block text-xs font-medium tracking-wide text-neutral-400 uppercase;

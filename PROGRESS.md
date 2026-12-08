@@ -181,8 +181,8 @@ CI).
       (manual `Release (npm)` run); install and `npx -y @qey/mcp` handshake verified from the registry
 
 - [x] Release workflow switched to npm Trusted Publishing (OIDC, no stored token, provenance);
-      v0.1.1 prepared to confirm it (D-47)
+      `@qey/sdk@0.1.1` and `@qey/mcp@0.1.1` published this way with SLSA provenance (D-47)
 
-**Open (owner):** add Safe signers + raise threshold (D-42), audit, run the v0.1.1 release then
-delete the old `NPM_TOKEN` on npm and GitHub, public relayer hosting (optional now), $QKEY token
+**Open (owner):** add Safe signers + raise threshold (D-42), audit, delete the old `NPM_TOKEN` on
+npm and GitHub, public relayer hosting (optional now), $QKEY token
 decisions and launch, public posts.

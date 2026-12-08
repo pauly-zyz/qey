@@ -175,11 +175,14 @@ CI).
 - [x] MCP direct mode (`QEY_GAS_KEY_FILE`, D-45): agents can transact without a hosted relayer
 - [x] Dashboard Playwright flow against a mainnet fork with the deployed factory
 - [x] `@qey/sdk` and `@qey/mcp` publish-ready (README, files, metadata; tarball install + MCP
-      handshake verified); release workflow `.github/workflows/release.yml` (tag `v*`, `NPM_TOKEN`)
+      handshake verified); release workflow `.github/workflows/release.yml` (tag `v*` or manual run)
 
 - [x] **npm (2026-12-08):** `@qey/sdk@0.1.0` and `@qey/mcp@0.1.0` published from GitHub Actions
       (manual `Release (npm)` run); install and `npx -y @qey/mcp` handshake verified from the registry
 
-**Open (owner):** add Safe signers + raise threshold (D-42), audit, switch npm publishing to
-Trusted Publishing and delete the `NPM_TOKEN`, public relayer hosting (optional now), $QKEY token
+- [x] Release workflow switched to npm Trusted Publishing (OIDC, no stored token, provenance);
+      v0.1.1 prepared to confirm it (D-47)
+
+**Open (owner):** add Safe signers + raise threshold (D-42), audit, run the v0.1.1 release then
+delete the old `NPM_TOKEN` on npm and GitHub, public relayer hosting (optional now), $QKEY token
 decisions and launch, public posts.

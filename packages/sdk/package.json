@@ -1,6 +1,6 @@
 {
   "name": "@qey/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "TypeScript SDK for QEY Agent Vaults: WOTS+ keysets, Merkle proofs, signed operations.",
   "type": "module",

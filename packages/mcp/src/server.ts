@@ -25,7 +25,7 @@ import {
 } from "@qey/sdk";
 import type { VaultContext } from "./context.js";
 
-export const MCP_VERSION = "0.1.0";
+export const MCP_VERSION = "0.1.1";
 
 export interface ServerOptions {
   /** Lazily opens the vault context (key file, clients). Called at most once successfully. */

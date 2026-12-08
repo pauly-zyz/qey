@@ -144,6 +144,11 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   would no longer reproduce the verified on-chain bytecode. The test token is now `QKEYToken`
   (`tQKEY`, never deployed on mainnet).
 
+- **D-47 (2026-12-08) npm packages are published only through Trusted Publishing (OIDC) from
+  `.github/workflows/release.yml`, started by a maintainer.** No npm token is stored; npm attaches
+  provenance linking each version to the commit and workflow. _Why:_ a leaked long-lived token
+  could publish a malicious SDK that steals keys from every agent that installs it.
+
 ### Relayer (phase 5)
 
 - **D-30 The relayer is untrusted for fund safety.** It cannot change a signed operation (the

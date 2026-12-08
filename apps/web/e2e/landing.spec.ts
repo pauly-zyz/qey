@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("landing page explains QEY honestly", async ({ page }) => {
+test("landing page explains QKEY honestly", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "QEY — Quantum keys for AI agents.",
+    "QKEY — Quantum keys for AI agents.",
   );
   await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Why WOTS+?" })).toBeVisible();
@@ -43,7 +43,7 @@ test("docs page covers quickstart, FAQ, recovery and security", async ({ page })
   ]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
-  await page.getByText("Is QEY quantum-proof?").click();
+  await page.getByText("Is QKEY quantum-proof?").click();
   await expect(page.getByText(/No, and no product on Elysium/)).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -63,6 +63,6 @@ test("unknown pages show a 404 with a way home", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "QEY — Quantum keys for AI agents.",
+    "QKEY — Quantum keys for AI agents.",
   );
 });

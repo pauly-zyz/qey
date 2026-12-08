@@ -43,7 +43,7 @@ await service.start();
 await server.listen({ host: config.RELAYER_HOST, port: config.RELAYER_PORT });
 server.log.info(
   { relayer: service.address, chainId: config.RELAYER_CHAIN_ID },
-  "QEY relayer started",
+  "QKEY relayer started",
 );
 
 for (const sig of ["SIGINT", "SIGTERM"] as const) {

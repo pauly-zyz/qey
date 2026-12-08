@@ -6,6 +6,6 @@
 3. Config: copy `mainnet.env.example` (or set the testnet values) to `.env` next to the compose file.
 4. Start: `docker compose -f apps/relayer/docker-compose.example.yml --env-file .env up -d`.
 5. TLS: install `deploy/Caddyfile` with your domain; only `/health` and `/v1/*` are public.
-6. Monitoring: scrape `/metrics` privately (Prometheus); alert on `qey_relayer_balance_wei`, on
+6. Monitoring: scrape `/metrics` privately (Prometheus); alert on `qkey_relayer_balance_wei`, on
    failed ops and on `/v1/health` returning `degraded`. The built-in webhook alerts on low balance.
 7. Incidents: see `docs/INCIDENT_RUNBOOK.md` (playbook 2).

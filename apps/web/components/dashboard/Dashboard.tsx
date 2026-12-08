@@ -23,7 +23,7 @@ export function Dashboard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const q = new URLSearchParams(window.location.search).get("vault");
-    const last = q ?? localStorage.getItem("qey:lastVault");
+    const last = q ?? localStorage.getItem("qkey:lastVault");
     if (last && isAddress(last)) {
       setVault(getAddress(last));
       if (q) setTab("manage");
@@ -67,8 +67,8 @@ export function Dashboard() {
 
       {!isConfigured() ? (
         <Notice kind="warn">
-          This deployment is not configured with a QEY VaultFactory yet (set
-          NEXT_PUBLIC_ELYSIUM_CHAIN_ID, NEXT_PUBLIC_ELYSIUM_RPC_URL and NEXT_PUBLIC_QEY_FACTORY).
+          This deployment is not configured with a QKEY VaultFactory yet (set
+          NEXT_PUBLIC_ELYSIUM_CHAIN_ID, NEXT_PUBLIC_ELYSIUM_RPC_URL and NEXT_PUBLIC_QKEY_FACTORY).
           Contracts are not on a public network yet. You can explore the UI, but transactions will
           fail.
         </Notice>

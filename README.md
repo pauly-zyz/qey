@@ -1,6 +1,6 @@
-# QEY - Quantum keys for AI agents
+# QKEY - Quantum keys for AI agents
 
-QEY is a smart-contract wallet ("Agent Vault") for AI agents on **Elysium**, the Hyperliquid L2
+QKEY is a smart-contract wallet ("Agent Vault") for AI agents on **Elysium**, the Hyperliquid L2
 built by Kinetiq.
 
 Instead of an ECDSA private key, an agent holds a **keyset** of one-time **WOTS+** hash-based keys

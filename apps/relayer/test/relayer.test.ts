@@ -9,7 +9,7 @@ import {
   LeafStateManager,
   MemoryStateBackend,
   NATIVE,
-  QeyClient,
+  QkeyClient,
   RelayerClient,
   RelayerError,
   createVaultArgs,
@@ -60,7 +60,7 @@ describe.skipIf(!enabled)("relayer on anvil", () => {
   let service: RelayerService;
   let app: FastifyInstance;
   let relayer: RelayerClient;
-  let agent: QeyClient;
+  let agent: QkeyClient;
   let dir: string;
   const recipient = devAccount(5).address;
   const relayerAddr = devAccount(3).address;
@@ -115,7 +115,7 @@ describe.skipIf(!enabled)("relayer on anvil", () => {
     });
     await a.publicClient.waitForTransactionReceipt({ hash: f });
 
-    dir = mkdtempSync(join(tmpdir(), "qey-relayer-"));
+    dir = mkdtempSync(join(tmpdir(), "qkey-relayer-"));
     const config = ConfigSchema.parse({
       RELAYER_RPC_URL: a.url,
       RELAYER_CHAIN_ID: String(a.chain.id),
@@ -129,7 +129,7 @@ describe.skipIf(!enabled)("relayer on anvil", () => {
     await service.start();
     app = buildApp({ service, rateLimitPerMinute: 1000 });
     relayer = new RelayerClient("http://relayer.test", { fetch: injectFetch(app) });
-    agent = new QeyClient({
+    agent = new QkeyClient({
       publicClient: a.publicClient,
       vault,
       keyset: agentKs,
@@ -265,8 +265,8 @@ describe.skipIf(!enabled)("relayer on anvil", () => {
   it("exposes Prometheus metrics and 404s unknown ops", async () => {
     const m = await app.inject({ method: "GET", url: "/metrics" });
     expect(m.statusCode).toBe(200);
-    expect(m.body).toContain("qey_relayer_ops_confirmed_total");
-    expect(m.body).toContain("qey_relayer_balance_wei");
+    expect(m.body).toContain("qkey_relayer_ops_confirmed_total");
+    expect(m.body).toContain("qkey_relayer_balance_wei");
     const nf = await app.inject({
       method: "GET",
       url: "/v1/ops/00000000-0000-4000-8000-000000000000",

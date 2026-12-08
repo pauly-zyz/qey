@@ -1,26 +1,29 @@
 # @qey/sdk
 
-TypeScript SDK for **QEY Agent Vaults** on Elysium: hash-based one-time keys (WOTS+) for AI agents.
+TypeScript SDK for **QKEY Agent Vaults** on Elysium: hash-based one-time keys (WOTS+) for AI agents.
 
 - Generate keysets (WOTS+ keys under one Merkle root) and encrypted key files (AES-256-GCM + scrypt)
-- `QeyClient`: status, local policy simulation, transfers and contract calls for an agent
+- `QkeyClient`: status, local policy simulation, transfers and contract calls for an agent
 - `OwnerClient`: refill, revoke, policy, withdraw, freeze/unfreeze, owner-keyset rotation
 - Anti-reuse state manager: every one-time key is reserved durably **before** signing and never
   reused; on-chain bitmap sync; exclusive lock per key file
 
 ```ts
 import { createPublicClient, http, parseEther } from "viem";
-import { QeyClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, defineElysiumChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
 const chain = defineElysiumChain({
   chainId: 99901,
   name: "Elysium",
-  rpcUrl: process.env.QEY_RPC_URL!,
+  rpcUrl: process.env.QKEY_RPC_URL!,
 });
 const publicClient = createPublicClient({ chain, transport: http() });
-const { keyset, state } = await openKeyFile(process.env.QEY_KEY_FILE!, process.env.QEY_PASSPHRASE!);
-const agent = new QeyClient({
+const { keyset, state } = await openKeyFile(
+  process.env.QKEY_KEY_FILE!,
+  process.env.QKEY_PASSPHRASE!,
+);
+const agent = new QkeyClient({
   publicClient,
   vault: keyset.info.vault,
   keyset,

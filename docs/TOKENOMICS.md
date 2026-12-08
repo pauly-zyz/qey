@@ -1,8 +1,8 @@
 # $QKEY tokenomics (draft)
 
 > **Ticker: $QKEY** (changed from $QEY on 2026-12-07 because $QEY is already used by another
-> project). The product is still called QEY. Deployed contracts use the identifiers `qeyToken`,
-> `payWithQey`, `qeyPerHype` and `setQeyPricing` and say "$QEY" in their NatSpec comments; both
+> project). The product is still called QKEY. Deployed contracts use the identifiers `qeyToken`,
+> `payWithQey`, `qeyPerHype` and `setQeyPricing` and say "$QKEY" in their NatSpec comments; both
 > refer to the $QKEY token. The deployed, explorer-verified sources are intentionally left
 > unchanged so the repository keeps matching the on-chain bytecode.
 

@@ -26,6 +26,7 @@ export interface Operation {
   deadline: bigint;
 }
 
+/** Protocol constant fixed by the deployed mainnet contracts (it predates the QKEY rename): never change. */
 export const EIP712_DOMAIN_NAME = "QEY Agent Vault";
 export const EIP712_DOMAIN_VERSION = "1";
 

@@ -13,10 +13,10 @@ contract DeployScriptTest is Test {
 
     function setUp() public {
         script = new Deploy();
-        vm.setEnv("QEY_ADMIN", vm.toString(admin));
-        vm.setEnv("QEY_DEPLOYMENTS_FILE", "../../deployments/local-test.json");
-        vm.setEnv("QEY_CREATE_FEE_WEI", "10000000000000000");
-        vm.setEnv("QEY_CONFIRM_MAINNET", "");
+        vm.setEnv("QKEY_ADMIN", vm.toString(admin));
+        vm.setEnv("QKEY_DEPLOYMENTS_FILE", "../../deployments/local-test.json");
+        vm.setEnv("QKEY_CREATE_FEE_WEI", "10000000000000000");
+        vm.setEnv("QKEY_CONFIRM_MAINNET", "");
     }
 
     function test_deployWiresEverything() public {
@@ -34,21 +34,21 @@ contract DeployScriptTest is Test {
     }
 
     function test_rejectsShortTimelock() public {
-        vm.setEnv("QEY_TIMELOCK_DELAY", "3600");
+        vm.setEnv("QKEY_TIMELOCK_DELAY", "3600");
         Deploy.Config memory c = script.readConfig();
         vm.expectRevert(bytes("timelock delay < 48h"));
         script.checkConfig(c);
-        vm.setEnv("QEY_TIMELOCK_DELAY", "172800");
+        vm.setEnv("QKEY_TIMELOCK_DELAY", "172800");
     }
 
     function test_mainnetGuards() public {
         vm.chainId(99_901);
         Deploy.Config memory c = script.readConfig();
         assertFalse(c.deployTestToken, "no test token by default on mainnet");
-        vm.expectRevert(bytes("mainnet requires QEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL"));
+        vm.expectRevert(bytes("mainnet requires QKEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL"));
         script.checkConfig(c);
 
-        vm.setEnv("QEY_CONFIRM_MAINNET", "I_HAVE_OWNER_APPROVAL");
+        vm.setEnv("QKEY_CONFIRM_MAINNET", "I_HAVE_OWNER_APPROVAL");
         vm.expectRevert(bytes("mainnet admin must be a multisig contract"));
         script.checkConfig(c);
 
@@ -69,6 +69,6 @@ contract DeployScriptTest is Test {
 
         c.deployTestToken = false;
         script.checkConfig(c); // all guards satisfied
-        vm.setEnv("QEY_CONFIRM_MAINNET", "");
+        vm.setEnv("QKEY_CONFIRM_MAINNET", "");
     }
 }

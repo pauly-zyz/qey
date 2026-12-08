@@ -13,7 +13,7 @@ on:
       version:
         description: "Version to publish (must equal packages/sdk and packages/mcp versions)"
         required: true
-        default: "0.1.1"
+        default: "0.2.0"
 
 permissions:
   contents: read

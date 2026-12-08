@@ -1,15 +1,15 @@
 {
   "mcpServers": {
-    "qey": {
+    "qkey": {
       "command": "npx",
       "args": ["-y", "@qey/mcp"],
       "env": {
-        "QEY_KEY_FILE": "/absolute/path/to/agent.keyset.json",
-        "QEY_PASSPHRASE_FILE": "/absolute/path/to/agent.passphrase",
-        "QEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
-        "QEY_CHAIN_ID": "99901",
-        "QEY_GAS_KEY_FILE": "/absolute/path/to/gas.key",
-        "QEY_EXPLORER_URL": "https://elysium.kinetiq.xyz/explorer"
+        "QKEY_KEY_FILE": "/absolute/path/to/agent.keyset.json",
+        "QKEY_PASSPHRASE_FILE": "/absolute/path/to/agent.passphrase",
+        "QKEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
+        "QKEY_CHAIN_ID": "99901",
+        "QKEY_GAS_KEY_FILE": "/absolute/path/to/gas.key",
+        "QKEY_EXPLORER_URL": "https://elysium.kinetiq.xyz/explorer"
       }
     }
   }

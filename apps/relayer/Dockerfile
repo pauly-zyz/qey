@@ -1,5 +1,5 @@
-# QEY relayer image. Build from the repository root:
-#   docker build -f apps/relayer/Dockerfile -t qey-relayer .
+# QKEY relayer image. Build from the repository root:
+#   docker build -f apps/relayer/Dockerfile -t qkey-relayer .
 # The hot-wallet key is NOT baked into the image: mount it read-only and point
 # RELAYER_PRIVATE_KEY_FILE at it (see docker-compose.example.yml).
 

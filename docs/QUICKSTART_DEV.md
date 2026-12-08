@@ -18,24 +18,27 @@ pnpm install && pnpm build && pnpm test      # Foundry + Node 22 required (see R
 
 ```ts
 import { createPublicClient, http, parseEther } from "viem";
-import { QeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
 const chain = defineElysiumChain({
   chainId: 99801,
   name: "Elysium Testnet",
-  rpcUrl: process.env.QEY_RPC_URL!,
+  rpcUrl: process.env.QKEY_RPC_URL!,
   testnet: true,
 });
 const publicClient = createPublicClient({ chain, transport: http() });
-const { keyset, state } = await openKeyFile(process.env.QEY_KEY_FILE!, process.env.QEY_PASSPHRASE!);
+const { keyset, state } = await openKeyFile(
+  process.env.QKEY_KEY_FILE!,
+  process.env.QKEY_PASSPHRASE!,
+);
 
-const agent = new QeyClient({
+const agent = new QkeyClient({
   publicClient,
   vault: keyset.info.vault,
   keyset,
   state,
-  submitter: { type: "relayer", relayer: new RelayerClient(process.env.QEY_RELAYER_URL!) },
+  submitter: { type: "relayer", relayer: new RelayerClient(process.env.QKEY_RELAYER_URL!) },
 });
 
 const sim = await agent.simulate({ target: "0xRecipient", value: parseEther("0.1"), data: "0x" });
@@ -53,23 +56,23 @@ policy is checked locally before a key is spent; the vault digest is cross-check
 No build needed: MCP clients start it with `npx -y @qey/mcp` (or `pnpm --filter @qey/mcp build`
 and `node packages/mcp/dist/index.js` from a checkout).
 
-Add the server to Claude Desktop or Claude Code (`packages/mcp/examples/`). Tools: `qey_status`,
-`qey_transfer`, `qey_call`, `qey_simulate`, `qey_history`. Secrets come only from environment
-variables (`QEY_KEY_FILE`, `QEY_PASSPHRASE_FILE`).
+Add the server to Claude Desktop or Claude Code (`packages/mcp/examples/`). Tools: `qkey_status`,
+`qkey_transfer`, `qkey_call`, `qkey_simulate`, `qkey_history`. Secrets come only from environment
+variables (`QKEY_KEY_FILE`, `QKEY_PASSPHRASE_FILE`).
 
 Choose how operations reach the chain (exactly one):
 
 - **Direct mode** (works today, no relayer needed): create a small wallet that only pays gas,
   fund it with a little HYPE (about 0.00012 HYPE per transaction at 0.5 gwei), and point
-  `QEY_GAS_KEY_FILE` at a chmod-600 file containing its `0x…` private key. It cannot move vault
-  funds; `qey_status` shows its balance and warns when it runs low.
+  `QKEY_GAS_KEY_FILE` at a chmod-600 file containing its `0x…` private key. It cannot move vault
+  funds; `qkey_status` shows its balance and warns when it runs low.
 
   ```bash
   cast wallet new                     # copy the private key
-  umask 077 && printf '0x…\n' > ~/.qey/gas.key
+  umask 077 && printf '0x…\n' > ~/.qkey/gas.key
   ```
 
-- **Relayer mode**: set `QEY_RELAYER_URL` to a QEY relayer; the vault reimburses the relayer
+- **Relayer mode**: set `QKEY_RELAYER_URL` to a QKEY relayer; the vault reimburses the relayer
   within your policy's fee cap.
 
 ## Run a relayer
@@ -86,8 +89,8 @@ API and operations: [RELAYER.md](RELAYER.md).
 
 ```bash
 anvil &
-cd packages/contracts && QEY_ADMIN=0x70997970C51812dc3A010C7d01b50e0d17dc79C8 \
+cd packages/contracts && QKEY_ADMIN=0x70997970C51812dc3A010C7d01b50e0d17dc79C8 \
   forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast \
   --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80  # anvil dev key
-cd ../sdk && QEY_E2E_RPC_URL=http://127.0.0.1:8545 pnpm e2e
+cd ../sdk && QKEY_E2E_RPC_URL=http://127.0.0.1:8545 pnpm e2e
 ```

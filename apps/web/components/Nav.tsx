@@ -20,7 +20,7 @@ export function Nav() {
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent font-mono text-sm text-neutral-950">
             Q
           </span>
-          QEY
+          QKEY
         </Link>
         <div className="flex items-center gap-2 text-sm text-neutral-300 md:gap-4">
           {links.map((l) => (

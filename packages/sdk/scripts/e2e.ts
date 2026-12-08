@@ -1,9 +1,9 @@
 /**
- * End-to-end lifecycle check against a deployed QEY system (anvil or Elysium testnet).
+ * End-to-end lifecycle check against a deployed QKEY system (anvil or Elysium testnet).
  *
- *   QEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
- *   QEY_E2E_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz \
- *   QEY_E2E_KEY_FILE=~/.qey/testnet-deployer.key \     # 0x-hex key, chmod 600, NEVER in the repo
+ *   QKEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
+ *   QKEY_E2E_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz \
+ *   QKEY_E2E_KEY_FILE=~/.qey/testnet-deployer.key \     # 0x-hex key, chmod 600, NEVER in the repo
  *   pnpm --filter @qey/sdk e2e
  *
  * Steps: create vault -> agent transactions until the keyset is exhausted -> refill ->
@@ -35,7 +35,7 @@ import {
   NATIVE,
   OwnerClient,
   PolicyViolationError,
-  QeyClient,
+  QkeyClient,
   agentVaultAbi,
   createVaultArgs,
   defineElysiumChain,
@@ -48,9 +48,9 @@ import {
 // Anvil's public development key #0 (well-known, not a secret): only used on chain 31337.
 const ANVIL_KEY0 = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 
-const deploymentsFile = process.env.QEY_DEPLOYMENTS_FILE ?? "../../deployments/local.json";
-const rpcUrl = process.env.QEY_E2E_RPC_URL ?? "http://127.0.0.1:8545";
-const reportFile = process.env.QEY_E2E_REPORT ?? deploymentsFile.replace(/\.json$/, "-e2e.json");
+const deploymentsFile = process.env.QKEY_DEPLOYMENTS_FILE ?? "../../deployments/local.json";
+const rpcUrl = process.env.QKEY_E2E_RPC_URL ?? "http://127.0.0.1:8545";
+const reportFile = process.env.QKEY_E2E_REPORT ?? deploymentsFile.replace(/\.json$/, "-e2e.json");
 const AGENT_HEIGHT = 4; // 16 keys
 
 const dep = JSON.parse(readFileSync(deploymentsFile, "utf8")) as {
@@ -60,10 +60,10 @@ const dep = JSON.parse(readFileSync(deploymentsFile, "utf8")) as {
 const log = (...a: unknown[]) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 function loadKey(chainId: number): Hex {
-  const p = process.env.QEY_E2E_KEY_FILE?.replace(/^~/, homedir());
+  const p = process.env.QKEY_E2E_KEY_FILE?.replace(/^~/, homedir());
   if (!p) {
     if (chainId === 31337) return ANVIL_KEY0;
-    throw new Error("QEY_E2E_KEY_FILE is required on public networks");
+    throw new Error("QKEY_E2E_KEY_FILE is required on public networks");
   }
   if ((statSync(p).mode & 0o077) !== 0) throw new Error(`${p} must be chmod 600`);
   const k = readFileSync(p, "utf8").trim();
@@ -77,9 +77,9 @@ async function main() {
   if (chainId !== Number(dep.chainId))
     throw new Error(`RPC chain ${chainId} != deployment chain ${dep.chainId}`);
   // Mainnet only as an owner-approved smoke test with tiny amounts (MAINNET_CHECKLIST.md, section D).
-  if (chainId === 99901 && process.env.QEY_E2E_ALLOW_MAINNET !== "I_HAVE_OWNER_APPROVAL")
+  if (chainId === 99901 && process.env.QKEY_E2E_ALLOW_MAINNET !== "I_HAVE_OWNER_APPROVAL")
     throw new Error(
-      "refusing to run on mainnet without QEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL",
+      "refusing to run on mainnet without QKEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL",
     );
   const chain = defineElysiumChain({ chainId, name: `chain-${chainId}`, rpcUrl, testnet: true });
   const publicClient = createPublicClient({
@@ -108,7 +108,7 @@ async function main() {
   log("payer", account.address, formatEther(startBalance), "HYPE");
 
   // 1. Create the vault.
-  const salt = keccak256(toHex(`qey-e2e-${Date.now()}-${Math.random()}`));
+  const salt = keccak256(toHex(`qkey-e2e-${Date.now()}-${Math.random()}`));
   const vault = await predictVaultAddress(publicClient, dep.vaultFactory, account.address, salt);
   const cid = BigInt(chainId);
   const ownerKs = Keyset.generate({ chainId: cid, vault, keysetId: 1n, height: 4 });
@@ -160,7 +160,7 @@ async function main() {
       size: ks.size,
     });
   const submitter = { type: "direct" as const, wallet };
-  let agent = new QeyClient({
+  let agent = new QkeyClient({
     publicClient,
     vault,
     keyset: agentKs,
@@ -221,7 +221,7 @@ async function main() {
     expectedKeysetId: nextId,
     maxFee: refillFee,
   });
-  agent = new QeyClient({
+  agent = new QkeyClient({
     publicClient,
     vault,
     keyset: agentKs,

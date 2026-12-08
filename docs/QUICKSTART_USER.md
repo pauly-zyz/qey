@@ -1,6 +1,6 @@
 # Quickstart for vault owners
 
-Network: Elysium mainnet (chain 99901), guarded launch with deposit caps. QEY is unaudited: start
+Network: Elysium mainnet (chain 99901), guarded launch with deposit caps. QKEY is unaudited: start
 with small amounts.
 
 ## 1. Before you start

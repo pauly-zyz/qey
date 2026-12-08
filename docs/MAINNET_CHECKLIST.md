@@ -1,7 +1,7 @@
 # Mainnet checklist (Elysium, chain 99901)
 
 **No mainnet deployment happens without the project owner's explicit, written approval.** The deploy
-script refuses chain 99901 unless `QEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL` is set, the admin
+script refuses chain 99901 unless `QKEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL` is set, the admin
 is a contract (multisig), the guarded-launch caps are finite, and no test token is deployed.
 
 ## A. Decisions the owner must make (blocking)
@@ -36,7 +36,7 @@ is a contract (multisig), the guarded-launch caps are finite, and no test token 
 - [ ] Re-confirm network facts from the official Kinetiq docs on deployment day: chain ID 99901,
       RPC, explorer, ArbOS version supports `cancun` opcodes (PUSH0, MCOPY, TSTORE).
 - [ ] Safe multisig created on Elysium mainnet (Safe 1.3.0 L2 singleton and proxy factory exist at
-      the canonical addresses; verify on the explorer). Record the address in `QEY_ADMIN`.
+      the canonical addresses; verify on the explorer). Record the address in `QKEY_ADMIN`.
 - [ ] Deployer: fresh hardware-wallet account, funded with about 0.05 HYPE (dry-run estimate 12.9 M
       gas; check the current gas price). It has no privileges after deployment.
 - [ ] Release commit tagged; CI green on that commit; audit report references the same commit.
@@ -46,14 +46,14 @@ is a contract (multisig), the guarded-launch caps are finite, and no test token 
 
 ```bash
 cd packages/contracts
-export QEY_ADMIN=<SAFE_ADDRESS> QEY_TREASURY=<TREASURY> QEY_BUYBACK_RECEIVER=<BUYBACK>
-export QEY_CREATE_FEE_WEI=<FEE> QEY_REFILL_FEE_WEI=<FEE> QEY_RELAYER_MIN_STAKE_WEI=<STAKE>
-export QEY_MAX_VAULT_BALANCE_WEI=<CAP> QEY_MAX_VAULTS=<N> QEY_TIMELOCK_DELAY=172800
-export QEY_DEPLOY_TEST_TOKEN=false QEY_DEPLOYMENTS_FILE=../../deployments/mainnet.json
+export QKEY_ADMIN=<SAFE_ADDRESS> QKEY_TREASURY=<TREASURY> QKEY_BUYBACK_RECEIVER=<BUYBACK>
+export QKEY_CREATE_FEE_WEI=<FEE> QKEY_REFILL_FEE_WEI=<FEE> QKEY_RELAYER_MIN_STAKE_WEI=<STAKE>
+export QKEY_MAX_VAULT_BALANCE_WEI=<CAP> QKEY_MAX_VAULTS=<N> QKEY_TIMELOCK_DELAY=172800
+export QKEY_DEPLOY_TEST_TOKEN=false QKEY_DEPLOYMENTS_FILE=../../deployments/mainnet.json
 # 1. dry run (no broadcast):
 forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --ledger --sender <DEPLOYER>
 # 2. only after written approval:
-QEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL \
+QKEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL \
 forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --ledger --sender <DEPLOYER> --broadcast --slow
 ```
 
@@ -67,7 +67,7 @@ forge script script/Deploy.s.sol --rpc-url https://rpc.elysium.kinetiq.xyz --led
 - [ ] Commit `deployments/mainnet.json`.
 - [ ] Relayer: mainnet config (`apps/relayer/deploy/`), hot wallet funded with a small float,
       alert webhook tested, `/v1/health` monitored.
-- [ ] Web: set `NEXT_PUBLIC_ELYSIUM_*` to mainnet values and `NEXT_PUBLIC_QEY_FACTORY` in Vercel
+- [ ] Web: set `NEXT_PUBLIC_ELYSIUM_*` to mainnet values and `NEXT_PUBLIC_QKEY_FACTORY` in Vercel
       (already set to mainnet chain parameters in `vercel.json`).
 - [ ] Smoke test on mainnet with tiny amounts (replaces the testnet run): create a vault from the
       dashboard, fund 0.01 HYPE, one agent transfer through the relayer, one over-limit attempt

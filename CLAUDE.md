@@ -1,10 +1,10 @@
-# CLAUDE.md - QEY project guide
+# CLAUDE.md - QKEY project guide
 
 This file is loaded into every Claude Code session. Keep it current.
 
 ## Product
 
-**QEY ($QKEY) - "Quantum keys for AI agents."** A smart-contract wallet ("Agent Vault") for AI
+**QKEY ($QKEY) - "Quantum keys for AI agents."** A smart-contract wallet ("Agent Vault") for AI
 agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas paid in HYPE, full EVM).
 
 - The agent holds no ECDSA key but a **keyset**: N WOTS+ (hash-based) one-time keys under one Merkle
@@ -30,14 +30,14 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
    burn/buyback, 30% treasury, 20% relayer pool; hard-coded fee caps; admin = multisig + 48 h
    timelock). $QKEY address set later. QKEYToken.sol testnet-only. RelayerRegistry (stake, claim,
    7-day unstake delay). docs/TOKENOMICS.md with supply/allocation/venue left blank for the owner.
-4. SDK: generateKeyset, encrypted agent key file (AES-256-GCM + scrypt), QeyClient (getStatus,
+4. SDK: generateKeyset, encrypted agent key file (AES-256-GCM + scrypt), QkeyClient (getStatus,
    transfer, call, local policy simulation), owner tools. Anti-reuse state manager: atomic leaf
    reservation to disk/IndexedDB BEFORE signing, failed leaves stay burned, on-chain bitmap sync,
    process lock, warning when < 20% left. Concurrency & crash tests.
 5. Relayer: check ERC-4337 availability (docs/RELAYER.md); own relayer is primary. /v1/ops,
    /v1/ops/:id, /v1/quote, /v1/health; simulate before submit, nonce mgmt, retry, rate limit,
    metrics, hot-wallet balance alert, Docker.
-6. MCP: qey_status, qey_transfer, qey_call, qey_simulate, qey_history. Key file & passphrase only
+6. MCP: qkey_status, qkey_transfer, qkey_call, qkey_simulate, qkey_history. Key file & passphrase only
    from env, never in output. Output shows remaining keys & remaining daily limit. Example configs.
 7. Web: landing (hero, 3-step how it works, WOTS+ explainer, honest limitations, SDK/MCP snippets;
    dark, responsive) + dashboard (create vault with in-browser owner keyset + mandatory encrypted
@@ -60,7 +60,7 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
 - Docs: `https://elysium.kinetiq.xyz/docs/<page>.md` (markdown versions). Safe 1.3.0, Multicall3,
   Permit2, CREATE2 deployer are at their usual addresses. ERC-4337 EntryPoint v0.6-v0.9 bytecode
   exists at canonical addresses on testnet, but no official bundler/paymaster is documented.
-- QEY mainnet deployment (2026-12-07): `deployments/mainnet.json` (VaultFactory
+- QKEY mainnet deployment (2026-12-07): `deployments/mainnet.json` (VaultFactory
   `0xe04a56E5696fcA50b899387335ECf1beFecdB9d9`, admin Safe `0x63a4AFC537CbD8310282e97cd658B34cC71d52d2`).
 - RPC URLs, chain IDs and explorer URLs live in `config/networks.json` and `.env` (see
   `.env.example`). viem's built-in `elysiumTestnet` (chain 1338) is an UNRELATED chain.

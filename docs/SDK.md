@@ -2,7 +2,7 @@
 
 `npm install @qey/sdk viem` ([npm](https://www.npmjs.com/package/@qey/sdk)).
 
-TypeScript SDK for QEY Agent Vaults (viem-based; hashing via `@noble/hashes`; encryption via
+TypeScript SDK for QKEY Agent Vaults (viem-based; hashing via `@noble/hashes`; encryption via
 WebCrypto). Runs in Node.js >= 22 and modern browsers. File-system helpers live in `@qey/sdk/node`.
 
 ## Concepts
@@ -20,7 +20,7 @@ WebCrypto). Runs in Node.js >= 22 and modern browsers. File-system helpers live 
 
 ```ts
 import { createPublicClient, http, parseEther } from "viem";
-import { QeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
 const chain = defineElysiumChain({
@@ -31,25 +31,25 @@ const chain = defineElysiumChain({
 });
 const publicClient = createPublicClient({ chain, transport: http() });
 const { keyset, state } = await openKeyFile(
-  process.env.QEY_KEY_FILE!,
-  process.env.QEY_KEY_PASSPHRASE!,
+  process.env.QKEY_KEY_FILE!,
+  process.env.QKEY_KEY_PASSPHRASE!,
   {
     onLowKeys: (left, total) =>
       console.warn(`only ${left}/${total} keys left - ask the owner to refill`),
   },
 );
 
-const qey = new QeyClient({
+const qkey = new QkeyClient({
   publicClient,
   vault: keyset.info.vault,
   keyset,
   state,
-  submitter: { type: "relayer", relayer: new RelayerClient(process.env.QEY_RELAYER_URL!) },
+  submitter: { type: "relayer", relayer: new RelayerClient(process.env.QKEY_RELAYER_URL!) },
 });
 
-console.log(await qey.getStatus());
-const sim = await qey.simulate({ target: "0x...", value: parseEther("0.1"), data: "0x" });
-if (sim.ok) await qey.transfer({ to: "0x...", amount: parseEther("0.1") });
+console.log(await qkey.getStatus());
+const sim = await qkey.simulate({ target: "0x...", value: parseEther("0.1"), data: "0x" });
+if (sim.ok) await qkey.transfer({ to: "0x...", amount: parseEther("0.1") });
 await state.close();
 ```
 

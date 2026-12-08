@@ -10,7 +10,7 @@ import mainnet from "../../../../deployments/mainnet.json";
 export const metadata: Metadata = {
   title: "Docs",
   description:
-    "Quickstart, developer guide, FAQ, recovery and security model for QEY Agent Vaults on Elysium.",
+    "Quickstart, developer guide, FAQ, recovery and security model for QKEY Agent Vaults on Elysium.",
 };
 
 const toc = [
@@ -24,10 +24,10 @@ const toc = [
 
 const faq: { q: string; a: ReactNode }[] = [
   {
-    q: "Is QEY quantum-proof?",
+    q: "Is QKEY quantum-proof?",
     a: (
       <>
-        No, and no product on Elysium can honestly claim that today. QEY makes{" "}
+        No, and no product on Elysium can honestly claim that today. QKEY makes{" "}
         <strong>fund authorization inside the vault</strong> rely on hash-based one-time signatures
         (WOTS+), which known quantum algorithms do not break efficiently. Elysium itself, its
         settlement to HyperEVM, the relayer and the optional guardian still use ECDSA.
@@ -36,7 +36,7 @@ const faq: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Why one-time keys?",
-    a: "WOTS+ keys are secure for exactly one signature. QEY gives the agent many of them (a keyset) under one Merkle root, and the vault marks each used key in an on-chain bitmap so it can never be accepted twice.",
+    a: "WOTS+ keys are secure for exactly one signature. QKEY gives the agent many of them (a keyset) under one Merkle root, and the vault marks each used key in an on-chain bitmap so it can never be accepted twice.",
   },
   {
     q: "What happens when the agent runs out of keys?",
@@ -114,18 +114,18 @@ const contracts: [string, string, string][] = [
 ];
 
 const sdkSnippet = `import { createPublicClient, http, parseEther } from "viem";
-import { QeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
 const chain = defineElysiumChain({
-  chainId: 99901, name: "Elysium", rpcUrl: process.env.QEY_RPC_URL!,
+  chainId: 99901, name: "Elysium", rpcUrl: process.env.QKEY_RPC_URL!,
 });
 const publicClient = createPublicClient({ chain, transport: http() });
-const { keyset, state } = await openKeyFile(process.env.QEY_KEY_FILE!, process.env.QEY_PASSPHRASE!);
+const { keyset, state } = await openKeyFile(process.env.QKEY_KEY_FILE!, process.env.QKEY_PASSPHRASE!);
 
-const agent = new QeyClient({
+const agent = new QkeyClient({
   publicClient, vault: keyset.info.vault, keyset, state,
-  submitter: { type: "relayer", relayer: new RelayerClient(process.env.QEY_RELAYER_URL!) },
+  submitter: { type: "relayer", relayer: new RelayerClient(process.env.QKEY_RELAYER_URL!) },
 });
 
 const sim = await agent.simulate({ target: "0xRecipient", value: parseEther("0.1"), data: "0x" });
@@ -158,7 +158,7 @@ export default function DocsPage() {
         <h1 className="text-4xl font-semibold tracking-tight">Docs</h1>
         <p className="mt-3 max-w-2xl text-neutral-400">
           Everything you need to run an Agent Vault. Network: Elysium mainnet (chain 99901), guarded
-          launch with deposit caps. QEY is unaudited: start with small amounts.
+          launch with deposit caps. QKEY is unaudited: start with small amounts.
         </p>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[220px_1fr]">
@@ -257,14 +257,14 @@ export default function DocsPage() {
               <Code title="agent.ts — @qey/sdk">{sdkSnippet}</Code>
               <h3 className="pt-2 font-medium text-white">Give an AI agent a vault (MCP)</h3>
               <p>
-                The MCP server exposes <C>qey_status</C>, <C>qey_transfer</C>, <C>qey_call</C>,{" "}
-                <C>qey_simulate</C> and <C>qey_history</C> to Claude Desktop, Claude Code or any MCP
-                client. The key file path and passphrase come only from environment variables (
-                <C>QEY_KEY_FILE</C>, <C>QEY_PASSPHRASE_FILE</C>) and never appear in tool output.
+                The MCP server exposes <C>qkey_status</C>, <C>qkey_transfer</C>, <C>qkey_call</C>,{" "}
+                <C>qkey_simulate</C> and <C>qkey_history</C> to Claude Desktop, Claude Code or any
+                MCP client. The key file path and passphrase come only from environment variables (
+                <C>QKEY_KEY_FILE</C>, <C>QKEY_PASSPHRASE_FILE</C>) and never appear in tool output.
                 Every result shows the keys left and the remaining daily limit. Operations reach the
-                chain either through a relayer (<C>QEY_RELAYER_URL</C>) or directly, paid by a small
-                gas-only wallet (<C>QEY_GAS_KEY_FILE</C>, chmod 600) that cannot move vault funds.
-                See the{" "}
+                chain either through a relayer (<C>QKEY_RELAYER_URL</C>) or directly, paid by a
+                small gas-only wallet (<C>QKEY_GAS_KEY_FILE</C>, chmod 600) that cannot move vault
+                funds. See the{" "}
                 <Link href="/#developers" className="text-accent hover:underline">
                   example configuration
                 </Link>
@@ -300,7 +300,7 @@ export default function DocsPage() {
 
             <Section id="recovery" title="Recovery">
               <p>
-                QEY has <strong>no backdoor</strong>: nobody, including the QEY team, can recover
+                QKEY has <strong>no backdoor</strong>: nobody, including the QKEY team, can recover
                 your keys or your funds.
               </p>
               <div className="overflow-hidden rounded-2xl border border-white/10">

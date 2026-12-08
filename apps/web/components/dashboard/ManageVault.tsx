@@ -107,7 +107,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
           args: [vault],
         });
         if (!ok)
-          throw new Error("This address is not a vault created by the configured QEY factory.");
+          throw new Error("This address is not a vault created by the configured QKEY factory.");
       }
       const [balance, frozen, guardian, cfg, lim, rem, agentId, ownerId] = await Promise.all([
         publicClient.getBalance({ address: vault }),
@@ -259,7 +259,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
       });
       const file = await encryptKeyset(ks, "agent", refillPass, { scryptN: publicConfig.scryptN });
       // Offer the key file before submitting: if the tx succeeds the agent needs it.
-      downloadJson(`qey-agent-${c.vault.slice(0, 10)}-ks${nextId}.keyset.json`, file);
+      downloadJson(`qkey-agent-${c.vault.slice(0, 10)}-ks${nextId}.keyset.json`, file);
       let maxFee = 0n;
       if (publicConfig.factory) {
         const fm = (await publicClient!.readContract({
@@ -302,7 +302,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
       });
       const file = await encryptKeyset(ks, "owner", rotatePass, { scryptN: publicConfig.scryptN });
       // The new backup is downloaded BEFORE the rotation is submitted.
-      downloadJson(`qey-owner-${c.vault.slice(0, 10)}-ks${nextId}.keyset.json`, file);
+      downloadJson(`qkey-owner-${c.vault.slice(0, 10)}-ks${nextId}.keyset.json`, file);
       setBusy("Rotate: signing with a one-time owner key…");
       const r = await c.rotateOwnerKeyset({ root: ks.info.root, height, expectedKeysetId: nextId });
       await cur?.state.close();

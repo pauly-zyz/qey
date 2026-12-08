@@ -9,12 +9,12 @@ import {RelayerRegistry} from "../src/fees/RelayerRegistry.sol";
 import {QKEYToken} from "../src/token/QKEYToken.sol";
 import {IFeeManager} from "../src/interfaces/IFeeManager.sol";
 
-/// @title QEY deployment (testnet and guarded mainnet launch)
+/// @title QKEY deployment (testnet and guarded mainnet launch)
 /// @notice Configuration comes from the environment (see `.env.example`, section "Deployment").
 ///         The deployer key is passed to `forge script` (`--account`, `--ledger` or
 ///         `--private-key`) and never stored in the repository.
 ///
-///         Mainnet (chain 99901) is refused unless QEY_CONFIRM_MAINNET="I_HAVE_OWNER_APPROVAL",
+///         Mainnet (chain 99901) is refused unless QKEY_CONFIRM_MAINNET="I_HAVE_OWNER_APPROVAL",
 ///         the admin is a contract (multisig), guarded-launch caps are finite, and no test token
 ///         is deployed. Deploying to mainnet additionally requires the project owner's explicit
 ///         approval (see docs/MAINNET_CHECKLIST.md).
@@ -45,27 +45,27 @@ contract Deploy is Script {
     }
 
     function readConfig() public view returns (Config memory c) {
-        c.admin = vm.envAddress("QEY_ADMIN");
-        c.treasury = vm.envOr("QEY_TREASURY", c.admin);
-        c.buybackReceiver = vm.envOr("QEY_BUYBACK_RECEIVER", c.admin);
-        c.timelockDelay = vm.envOr("QEY_TIMELOCK_DELAY", MIN_TIMELOCK_DELAY);
-        c.createFee = vm.envOr("QEY_CREATE_FEE_WEI", uint256(0));
-        c.refillFee = vm.envOr("QEY_REFILL_FEE_WEI", uint256(0));
-        c.minStake = vm.envOr("QEY_RELAYER_MIN_STAKE_WEI", uint256(1 ether));
-        c.maxVaultBalance = vm.envOr("QEY_MAX_VAULT_BALANCE_WEI", uint256(10 ether));
-        c.maxVaults = vm.envOr("QEY_MAX_VAULTS", uint256(1000));
-        c.deployTestToken = vm.envOr("QEY_DEPLOY_TEST_TOKEN", block.chainid != MAINNET_CHAIN_ID);
-        c.outFile = vm.envOr("QEY_DEPLOYMENTS_FILE", string("../../deployments/local.json"));
+        c.admin = vm.envAddress("QKEY_ADMIN");
+        c.treasury = vm.envOr("QKEY_TREASURY", c.admin);
+        c.buybackReceiver = vm.envOr("QKEY_BUYBACK_RECEIVER", c.admin);
+        c.timelockDelay = vm.envOr("QKEY_TIMELOCK_DELAY", MIN_TIMELOCK_DELAY);
+        c.createFee = vm.envOr("QKEY_CREATE_FEE_WEI", uint256(0));
+        c.refillFee = vm.envOr("QKEY_REFILL_FEE_WEI", uint256(0));
+        c.minStake = vm.envOr("QKEY_RELAYER_MIN_STAKE_WEI", uint256(1 ether));
+        c.maxVaultBalance = vm.envOr("QKEY_MAX_VAULT_BALANCE_WEI", uint256(10 ether));
+        c.maxVaults = vm.envOr("QKEY_MAX_VAULTS", uint256(1000));
+        c.deployTestToken = vm.envOr("QKEY_DEPLOY_TEST_TOKEN", block.chainid != MAINNET_CHAIN_ID);
+        c.outFile = vm.envOr("QKEY_DEPLOYMENTS_FILE", string("../../deployments/local.json"));
     }
 
     function checkConfig(Config memory c) public view {
-        require(c.admin != address(0), "QEY_ADMIN required");
+        require(c.admin != address(0), "QKEY_ADMIN required");
         require(c.timelockDelay >= MIN_TIMELOCK_DELAY, "timelock delay < 48h");
         require(c.treasury != address(0) && c.buybackReceiver != address(0), "fee recipients required");
         if (block.chainid == MAINNET_CHAIN_ID) {
             require(
-                keccak256(bytes(vm.envOr("QEY_CONFIRM_MAINNET", string("")))) == keccak256("I_HAVE_OWNER_APPROVAL"),
-                "mainnet requires QEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL"
+                keccak256(bytes(vm.envOr("QKEY_CONFIRM_MAINNET", string("")))) == keccak256("I_HAVE_OWNER_APPROVAL"),
+                "mainnet requires QKEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL"
             );
             require(c.admin.code.length > 0, "mainnet admin must be a multisig contract");
             require(

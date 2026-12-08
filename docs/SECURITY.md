@@ -9,7 +9,7 @@ specification lives in [CRYPTO.md](CRYPTO.md); the threat model in [THREAT_MODEL
   (WOTS+ one-time signatures under a Merkle root).
 - **Not quantum-resistant:** Elysium's own transaction signing and consensus/settlement path, the
   parent chains it settles to, the relayer's gas-paying account, and the optional guardian (ECDSA,
-  freeze-only by design). QEY must never be described as "100% quantum-proof".
+  freeze-only by design). QKEY must never be described as "100% quantum-proof".
 
 ## Decision log
 
@@ -128,10 +128,10 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   not a hardware wallet. It holds no role after deployment (verified on-chain); the remaining
   balance is returned to the owner. _Why acceptable:_ deployment correctness was verified on-chain
   afterwards and the key controls nothing.
-- **D-44 The e2e script runs on mainnet only with `QEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL`**
+- **D-44 The e2e script runs on mainnet only with `QKEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL`**
   and tiny amounts. _Why:_ keeps accidental mainnet runs impossible.
 
-- **D-45 MCP direct mode (`QEY_GAS_KEY_FILE`) as an alternative to a relayer.** The agent host
+- **D-45 MCP direct mode (`QKEY_GAS_KEY_FILE`) as an alternative to a relayer.** The agent host
   holds a small ECDSA wallet that only pays gas; vault funds still need a WOTS+ signature that
   passes the policy, and the vault pays this wallet no fee (`relayerFee = 0`). Key only from a
   mode-600 file, never an env var or tool output; exactly one of relayer/direct mode. _Why:_ lets
@@ -148,6 +148,17 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   `.github/workflows/release.yml`, started by a maintainer.** No npm token is stored; npm attaches
   provenance linking each version to the commit and workflow. _Why:_ a leaked long-lived token
   could publish a malicious SDK that steals keys from every agent that installs it.
+
+- **D-48 (2026-12-08) Product renamed QEY -> QKEY everywhere except protocol-bound strings.** UI,
+  docs, marketing, env vars (`QKEY_*`, `NEXT_PUBLIC_QKEY_*`), MCP tool names (`qkey_*`), the SDK
+  class (`QkeyClient`) and relayer metrics (`qkey_relayer_*`) now say QKEY (SDK/MCP 0.2.0). Kept
+  unchanged on purpose: the EIP-712 domain name `"QEY Agent Vault"` and the WOTS tags
+  `QEY.WOTS.LEAF.v1` / `QEY.WOTS.SK.v1` (changing them would invalidate every signature against the
+  deployed vaults and every existing keyset), the deployed contract sources and their ABI names
+  (D-46), the key file format tag `qey-keyset` and the browser IndexedDB name `qey` (existing key
+  files and anti-reuse state must keep loading), and the npm scope `@qey/*` (moving it needs a new
+  npm organization owned by the project owner). _Compatibility:_ the MCP server still reads legacy
+  `QEY_*` variables when the `QKEY_*` one is unset, and `QeyClient` remains a deprecated alias.
 
 ### Relayer (phase 5)
 

@@ -1,13 +1,13 @@
 # FAQ
 
-**Is QEY quantum-proof?**
-No, and no product on Elysium can honestly claim that today. QEY makes **fund authorization inside
+**Is QKEY quantum-proof?**
+No, and no product on Elysium can honestly claim that today. QKEY makes **fund authorization inside
 the vault** rely on hash-based one-time signatures (WOTS+), which known quantum algorithms do not
 break efficiently. Elysium itself, its settlement to HyperEVM, the relayer and the optional
 guardian still use ECDSA.
 
 **Why one-time keys?**
-WOTS+ keys are secure for exactly one signature. QEY gives the agent many of them (a keyset) under
+WOTS+ keys are secure for exactly one signature. QKEY gives the agent many of them (a keyset) under
 one Merkle root, and the vault marks each used key in an on-chain bitmap so it can never be
 accepted twice.
 

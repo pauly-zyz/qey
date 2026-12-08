@@ -34,11 +34,11 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     env: {
       NEXT_DIST_DIR: FORK ? ".next-e2e-fork" : ".next-e2e",
-      NEXT_PUBLIC_QEY_E2E: "1",
-      NEXT_PUBLIC_QEY_SCRYPT_N: String(1 << 14),
+      NEXT_PUBLIC_QKEY_E2E: "1",
+      NEXT_PUBLIC_QKEY_SCRYPT_N: String(1 << 14),
       NEXT_PUBLIC_ELYSIUM_CHAIN_ID: FORK ? (process.env.E2E_FORK_CHAIN_ID ?? "99901") : "31337",
       NEXT_PUBLIC_ELYSIUM_RPC_URL: "http://127.0.0.1:8545",
-      NEXT_PUBLIC_QEY_FACTORY: E2E_FACTORY,
+      NEXT_PUBLIC_QKEY_FACTORY: E2E_FACTORY,
     },
   },
 });

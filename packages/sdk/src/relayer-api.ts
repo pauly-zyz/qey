@@ -89,7 +89,7 @@ export function deserializeOperation(s: SerializedOperation): Operation {
   };
 }
 
-/** Minimal fetch-based client for the QEY relayer HTTP API (v1). */
+/** Minimal fetch-based client for the QKEY relayer HTTP API (v1). */
 export class RelayerClient {
   constructor(
     readonly baseUrl: string,

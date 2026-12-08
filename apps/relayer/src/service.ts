@@ -167,7 +167,7 @@ export class RelayerService {
           { balance: this.lastBalance.toString(), relayer: this.address },
           "relayer hot wallet balance low",
         );
-        await this.alert(`QEY relayer ${this.address} balance low: ${this.lastBalance} wei`);
+        await this.alert(`QKEY relayer ${this.address} balance low: ${this.lastBalance} wei`);
       }
     } catch (e) {
       this.log.warn({ err: String(e) }, "balance check failed");
@@ -234,7 +234,7 @@ export class RelayerService {
     if (!ok) {
       throw new RelayerHttpError(
         400,
-        "vault is not registered in the QEY VaultFactory",
+        "vault is not registered in the QKEY VaultFactory",
         "UNKNOWN_VAULT",
       );
     }

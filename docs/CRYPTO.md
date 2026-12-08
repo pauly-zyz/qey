@@ -1,4 +1,4 @@
-# QEY cryptography specification (v1)
+# QKEY cryptography specification (v1)
 
 This document is normative. `packages/contracts/src/crypto/*.sol`,
 `packages/contracts/src/libraries/OperationLib.sol` and `packages/sdk/src/crypto/*.ts` implement it

@@ -1,4 +1,4 @@
-# Example deployment of the QEY relayer. Copy to docker-compose.yml and adjust.
+# Example deployment of the QKEY relayer. Copy to docker-compose.yml and adjust.
 # Run from the repository root:  docker compose -f apps/relayer/docker-compose.example.yml up -d
 #
 # Secrets:

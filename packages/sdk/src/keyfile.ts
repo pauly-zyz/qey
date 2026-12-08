@@ -144,7 +144,7 @@ export async function encryptKeyset(
 export function parseKeyFile(json: unknown): KeyFileV1 {
   const f = json as KeyFileV1;
   if (!f || f.format !== "qey-keyset" || f.version !== 1)
-    throw new Error("not a QEY key file (v1)");
+    throw new Error("not a QKEY key file (v1)");
   if (f.kind !== "agent" && f.kind !== "owner") throw new Error("invalid key file kind");
   if (!/^\d+$/.test(f.chainId) || !/^\d+$/.test(f.keysetId)) throw new Error("invalid ids");
   getAddress(f.vault);

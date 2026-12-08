@@ -52,7 +52,7 @@ export function CreateVault({ onCreated }: { onCreated: (vault: Address) => void
   const factory = publicConfig.factory;
 
   function validate(): string | null {
-    if (!factory) return "VaultFactory address is not configured (NEXT_PUBLIC_QEY_FACTORY).";
+    if (!factory) return "VaultFactory address is not configured (NEXT_PUBLIC_QKEY_FACTORY).";
     if (!isConnected || !address)
       return "Connect a wallet first. It only pays gas and never controls the vault.";
     if (ownerPass.length < MIN_PASSPHRASE_LENGTH)
@@ -98,7 +98,7 @@ export function CreateVault({ onCreated }: { onCreated: (vault: Address) => void
 
   function downloadBackup() {
     if (!prepared) return;
-    downloadJson(`qey-owner-${prepared.vault.slice(0, 10)}.keyset.json`, prepared.ownerFile);
+    downloadJson(`qkey-owner-${prepared.vault.slice(0, 10)}.keyset.json`, prepared.ownerFile);
     setBackupDownloaded(true);
   }
 
@@ -144,7 +144,7 @@ export function CreateVault({ onCreated }: { onCreated: (vault: Address) => void
       const r = await publicClient.waitForTransactionReceipt({ hash });
       if (r.status !== "success") throw new Error("createVault transaction reverted");
       setCreated({ vault: prepared.vault, tx: hash });
-      localStorage.setItem("qey:lastVault", prepared.vault);
+      localStorage.setItem("qkey:lastVault", prepared.vault);
     } catch (e) {
       setError(errMsg(e));
     } finally {
@@ -160,7 +160,7 @@ export function CreateVault({ onCreated }: { onCreated: (vault: Address) => void
       const f = await encryptKeyset(prepared.agentKs, "agent", agentPass, {
         scryptN: publicConfig.scryptN,
       });
-      downloadJson(`qey-agent-${prepared.vault.slice(0, 10)}-ks2.keyset.json`, f);
+      downloadJson(`qkey-agent-${prepared.vault.slice(0, 10)}-ks2.keyset.json`, f);
       setAgentDownloaded(true);
     } catch (e) {
       setError(errMsg(e));

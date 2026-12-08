@@ -1,11 +1,11 @@
 /**
  * End-to-end check of phases 5-6 against the REAL deployed contracts on a local fork:
- * anvil fork of Elysium mainnet -> QEY relayer (apps/relayer) -> MCP server in relayer mode.
+ * anvil fork of Elysium mainnet -> QKEY relayer (apps/relayer) -> MCP server in relayer mode.
  *
  *   pnpm --filter @qey/relayer build && pnpm --filter @qey/mcp build
  *   pnpm --filter @qey/mcp e2e:relayer-fork
  *
- * Env: QEY_FORK_URL (default https://rpc.elysium.kinetiq.xyz), QEY_FORK_FACTORY (default from
+ * Env: QKEY_FORK_URL (default https://rpc.elysium.kinetiq.xyz), QKEY_FORK_FACTORY (default from
  * deployments/mainnet.json). Uses fresh random keys only (the public anvil dev addresses carry
  * EIP-7702 sweeper delegations on Elysium mainnet). Nothing is broadcast to a public network.
  */
@@ -46,12 +46,12 @@ import { openVaultContext } from "../src/context.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
-const FORK_URL = process.env.QEY_FORK_URL ?? "https://rpc.elysium.kinetiq.xyz";
+const FORK_URL = process.env.QKEY_FORK_URL ?? "https://rpc.elysium.kinetiq.xyz";
 const deployments = JSON.parse(readFileSync(join(root, "deployments/mainnet.json"), "utf8")) as {
   vaultFactory: Address;
   chainId: number;
 };
-const FACTORY = (process.env.QEY_FORK_FACTORY ?? deployments.vaultFactory) as Address;
+const FACTORY = (process.env.QKEY_FORK_FACTORY ?? deployments.vaultFactory) as Address;
 const CHAIN_ID = deployments.chainId;
 const ANVIL_PORT = 8547;
 const RELAYER_PORT = 8788;
@@ -79,7 +79,7 @@ async function waitFor(check: () => Promise<boolean>, what: string, ms = 60_000)
 
 async function main() {
   const procs: ChildProcess[] = [];
-  const dir = mkdtempSync(join(tmpdir(), "qey-relayer-fork-"));
+  const dir = mkdtempSync(join(tmpdir(), "qkey-relayer-fork-"));
   try {
     // 1. Fork of mainnet with the real deployment.
     procs.push(
@@ -190,11 +190,11 @@ async function main() {
     );
     const ctx = await openVaultContext(
       loadMcpConfig({
-        QEY_KEY_FILE: agentFile,
-        QEY_PASSPHRASE: PASSPHRASE,
-        QEY_RPC_URL: RPC,
-        QEY_CHAIN_ID: String(CHAIN_ID),
-        QEY_RELAYER_URL: RELAYER_URL,
+        QKEY_KEY_FILE: agentFile,
+        QKEY_PASSPHRASE: PASSPHRASE,
+        QKEY_RPC_URL: RPC,
+        QKEY_CHAIN_ID: String(CHAIN_ID),
+        QKEY_RELAYER_URL: RELAYER_URL,
       }),
     );
     const server = createServer({ open: async () => ctx });
@@ -202,17 +202,17 @@ async function main() {
     const client = new Client({ name: "relayer-fork-e2e", version: "0.0.0" });
     await Promise.all([server.connect(st), client.connect(ct)]);
     try {
-      const status = text(await client.callTool({ name: "qey_status", arguments: {} }));
+      const status = text(await client.callTool({ name: "qkey_status", arguments: {} }));
       if (!status.includes("Keys left: 16/16")) throw new Error(`unexpected status:\n${status}`);
-      log("✓ qey_status", status.split("\n").at(-1));
+      log("✓ qkey_status", status.split("\n").at(-1));
 
       const relayerBefore = await publicClient.getBalance({ address: relayerAddr });
       const tx = await client.callTool({
-        name: "qey_transfer",
+        name: "qkey_transfer",
         arguments: { to: recipient, amount: "0.01" },
       });
       const out = text(tx);
-      if ((tx as { isError?: boolean }).isError) throw new Error(`qey_transfer failed:\n${out}`);
+      if ((tx as { isError?: boolean }).isError) throw new Error(`qkey_transfer failed:\n${out}`);
       const got = await publicClient.getBalance({ address: recipient });
       if (got !== parseEther("0.01")) throw new Error(`recipient got ${formatEther(got)} HYPE`);
       const paid = await publicClient.getLogs({
@@ -224,7 +224,7 @@ async function main() {
       if (paid.at(-1)?.args.relayer !== relayerAddr || fee === 0n)
         throw new Error("vault did not reimburse the relayer");
       const relayerAfter = await publicClient.getBalance({ address: relayerAddr });
-      log("✓ qey_transfer via relayer", {
+      log("✓ qkey_transfer via relayer", {
         recipientReceived: formatEther(got),
         relayerFee: formatEther(fee),
         relayerNet: formatEther(relayerAfter - relayerBefore),
@@ -233,28 +233,28 @@ async function main() {
 
       const sim = text(
         await client.callTool({
-          name: "qey_simulate",
+          name: "qkey_simulate",
           arguments: { to: recipient, amount: "0.06" },
         }),
       );
       if (!sim.includes("REJECTED")) throw new Error(`simulate did not reject:\n${sim}`);
-      log("✓ qey_simulate flags the over-limit transfer", { output: sim.split("\n")[0] });
+      log("✓ qkey_simulate flags the over-limit transfer", { output: sim.split("\n")[0] });
 
       const over = await client.callTool({
-        name: "qey_transfer",
+        name: "qkey_transfer",
         arguments: { to: recipient, amount: "0.06" },
       });
       if (!(over as { isError?: boolean }).isError) throw new Error("over-limit transfer accepted");
       log("✓ over-limit transfer refused without using a key");
 
-      const hist = text(await client.callTool({ name: "qey_history", arguments: {} }));
+      const hist = text(await client.callTool({ name: "qkey_history", arguments: {} }));
       if (
         !hist.includes(`leaf #0 -> ${recipient}`) ||
         !hist.includes("success") ||
         !hist.includes("15/16")
       )
         throw new Error(`history missing op:\n${hist}`);
-      log("✓ qey_history shows the relayed operation");
+      log("✓ qkey_history shows the relayed operation");
 
       const q = await rc.quote(vault, "agent");
       log("✓ relayer /v1/quote", { maxRelayerFee: formatEther(BigInt(q.maxRelayerFee)) });

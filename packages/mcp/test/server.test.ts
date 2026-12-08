@@ -8,7 +8,7 @@ import { parseEther, type Address, type Hex } from "viem";
 import {
   Keyset,
   NATIVE,
-  QeyClient,
+  QkeyClient,
   createVaultArgs,
   encryptKeyset,
   predictVaultAddress,
@@ -46,10 +46,16 @@ describe("qey mcp server (unconfigured)", () => {
   it("lists all tools and reports missing configuration as a tool error", async () => {
     const client = await connect(createServer());
     const tools = (await client.listTools()).tools.map((t) => t.name);
-    for (const t of ["qey_status", "qey_transfer", "qey_call", "qey_simulate", "qey_history"]) {
+    for (const t of [
+      "qkey_status",
+      "qkey_transfer",
+      "qkey_call",
+      "qkey_simulate",
+      "qkey_history",
+    ]) {
       expect(tools).toContain(t);
     }
-    const res = await client.callTool({ name: "qey_status", arguments: {} });
+    const res = await client.callTool({ name: "qkey_status", arguments: {} });
     expect(res.isError).toBe(true);
     expect(text(res)).toMatch(/not configured/);
     await client.close();
@@ -57,10 +63,10 @@ describe("qey mcp server (unconfigured)", () => {
 
   it("config errors name variables but never echo values", () => {
     expect(() =>
-      loadMcpConfig({ QEY_PASSPHRASE: "super-secret-value", QEY_RPC_URL: "nope" }),
-    ).toThrow(/QEY_KEY_FILE/);
+      loadMcpConfig({ QKEY_PASSPHRASE: "super-secret-value", QKEY_RPC_URL: "nope" }),
+    ).toThrow(/QKEY_KEY_FILE/);
     try {
-      loadMcpConfig({ QEY_PASSPHRASE: "super-secret-value", QEY_RPC_URL: "nope" });
+      loadMcpConfig({ QKEY_PASSPHRASE: "super-secret-value", QKEY_RPC_URL: "nope" });
     } catch (e) {
       expect(String(e)).not.toContain("super-secret-value");
     }
@@ -127,13 +133,13 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     });
     await a.publicClient.waitForTransactionReceipt({ hash: f });
 
-    dir = mkdtempSync(join(tmpdir(), "qey-mcp-"));
+    dir = mkdtempSync(join(tmpdir(), "qkey-mcp-"));
     const keyPath = join(dir, "agent.keyset.json");
     const file = await encryptKeyset(agentKs, "agent", PASSPHRASE, { scryptN: 1 << 14 });
     writeFileSync(keyPath, JSON.stringify(file), { mode: 0o600 });
     const { keyset, state } = await openKeyFile(keyPath, PASSPHRASE);
     ctx = {
-      client: new QeyClient({
+      client: new QkeyClient({
         publicClient: a.publicClient,
         vault,
         keyset,
@@ -149,8 +155,8 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     client = await connect(createServer({ open: async () => ctx }));
   }, 60_000);
 
-  it("qey_status shows keys left and remaining daily limit", async () => {
-    const r = await client.callTool({ name: "qey_status", arguments: {} });
+  it("qkey_status shows keys left and remaining daily limit", async () => {
+    const r = await client.callTool({ name: "qkey_status", arguments: {} });
     const t = text(r);
     expect(r.isError).toBeFalsy();
     expect(t).toContain("Keys left: 16/16");
@@ -158,18 +164,18 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     expect(t).toContain("balance 5 HYPE");
   });
 
-  it("qey_simulate rejects over-limit transfers without using a key", async () => {
+  it("qkey_simulate rejects over-limit transfers without using a key", async () => {
     const r = await client.callTool({
-      name: "qey_simulate",
+      name: "qkey_simulate",
       arguments: { to: recipient, amount: "1.5" },
     });
     expect(text(r)).toContain("REJECTED");
     expect(text(r)).toContain("Keys left: 16/16");
   });
 
-  it("qey_transfer sends HYPE and reports the remaining limit", async () => {
+  it("qkey_transfer sends HYPE and reports the remaining limit", async () => {
     const r = await client.callTool({
-      name: "qey_transfer",
+      name: "qkey_transfer",
       arguments: { to: recipient, amount: "0.5" },
     });
     const t = text(r);
@@ -179,28 +185,28 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     expect(t).toContain("Remaining daily limit: 1.5 HYPE");
   });
 
-  it("qey_transfer refuses policy violations as a tool error, keeping the key", async () => {
+  it("qkey_transfer refuses policy violations as a tool error, keeping the key", async () => {
     const r = await client.callTool({
-      name: "qey_transfer",
+      name: "qkey_transfer",
       arguments: { to: devAccount(7).address, amount: "0.1" },
     });
     expect(r.isError).toBe(true);
     expect(text(r)).toMatch(/not allowlisted/);
-    const s = await client.callTool({ name: "qey_status", arguments: {} });
+    const s = await client.callTool({ name: "qkey_status", arguments: {} });
     expect(text(s)).toContain("Keys left: 15/16");
   });
 
-  it("qey_call sends a raw call", async () => {
+  it("qkey_call sends a raw call", async () => {
     const r = await client.callTool({
-      name: "qey_call",
+      name: "qkey_call",
       arguments: { target: recipient, data: "0x", value: "0.1" },
     });
     expect(r.isError).toBeFalsy();
     expect(text(r)).toContain("Keys left: 14/16");
   });
 
-  it("qey_history lists on-chain and session operations", async () => {
-    const r = await client.callTool({ name: "qey_history", arguments: { limit: 5 } });
+  it("qkey_history lists on-chain and session operations", async () => {
+    const r = await client.callTool({ name: "qkey_history", arguments: { limit: 5 } });
     const t = text(r);
     expect(t).toContain("leaf #0");
     expect(t).toContain("leaf #1");
@@ -208,7 +214,7 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
   });
 
   it("never prints the passphrase or key file path", async () => {
-    for (const name of ["qey_status", "qey_history"]) {
+    for (const name of ["qkey_status", "qkey_history"]) {
       const t = text(await client.callTool({ name, arguments: {} }));
       expect(t).not.toContain(PASSPHRASE);
       expect(t).not.toContain(dir);
@@ -228,22 +234,22 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     ctxClosed = true;
     const directKeyPath = join(dir, "agent.keyset.json");
     const cfg = loadMcpConfig({
-      QEY_KEY_FILE: directKeyPath,
-      QEY_PASSPHRASE: PASSPHRASE,
-      QEY_RPC_URL: a.url,
-      QEY_CHAIN_ID: String(a.chain.id),
-      QEY_GAS_KEY_FILE: gasKeyPath,
-      QEY_HISTORY_BLOCKS: "10000",
+      QKEY_KEY_FILE: directKeyPath,
+      QKEY_PASSPHRASE: PASSPHRASE,
+      QKEY_RPC_URL: a.url,
+      QKEY_CHAIN_ID: String(a.chain.id),
+      QKEY_GAS_KEY_FILE: gasKeyPath,
+      QKEY_HISTORY_BLOCKS: "10000",
     });
     const dctx = await openVaultContext(cfg);
     expect(dctx.gasPayer).toBe(devAccount(2).address);
     const dclient = await connect(createServer({ open: async () => dctx }));
     try {
-      const st = text(await dclient.callTool({ name: "qey_status", arguments: {} }));
+      const st = text(await dclient.callTool({ name: "qkey_status", arguments: {} }));
       expect(st).toContain("Gas wallet (pays gas only");
       const tx = text(
         await dclient.callTool({
-          name: "qey_transfer",
+          name: "qkey_transfer",
           arguments: { to: recipient, amount: "0.01" },
         }),
       );
@@ -258,15 +264,15 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
 
   it("refuses both or neither of relayer and gas key", async () => {
     const base = {
-      QEY_KEY_FILE: join(dir, "agent.keyset.json"),
-      QEY_PASSPHRASE: PASSPHRASE,
-      QEY_RPC_URL: a.url,
-      QEY_CHAIN_ID: String(a.chain.id),
+      QKEY_KEY_FILE: join(dir, "agent.keyset.json"),
+      QKEY_PASSPHRASE: PASSPHRASE,
+      QKEY_RPC_URL: a.url,
+      QKEY_CHAIN_ID: String(a.chain.id),
     };
     await expect(openVaultContext(loadMcpConfig(base))).rejects.toThrow(/exactly one/);
     await expect(
       openVaultContext(
-        loadMcpConfig({ ...base, QEY_RELAYER_URL: "http://x.invalid", QEY_GAS_KEY_FILE: "/x" }),
+        loadMcpConfig({ ...base, QKEY_RELAYER_URL: "http://x.invalid", QKEY_GAS_KEY_FILE: "/x" }),
       ),
     ).rejects.toThrow(/exactly one/);
   });

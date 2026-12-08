@@ -25,7 +25,7 @@ Status legend: `[x]` done, `[~]` in progress, `[ ]` not started.
 
 - RESOLVED (2026-12-07): chain IDs, RPC and explorer URLs verified against the official Kinetiq
   docs and `eth_chainId` (testnet 99801, mainnet 99901); `config/networks.json` is `verified: true`.
-- RESOLVED: ERC-4337 checked in phase 5 (see docs/RELAYER.md); QEY's own relayer is primary.
+- RESOLVED: ERC-4337 checked in phase 5 (see docs/RELAYER.md); QKEY's own relayer is primary.
 
 ## Phase 1 - WOTS+ & Merkle cryptography (done)
 
@@ -68,7 +68,7 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 ## Phase 4 - SDK + anti-reuse state manager (done)
 
 - [x] `generateKeyset`, encrypted key files (AES-256-GCM + scrypt, AAD-bound metadata)
-- [x] `QeyClient` (getStatus, simulate, transfer, call), `OwnerClient` (all owner ops), `createVaultArgs`, `predictVaultAddress`
+- [x] `QkeyClient` (getStatus, simulate, transfer, call), `OwnerClient` (all owner ops), `createVaultArgs`, `predictVaultAddress`
 - [x] Relayer API types + `RelayerClient`; relayer and direct submitters
 - [x] `LeafStateManager` with file / IndexedDB / memory backends: durable reservation before signing, never released, on-chain bitmap sync, exclusive lock, < 20% warning
 - [x] Tests: 38 (key files, concurrency, SIGKILL crash, multi-process lock, IndexedDB, 8 end-to-end tests on anvil against the real contracts)
@@ -93,20 +93,20 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 - [x] Verified against the deployed mainnet contracts on a fork, 2026-12-08:
       `pnpm --filter @qey/mcp e2e:relayer-fork` (see docs/MAINNET_REPORT.md)
 
-**Decisions:** D-30..D-36 in `docs/SECURITY.md`. SDK gained `QeyClient.signCall` (sign without
+**Decisions:** D-30..D-36 in `docs/SECURITY.md`. SDK gained `QkeyClient.signCall` (sign without
 submitting).
 
 ## Phase 6 - MCP server (done)
 
-- [x] Tools: `qey_status`, `qey_transfer`, `qey_call`, `qey_simulate`, `qey_history` (+ `qey_version`)
-- [x] Key file path and passphrase only from env (`QEY_PASSPHRASE` or mode-600 `QEY_PASSPHRASE_FILE`);
+- [x] Tools: `qkey_status`, `qkey_transfer`, `qkey_call`, `qkey_simulate`, `qkey_history` (+ `qkey_version`)
+- [x] Key file path and passphrase only from env (`QKEY_PASSPHRASE` or mode-600 `QKEY_PASSPHRASE_FILE`);
       redacted from every tool output; config errors name variables, never values
 - [x] Agent key files only (owner key files refused); chain ID checked against key file and RPC
 - [x] Every result shows keys left and remaining daily limit; policy violations are rejected
       locally as tool errors without using a key; signing tools are serialised per process
 - [x] Example configs (Claude Desktop, Claude Code `.mcp.json`) and an example agent script
 - [x] 12 tests (incl. end-to-end on anvil with an encrypted key file, direct gas-key mode)
-- [x] Published as `@qey/mcp` on npm (`npx -y @qey/mcp`), direct mode via `QEY_GAS_KEY_FILE`
+- [x] Published as `@qey/mcp` on npm (`npx -y @qey/mcp`), direct mode via `QKEY_GAS_KEY_FILE`
 - [x] Mainnet-fork e2e: real relayer + MCP agent (status, transfer, simulate, over-limit refusal,
       history, quote) against the deployed VaultFactory - passed 2026-12-08
 
@@ -177,7 +177,7 @@ CI).
 
 - [x] Explorer source verification of all mainnet contracts (incl. AgentVault)
 
-- [x] MCP direct mode (`QEY_GAS_KEY_FILE`, D-45): agents can transact without a hosted relayer
+- [x] MCP direct mode (`QKEY_GAS_KEY_FILE`, D-45): agents can transact without a hosted relayer
 - [x] Dashboard Playwright flow against a mainnet fork with the deployed factory
 - [x] `@qey/sdk` and `@qey/mcp` publish-ready (README, files, metadata; tarball install + MCP
       handshake verified); release workflow `.github/workflows/release.yml` (tag `v*` or manual run)
@@ -191,3 +191,14 @@ CI).
 **Open (owner):** add Safe signers + raise threshold (D-42), audit, delete the old `NPM_TOKEN` on
 npm and GitHub, public relayer hosting (optional now), $QKEY token
 decisions and launch, public posts.
+
+## Rename QEY -> QKEY (2026-12-08)
+
+- [x] Product name, web (landing, docs, dashboard, metadata), docs, marketing, env vars
+      (`QKEY_*`, `NEXT_PUBLIC_QKEY_*`), MCP tools (`qkey_*`), SDK `QkeyClient`, relayer metrics
+- [x] SDK + MCP bumped to 0.2.0 (publish via the Release workflow); legacy `QEY_*` env and
+      `QeyClient` still accepted
+- [x] Unchanged on purpose (protocol-bound or external): EIP-712 domain `"QEY Agent Vault"`, WOTS
+      tags, deployed contract sources/ABI, key file format tag, IndexedDB name, npm scope `@qey/*`
+      (see D-48)
+- [x] All tests green; relayer + MCP mainnet-fork e2e re-run with the new tool names

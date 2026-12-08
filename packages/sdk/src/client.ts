@@ -228,7 +228,7 @@ abstract class BaseClient {
 }
 
 /** Agent-side client: status, local policy simulation, transfers and calls. */
-export class QeyClient extends BaseClient {
+export class QkeyClient extends BaseClient {
   protected readonly kind = "agent" as const;
   readonly trackedTokens: Address[];
 
@@ -433,3 +433,8 @@ export class QeyClient extends BaseClient {
 }
 
 export { BaseClient };
+
+/** @deprecated Renamed to {@link QkeyClient}; kept so code written for @qey/sdk 0.1.x keeps working. */
+export const QeyClient = QkeyClient;
+/** @deprecated Renamed to {@link QkeyClient}. */
+export type QeyClient = QkeyClient;

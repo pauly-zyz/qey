@@ -67,7 +67,7 @@ by mistake and is not used by the protocol.
 
 ## Smoke test on mainnet (tiny amounts)
 
-`QEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL pnpm --filter @qey/sdk e2e` with the deployer as payer
+`QKEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL pnpm --filter @qey/sdk e2e` with the deployer as payer
 and guardian. Full transaction list: [`deployments/mainnet-e2e.json`](../deployments/mainnet-e2e.json).
 
 | Step                                                      | Result / tx                                                              |
@@ -107,16 +107,16 @@ through the deployed VaultFactory (real 0.01 HYPE create fee; policy maxPerTx 0.
 maxRelayerFee 0.002, recipient allowlisted) and then drives the MCP server in relayer mode, with
 config from env only and an encrypted agent key file:
 
-| Step                                     | Result                                                      |
-| ---------------------------------------- | ----------------------------------------------------------- |
-| relayer `/v1/health`                     | `status: ok`                                                |
-| `qey_status`                             | Keys left 16/16, remaining daily limit 0.1 HYPE             |
-| `qey_transfer` 0.01 HYPE via relayer     | recipient +0.01; relayer reimbursed ~0.00047 HYPE (net > 0) |
-| `qey_simulate` 0.06 HYPE                 | `REJECTED (no key was used)`                                |
-| `qey_transfer` 0.06 HYPE (over maxPerTx) | tool error, no leaf used                                    |
-| `qey_history`                            | on-chain op (leaf #0, success) + session log, keys 15/16    |
-| relayer `/v1/quote` (agent)              | suggested maxRelayerFee ~0.0007 HYPE                        |
+| Step                                      | Result                                                      |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| relayer `/v1/health`                      | `status: ok`                                                |
+| `qkey_status`                             | Keys left 16/16, remaining daily limit 0.1 HYPE             |
+| `qkey_transfer` 0.01 HYPE via relayer     | recipient +0.01; relayer reimbursed ~0.00047 HYPE (net > 0) |
+| `qkey_simulate` 0.06 HYPE                 | `REJECTED (no key was used)`                                |
+| `qkey_transfer` 0.06 HYPE (over maxPerTx) | tool error, no leaf used                                    |
+| `qkey_history`                            | on-chain op (leaf #0, success) + session log, keys 15/16    |
+| relayer `/v1/quote` (agent)               | suggested maxRelayerFee ~0.0007 HYPE                        |
 
-✅ passed (2026-12-08, fork block ~19.97M). `qey_call` is covered by the anvil test suite
+✅ passed (2026-12-08, fork block ~19.97M). `qkey_call` is covered by the anvil test suite
 (`packages/mcp/test`). Phases 5-6 are therefore verified against the deployed mainnet contracts,
 not only against a local deployment.

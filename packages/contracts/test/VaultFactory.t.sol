@@ -79,11 +79,11 @@ contract VaultFactoryTest is VaultTestBase {
 /// @notice Fee hooks with a mock fee manager (FeeManager itself is tested in FeeManager.t.sol).
 contract VaultFactoryFeeTest is VaultTestBase {
     MockFeeManager internal fm;
-    MockERC20 internal qey;
+    MockERC20 internal qkey;
 
     function _feeManager() internal override returns (IFeeManager) {
-        qey = new MockERC20();
-        fm = new MockFeeManager(address(qey), 0.1 ether, 50e18, 0.05 ether, 20e18);
+        qkey = new MockERC20();
+        fm = new MockFeeManager(address(qkey), 0.1 ether, 50e18, 0.05 ether, 20e18);
         return fm;
     }
 
@@ -116,16 +116,16 @@ contract VaultFactoryFeeTest is VaultTestBase {
         factory.createVault{value: 1}(bytes32(uint256(1)), o, a, address(0), p, false);
     }
 
-    function test_createFeeQey() public {
-        qey.mint(creator, 100e18);
+    function test_createFeeQkey() public {
+        qkey.mint(creator, 100e18);
         vm.prank(creator);
-        qey.approve(address(fm), 50e18);
+        qkey.approve(address(fm), 50e18);
         AgentVault.KeysetParams memory o = AgentVault.KeysetParams(keccak256("x"), 4);
         AgentVault.KeysetParams memory a = AgentVault.KeysetParams(0, 0);
         AgentVault.PolicyParams memory p = _defaultPolicy();
         vm.prank(creator);
         factory.createVault(bytes32(uint256(2)), o, a, address(0), p, true);
-        assertEq(qey.balanceOf(address(fm)), 50e18);
+        assertEq(qkey.balanceOf(address(fm)), 50e18);
     }
 
     function test_refillFeeHype() public {
@@ -141,8 +141,8 @@ contract VaultFactoryFeeTest is VaultTestBase {
         assertEq(vault.activeAgentKeysetId(), 2);
     }
 
-    function test_refillFeeQey() public {
-        qey.mint(address(vault), 20e18);
+    function test_refillFeeQkey() public {
+        qkey.mint(address(vault), 20e18);
         _execOwner(
             _ownerOp(
                 16,
@@ -151,8 +151,8 @@ contract VaultFactoryFeeTest is VaultTestBase {
                 abi.encode(AgentVault.KeysetParams(keccak256("k"), 4), uint256(2), true, uint256(20e18))
             )
         );
-        assertEq(qey.balanceOf(address(fm)), 20e18);
-        assertEq(qey.allowance(address(vault), address(fm)), 0);
+        assertEq(qkey.balanceOf(address(fm)), 20e18);
+        assertEq(qkey.allowance(address(vault), address(fm)), 0);
     }
 
     function test_refillFeeTooHigh() public {

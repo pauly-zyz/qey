@@ -83,7 +83,7 @@ jobs:
         run: forge test --match-contract FfiCross -vv
         env:
           FOUNDRY_PROFILE: ffi
-          QEY_FFI: "1"
+          QKEY_FFI: "1"
       - name: Check committed test vectors and ABIs are up to date
         run: |
           pnpm --filter @qey/sdk gen:vectors

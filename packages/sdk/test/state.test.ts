@@ -87,7 +87,7 @@ describe("LeafStateManager (memory)", () => {
 describe("FileStateBackend", () => {
   let dir: string;
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "qey-state-"));
+    dir = mkdtempSync(join(tmpdir(), "qkey-state-"));
   });
 
   it("persists across reopen and writes atomically", async () => {
@@ -192,14 +192,14 @@ describe("FileStateBackend", () => {
 
 describe("IndexedDbStateBackend", () => {
   it("persists reservations", async () => {
-    const s = await LeafStateManager.open(new IndexedDbStateBackend("ks-1", "qey-test"), {
+    const s = await LeafStateManager.open(new IndexedDbStateBackend("ks-1", "qkey-test"), {
       keysetKey: KEY,
       size: 16,
     });
     expect(await s.reserve()).toBe(0);
     expect(await s.reserve()).toBe(1);
     await s.close();
-    const s2 = await LeafStateManager.open(new IndexedDbStateBackend("ks-1", "qey-test"), {
+    const s2 = await LeafStateManager.open(new IndexedDbStateBackend("ks-1", "qkey-test"), {
       keysetKey: KEY,
       size: 16,
     });

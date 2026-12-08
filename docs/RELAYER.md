@@ -14,7 +14,7 @@ user funds and cannot alter a signed operation (any change invalidates the signa
 | EntryPoint v0.9 `0x4337...D009` | bytecode present on testnet (22,425 B)                                              | `eth_getCode`              |
 | Official bundler / paymaster    | not documented by Kinetiq; `eth_supportedEntryPoints` unsupported on the public RPC | docs, RPC                  |
 
-**Decision:** QEY's own relayer is the primary path. Reasons: (1) no documented bundler or paymaster
+**Decision:** QKEY's own relayer is the primary path. Reasons: (1) no documented bundler or paymaster
 service on Elysium; (2) ERC-4337 validation rules limit storage access and gas in `validateUserOp`,
 which a ~100-160k-gas WOTS+ verification plus policy checks would strain; (3) the vault already
 implements replay protection (bitmap) and fee caps natively. A 4337 adapter (`validateUserOp` that
@@ -63,7 +63,7 @@ RELAYER_RPC_URL=... RELAYER_CHAIN_ID=99801 RELAYER_FACTORY=0x... \
 RELAYER_PRIVATE_KEY_FILE=/run/secrets/relayer_key node apps/relayer/dist/index.js
 ```
 
-Docker: `docker build -f apps/relayer/Dockerfile -t qey-relayer .` (see `apps/relayer/docker-compose.example.yml`).
+Docker: `docker build -f apps/relayer/Dockerfile -t qkey-relayer .` (see `apps/relayer/docker-compose.example.yml`).
 
 ## Limitations
 

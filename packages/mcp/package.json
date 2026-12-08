@@ -1,11 +1,11 @@
 {
   "name": "@qey/mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
-  "description": "MCP server that lets AI agents operate a QEY Agent Vault.",
+  "description": "MCP server that lets AI agents operate a QKEY Agent Vault.",
   "type": "module",
   "bin": {
-    "qey-mcp": "./dist/index.js"
+    "qkey-mcp": "./dist/index.js"
   },
   "main": "./dist/server.js",
   "types": "./dist/server.d.ts",
@@ -41,7 +41,7 @@
     "access": "public"
   },
   "keywords": [
-    "qey",
+    "qkey",
     "wots",
     "hash-based-signatures",
     "post-quantum",

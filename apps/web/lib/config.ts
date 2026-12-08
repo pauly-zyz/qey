@@ -5,10 +5,10 @@ const env = {
   chainId: process.env.NEXT_PUBLIC_ELYSIUM_CHAIN_ID ?? "",
   rpcUrl: process.env.NEXT_PUBLIC_ELYSIUM_RPC_URL ?? "",
   explorerUrl: process.env.NEXT_PUBLIC_ELYSIUM_EXPLORER_URL ?? "",
-  factory: process.env.NEXT_PUBLIC_QEY_FACTORY ?? "",
-  relayerUrl: process.env.NEXT_PUBLIC_QEY_RELAYER_URL ?? "",
-  e2e: process.env.NEXT_PUBLIC_QEY_E2E === "1",
-  scryptN: Number(process.env.NEXT_PUBLIC_QEY_SCRYPT_N ?? 0),
+  factory: process.env.NEXT_PUBLIC_QKEY_FACTORY ?? "",
+  relayerUrl: process.env.NEXT_PUBLIC_QKEY_RELAYER_URL ?? "",
+  e2e: process.env.NEXT_PUBLIC_QKEY_E2E === "1",
+  scryptN: Number(process.env.NEXT_PUBLIC_QKEY_SCRYPT_N ?? 0),
 };
 
 export const publicConfig = {

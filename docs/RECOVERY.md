@@ -1,6 +1,6 @@
 # Recovery guide
 
-QEY has **no backdoor**: nobody, including the QEY team, can recover your keys or your funds.
+QKEY has **no backdoor**: nobody, including the QKEY team, can recover your keys or your funds.
 
 ## Owner backup
 

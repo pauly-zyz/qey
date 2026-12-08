@@ -11,7 +11,7 @@ Testnet deployment (Elysium testnet, chain 99801, optional):
 
 ```bash
 cd packages/contracts
-QEY_ADMIN=<safe-or-admin-address> QEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
+QKEY_ADMIN=<safe-or-admin-address> QKEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
 forge script script/Deploy.s.sol --rpc-url https://testnet-rpc.elysium.kinetiq.xyz \
   --account <foundry-keystore-name> --broadcast
 ```
@@ -19,9 +19,9 @@ forge script script/Deploy.s.sol --rpc-url https://testnet-rpc.elysium.kinetiq.x
 Then run the lifecycle check (needs about 0.05 testnet HYPE on the payer):
 
 ```bash
-QEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
-QEY_E2E_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz \
-QEY_E2E_KEY_FILE=/secure/path/testnet.key pnpm --filter @qey/sdk e2e
+QKEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
+QKEY_E2E_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz \
+QKEY_E2E_KEY_FILE=/secure/path/testnet.key pnpm --filter @qey/sdk e2e
 ```
 
 Mainnet: see `docs/MAINNET_CHECKLIST.md`. Never run without written approval from the owner.

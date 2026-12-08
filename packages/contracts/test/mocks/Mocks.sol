@@ -65,34 +65,34 @@ contract RejectingReceiver {
 
 contract MockFeeManager is IFeeManager {
     uint256 public createHype;
-    uint256 public createQey;
+    uint256 public createQkey;
     uint256 public refillHype;
-    uint256 public refillQey;
+    uint256 public refillQkey;
     address public qeyToken;
 
-    constructor(address qey, uint256 ch, uint256 cq, uint256 rh, uint256 rq) {
-        qeyToken = qey;
+    constructor(address qkey, uint256 ch, uint256 cq, uint256 rh, uint256 rq) {
+        qeyToken = qkey;
         createHype = ch;
-        createQey = cq;
+        createQkey = cq;
         refillHype = rh;
-        refillQey = rq;
+        refillQkey = rq;
     }
 
     function quoteCreate(bool q) external view returns (uint256) {
-        return q ? createQey : createHype;
+        return q ? createQkey : createHype;
     }
 
     function quoteRefill(bool q) external view returns (uint256) {
-        return q ? refillQey : refillHype;
+        return q ? refillQkey : refillHype;
     }
 
     function collectCreateFee(address payer, bool q) external payable {
-        if (q) IERC20(qeyToken).transferFrom(payer, address(this), createQey);
+        if (q) IERC20(qeyToken).transferFrom(payer, address(this), createQkey);
         else require(msg.value == createHype, "fee");
     }
 
     function collectRefillFee(bool q) external payable {
-        if (q) IERC20(qeyToken).transferFrom(msg.sender, address(this), refillQey);
+        if (q) IERC20(qeyToken).transferFrom(msg.sender, address(this), refillQkey);
         else require(msg.value == refillHype, "fee");
     }
 }

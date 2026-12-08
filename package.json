@@ -1,8 +1,8 @@
 {
-  "name": "qey",
+  "name": "qkey",
   "version": "0.0.0",
   "private": true,
-  "description": "QEY - Quantum keys for AI agents. Hash-based (WOTS+) authorized smart-contract vaults on Elysium.",
+  "description": "QKEY - Quantum keys for AI agents. Hash-based (WOTS+) authorized smart-contract vaults on Elysium.",
   "license": "MIT",
   "packageManager": "pnpm@10.28.0",
   "engines": {

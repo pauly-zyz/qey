@@ -7,7 +7,7 @@ import {
   NATIVE,
   OwnerClient,
   PolicyViolationError,
-  QeyClient,
+  QkeyClient,
   agentVaultAbi,
   createVaultArgs,
   keysetKey,
@@ -31,7 +31,7 @@ describe.skipIf(!enabled)("SDK <-> contracts on anvil", () => {
   let factory: Address;
   let token: Address;
   let vault: Address;
-  let agent: QeyClient;
+  let agent: QkeyClient;
   let owner: OwnerClient;
   let agentKs: Keyset;
   const recipient = devAccount(5).address;
@@ -121,7 +121,7 @@ describe.skipIf(!enabled)("SDK <-> contracts on anvil", () => {
 
     // Any ECDSA account can submit (it only pays gas; it never controls funds).
     const submitter = { type: "direct" as const, wallet: a.wallet(1) };
-    agent = new QeyClient({
+    agent = new QkeyClient({
       publicClient: a.publicClient,
       vault,
       keyset: agentKs,
@@ -255,7 +255,7 @@ describe.skipIf(!enabled)("SDK <-> contracts on anvil", () => {
       height: 5,
     });
     await owner.refill({ root: fresh.info.root, height: 5, expectedKeysetId: nextId });
-    const agent2 = new QeyClient({
+    const agent2 = new QkeyClient({
       publicClient: a.publicClient,
       vault,
       keyset: fresh,

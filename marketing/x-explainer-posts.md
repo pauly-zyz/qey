@@ -2,13 +2,13 @@
 
 ## What is a one-time key?
 
-A WOTS+ key can sign exactly one message. QEY gives your agent a keyset of up to 1,024 of them
+A WOTS+ key can sign exactly one message. QKEY gives your agent a keyset of up to 1,024 of them
 under one Merkle root. The vault marks every used key on-chain. Reuse is impossible, not just
 discouraged.
 
 ## Policy = blast radius
 
-Your agent can be wrong. Your agent can be tricked. With QEY, the worst case is written in the
+Your agent can be wrong. Your agent can be tricked. With QKEY, the worst case is written in the
 policy you set: limits, allowlist, expiry. Nothing more can leave the vault.
 
 ## Keys run out on purpose
@@ -18,5 +18,5 @@ in the loop.
 
 ## Honest limitations
 
-QEY ≠ "quantum-proof chain". What is hash-based: authorization of funds in the vault. What is
+QKEY ≠ "quantum-proof chain". What is hash-based: authorization of funds in the vault. What is
 still ECDSA: Elysium, the relayer, the optional guardian. We say it plainly because it matters.

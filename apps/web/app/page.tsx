@@ -21,11 +21,11 @@ const steps = [
   },
 ];
 
-const sdkSnippet = `import { QeyClient, RelayerClient } from "@qey/sdk";
+const sdkSnippet = `import { QkeyClient, RelayerClient } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
-const { keyset, state } = await openKeyFile("agent.keyset.json", process.env.QEY_PASSPHRASE!);
-const agent = new QeyClient({
+const { keyset, state } = await openKeyFile("agent.keyset.json", process.env.QKEY_PASSPHRASE!);
+const agent = new QkeyClient({
   publicClient, vault: keyset.info.vault, keyset, state,
   submitter: { type: "relayer", relayer: new RelayerClient(RELAYER_URL) },
 });
@@ -35,15 +35,15 @@ console.log(await agent.getStatus()); // keys left, remaining daily limit`;
 
 const mcpSnippet = `{
   "mcpServers": {
-    "qey": {
+    "qkey": {
       "command": "npx",
       "args": ["-y", "@qey/mcp"],
       "env": {
-        "QEY_KEY_FILE": "/path/to/agent.keyset.json",
-        "QEY_PASSPHRASE_FILE": "/path/to/agent.passphrase",
-        "QEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
-        "QEY_CHAIN_ID": "99901",
-        "QEY_GAS_KEY_FILE": "/path/to/gas.key"
+        "QKEY_KEY_FILE": "/path/to/agent.keyset.json",
+        "QKEY_PASSPHRASE_FILE": "/path/to/agent.passphrase",
+        "QKEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
+        "QKEY_CHAIN_ID": "99901",
+        "QKEY_GAS_KEY_FILE": "/path/to/gas.key"
       }
     }
   }
@@ -60,7 +60,7 @@ export default function Home() {
               On Elysium · guarded launch · unaudited
             </p>
             <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl">
-              QEY — Quantum keys for AI agents.
+              QKEY — Quantum keys for AI agents.
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-neutral-300">
               An Agent Vault where your AI agent holds no private key that could be stolen and
@@ -120,7 +120,7 @@ export default function Home() {
               </p>
               <p className="mt-4 text-neutral-300">
                 The trade-off: each WOTS+ key may sign <em>exactly once</em>. A second signature
-                with the same key could let an attacker forge messages. QEY makes single use a hard
+                with the same key could let an attacker forge messages. QKEY makes single use a hard
                 rule: the vault marks each key as used in an on-chain bitmap <em>before</em>{" "}
                 executing, and the SDK burns a key on disk before it signs anything.
               </p>
@@ -156,8 +156,8 @@ export default function Home() {
         <section id="limits" className="mx-auto max-w-6xl px-6 py-24">
           <h2 className="text-3xl font-semibold tracking-tight">Honest limitations</h2>
           <p className="mt-4 max-w-3xl text-neutral-300">
-            QEY is <strong>not</strong> &quot;100% quantum-proof&quot;, and nothing on Elysium today
-            can be. Here is what is and isn&apos;t covered.
+            QKEY is <strong>not</strong> &quot;100% quantum-proof&quot;, and nothing on Elysium
+            today can be. Here is what is and isn&apos;t covered.
           </p>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             <div className="card border-accent/30">
@@ -192,12 +192,12 @@ export default function Home() {
             <h2 className="text-3xl font-semibold tracking-tight">For developers</h2>
             <p className="mt-4 max-w-3xl text-neutral-300">
               Use the TypeScript SDK directly, or give any MCP-capable agent (Claude Desktop, Claude
-              Code and others) the QEY tools:{" "}
-              <code className="font-mono text-accent">qey_status</code>,{" "}
-              <code className="font-mono text-accent">qey_transfer</code>,{" "}
-              <code className="font-mono text-accent">qey_call</code>,{" "}
-              <code className="font-mono text-accent">qey_simulate</code>,{" "}
-              <code className="font-mono text-accent">qey_history</code>.
+              Code and others) the QKEY tools:{" "}
+              <code className="font-mono text-accent">qkey_status</code>,{" "}
+              <code className="font-mono text-accent">qkey_transfer</code>,{" "}
+              <code className="font-mono text-accent">qkey_call</code>,{" "}
+              <code className="font-mono text-accent">qkey_simulate</code>,{" "}
+              <code className="font-mono text-accent">qkey_history</code>.
             </p>
             <div className="mt-10 grid gap-6 lg:grid-cols-2">
               <Code title="agent.ts — @qey/sdk">{sdkSnippet}</Code>

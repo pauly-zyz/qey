@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "QEY relayer: receives WOTS+-signed vault operations, simulates and submits them.",
+  "description": "QKEY relayer: receives WOTS+-signed vault operations, simulates and submits them.",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {

@@ -1,4 +1,4 @@
-# QEY threat model
+# QKEY threat model
 
 Status: pre-audit, testnet preview. Companion to `SECURITY.md` (decision log D-x) and
 `CRYPTO.md` (WOTS+ specification). Method: assets → actors → trust boundaries → threats per
@@ -128,10 +128,10 @@ restoring an old state file defeats this. Recovery guidance: refill to a new key
 | User loses owner backup                | Create blocked until backup downloaded and confirmed (D-38)                              | Low      |
 | XSS through on-chain data (event args) | React escaping; no `dangerouslySetInnerHTML`                                             | Low      |
 
-### 4.8 Chain and infrastructure (out of QEY's control)
+### 4.8 Chain and infrastructure (out of QKEY's control)
 
 - Elysium sequencer, ArbOS, settlement to HyperEVM and bridges use ECDSA and their own trust
-  assumptions. A CRQC able to break ECDSA could attack the chain itself; QEY cannot prevent that.
+  assumptions. A CRQC able to break ECDSA could attack the chain itself; QKEY cannot prevent that.
 - Sequencer censorship or reorgs: deadlines limit stale operations; no other mitigation.
 - ERC-20 tokens held by vaults have their own admin and upgrade risks.
 

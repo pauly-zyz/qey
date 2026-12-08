@@ -25,7 +25,7 @@ import {
 } from "@qey/sdk";
 import type { VaultContext } from "./context.js";
 
-export const MCP_VERSION = "0.1.1";
+export const MCP_VERSION = "0.2.0";
 
 export interface ServerOptions {
   /** Lazily opens the vault context (key file, clients). Called at most once successfully. */
@@ -110,9 +110,9 @@ function simText(r: SimulationResult, decimals: Map<string, [number, string]>): 
   ].join("\n");
 }
 
-/** Creates the QEY MCP server. */
+/** Creates the QKEY MCP server. */
 export function createServer(opts: ServerOptions = {}): McpServer {
-  const server = new McpServer({ name: "qey", version: MCP_VERSION });
+  const server = new McpServer({ name: "qkey", version: MCP_VERSION });
   let ctxPromise: Promise<VaultContext> | null = null;
   let secrets: string[] = [];
   const history: HistoryEntry[] = [];
@@ -126,7 +126,7 @@ export function createServer(opts: ServerOptions = {}): McpServer {
 
   const ctx = async (): Promise<VaultContext> => {
     if (!opts.open)
-      throw new Error("QEY vault is not configured (see QEY_* environment variables)");
+      throw new Error("QKEY vault is not configured (see QKEY_* environment variables)");
     ctxPromise ??= opts.open().then(
       (c) => {
         secrets = c.secrets;
@@ -250,9 +250,9 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   }
 
   server.registerTool(
-    "qey_status",
+    "qkey_status",
     {
-      title: "QEY vault status",
+      title: "QKEY vault status",
       description:
         "Shows the agent vault: balances, remaining daily limits per token, keys (one-time signatures) left, and whether the vault is frozen/paused. Read-only; uses no key.",
       inputSchema: {},
@@ -271,11 +271,11 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   );
 
   server.registerTool(
-    "qey_simulate",
+    "qkey_simulate",
     {
-      title: "Simulate a QEY transaction",
+      title: "Simulate a QKEY transaction",
       description:
-        "Checks a transfer (to, amount, token) or a raw call (target, value, data) against the owner's policy WITHOUT using a key. Use before qey_transfer / qey_call when unsure.",
+        "Checks a transfer (to, amount, token) or a raw call (target, value, data) against the owner's policy WITHOUT using a key. Use before qkey_transfer / qkey_call when unsure.",
       inputSchema: {
         to: addressSchema.optional().describe("Recipient (transfer form)"),
         amount: amountSchema.optional(),
@@ -321,9 +321,9 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   );
 
   server.registerTool(
-    "qey_transfer",
+    "qkey_transfer",
     {
-      title: "Transfer from the QEY vault",
+      title: "Transfer from the QKEY vault",
       description:
         "Sends native HYPE or an ERC-20 token from the vault, within the owner's policy. Uses exactly one one-time key. Rejected locally (no key used) if the policy would refuse it.",
       inputSchema: {
@@ -348,9 +348,9 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   );
 
   server.registerTool(
-    "qey_call",
+    "qkey_call",
     {
-      title: "Call a contract from the QEY vault",
+      title: "Call a contract from the QKEY vault",
       description:
         "Calls an allowlisted contract function from the vault (target + 0x calldata, optional HYPE value). Uses exactly one one-time key. Rejected locally if not allowed by policy.",
       inputSchema: {
@@ -379,9 +379,9 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   );
 
   server.registerTool(
-    "qey_history",
+    "qkey_history",
     {
-      title: "QEY vault history",
+      title: "QKEY vault history",
       description:
         "Lists recent agent operations of this vault from the chain (and operations sent in this session, including failures).",
       inputSchema: {
@@ -443,10 +443,10 @@ export function createServer(opts: ServerOptions = {}): McpServer {
   );
 
   server.registerTool(
-    "qey_version",
+    "qkey_version",
     {
-      title: "QEY version",
-      description: "Returns the QEY MCP server and SDK versions.",
+      title: "QKEY version",
+      description: "Returns the QKEY MCP server and SDK versions.",
       inputSchema: {},
       annotations: { readOnlyHint: true },
     },

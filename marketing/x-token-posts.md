@@ -2,7 +2,7 @@
 
 ## Announcement draft
 
-$QKEY is the utility token of the QEY protocol.
+$QKEY is the utility token of the QKEY protocol.
 
 • Total supply: [ISI OLEH CHOKY]
 • Allocation: [ISI OLEH CHOKY]

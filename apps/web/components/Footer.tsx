@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="border-t border-white/5">
       <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 text-sm text-neutral-500 sm:grid-cols-3">
         <div>
-          <div className="font-medium text-neutral-300">QEY</div>
+          <div className="font-medium text-neutral-300">QKEY</div>
           <p className="mt-1">Agent Vaults on Elysium.</p>
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-1">

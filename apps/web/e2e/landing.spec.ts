@@ -8,7 +8,7 @@ test("landing page explains QKEY honestly", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Why WOTS+?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Honest limitations" })).toBeVisible();
-  await expect(page.getByText(/Elysium itself, its sequencer/)).toBeVisible();
+  await expect(page.getByText(/Robinhood Chain itself, its sequencer/)).toBeVisible();
   await expect(page.getByText("agent.ts — @qey/sdk")).toBeVisible();
   // Never claims to be fully quantum-proof (the only mention is the explicit negation).
   const body = (await page.locator("body").innerText()).toLowerCase();
@@ -44,7 +44,7 @@ test("docs page covers quickstart, FAQ, recovery and security", async ({ page })
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await page.getByText("Is QKEY quantum-proof?").click();
-  await expect(page.getByText(/No, and no product on Elysium/)).toBeVisible();
+  await expect(page.getByText(/No, and no product on Robinhood Chain/)).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

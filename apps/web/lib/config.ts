@@ -2,9 +2,9 @@ import { getAddress, isAddress, type Address } from "viem";
 
 /** Public (browser) configuration. All values come from NEXT_PUBLIC_* env vars at build time. */
 const env = {
-  chainId: process.env.NEXT_PUBLIC_ELYSIUM_CHAIN_ID ?? "",
-  rpcUrl: process.env.NEXT_PUBLIC_ELYSIUM_RPC_URL ?? "",
-  explorerUrl: process.env.NEXT_PUBLIC_ELYSIUM_EXPLORER_URL ?? "",
+  chainId: process.env.NEXT_PUBLIC_QKEY_CHAIN_ID ?? "",
+  rpcUrl: process.env.NEXT_PUBLIC_QKEY_RPC_URL ?? "",
+  explorerUrl: process.env.NEXT_PUBLIC_QKEY_EXPLORER_URL ?? "",
   factory: process.env.NEXT_PUBLIC_QKEY_FACTORY ?? "",
   relayerUrl: process.env.NEXT_PUBLIC_QKEY_RELAYER_URL ?? "",
   e2e: process.env.NEXT_PUBLIC_QKEY_E2E === "1",

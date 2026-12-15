@@ -8,15 +8,16 @@ import { defineChain } from "viem";
 
 export const RPC = "http://127.0.0.1:8545";
 /**
- * Fork mode: E2E_FORK_URL=https://rpc.elysium.kinetiq.xyz runs the dashboard against a local fork
- * of Elysium mainnet with the REAL deployed contracts (E2E_FACTORY from deployments/mainnet.json).
+ * Fork mode: E2E_FORK_URL=https://rpc.mainnet.chain.robinhood.com runs the dashboard against a local
+ * fork of Robinhood Chain mainnet with the REAL deployed contracts (E2E_FACTORY from
+ * deployments/robinhood-mainnet.json). Before launch, point it at a local fork where Deploy.s.sol ran.
  */
 export const FORK_URL = process.env.E2E_FORK_URL;
-export const CHAIN_ID = FORK_URL ? Number(process.env.E2E_FORK_CHAIN_ID ?? 99901) : 31337;
+export const CHAIN_ID = FORK_URL ? Number(process.env.E2E_FORK_CHAIN_ID ?? 4663) : 31337;
 const chain = defineChain({
   id: CHAIN_ID,
   name: "e2e",
-  nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
   rpcUrls: { default: { http: [RPC] } },
 });
 // Anvil's public development mnemonic (well-known, not a secret).

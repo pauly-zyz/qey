@@ -1,9 +1,9 @@
 /**
- * End-to-end lifecycle check against a deployed QKEY system (anvil or Elysium testnet).
+ * End-to-end lifecycle check against a deployed QKEY system (anvil, a Robinhood Chain fork, or Robinhood Chain testnet).
  *
  *   QKEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
- *   QKEY_E2E_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz \
- *   QKEY_E2E_KEY_FILE=~/.qey/testnet-deployer.key \     # 0x-hex key, chmod 600, NEVER in the repo
+ *   QKEY_E2E_RPC_URL=https://rpc.testnet.chain.robinhood.com \
+ *   QKEY_E2E_KEY_FILE=~/.qkey/testnet-deployer.key \     # 0x-hex key, chmod 600, NEVER in the repo
  *   pnpm --filter @qey/sdk e2e
  *
  * Steps: create vault -> agent transactions until the keyset is exhausted -> refill ->
@@ -38,7 +38,7 @@ import {
   QkeyClient,
   agentVaultAbi,
   createVaultArgs,
-  defineElysiumChain,
+  defineQkeyChain,
   feeManagerAbi,
   keysetKey,
   predictVaultAddress,
@@ -77,11 +77,11 @@ async function main() {
   if (chainId !== Number(dep.chainId))
     throw new Error(`RPC chain ${chainId} != deployment chain ${dep.chainId}`);
   // Mainnet only as an owner-approved smoke test with tiny amounts (MAINNET_CHECKLIST.md, section D).
-  if (chainId === 99901 && process.env.QKEY_E2E_ALLOW_MAINNET !== "I_HAVE_OWNER_APPROVAL")
+  if (chainId === 4663 && process.env.QKEY_E2E_ALLOW_MAINNET !== "I_HAVE_OWNER_APPROVAL")
     throw new Error(
       "refusing to run on mainnet without QKEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL",
     );
-  const chain = defineElysiumChain({ chainId, name: `chain-${chainId}`, rpcUrl, testnet: true });
+  const chain = defineQkeyChain({ chainId, name: `chain-${chainId}`, rpcUrl, testnet: true });
   const publicClient = createPublicClient({
     chain,
     transport: http(rpcUrl),
@@ -105,7 +105,7 @@ async function main() {
     );
   };
   const startBalance = await publicClient.getBalance({ address: account.address });
-  log("payer", account.address, formatEther(startBalance), "HYPE");
+  log("payer", account.address, formatEther(startBalance), "ETH");
 
   // 1. Create the vault.
   const salt = keccak256(toHex(`qkey-e2e-${Date.now()}-${Math.random()}`));
@@ -277,7 +277,7 @@ async function main() {
   step("owner withdraw", { amount: formatEther(bal), tx: wd.txHash });
 
   const endBalance = await publicClient.getBalance({ address: account.address });
-  report.totalCostHype = formatEther(startBalance - endBalance);
+  report.totalCostEth = formatEther(startBalance - endBalance);
   report.recipientReceived = formatEther(await publicClient.getBalance({ address: recipient }));
   report.finishedAt = new Date().toISOString();
   writeFileSync(

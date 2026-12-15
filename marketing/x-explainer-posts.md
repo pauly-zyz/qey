@@ -19,4 +19,4 @@ in the loop.
 ## Honest limitations
 
 QKEY ≠ "quantum-proof chain". What is hash-based: authorization of funds in the vault. What is
-still ECDSA: Elysium, the relayer, the optional guardian. We say it plainly because it matters.
+still ECDSA: Robinhood Chain, the relayer, the optional guardian. We say it plainly because it matters.

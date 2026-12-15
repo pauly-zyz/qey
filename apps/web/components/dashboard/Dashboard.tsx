@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { getAddress, isAddress, type Address } from "viem";
 import { isConfigured, publicConfig } from "@/lib/config";
-import { elysium } from "@/lib/wagmi";
+import { qkeyChain } from "@/lib/wagmi";
 import { CreateVault } from "./CreateVault";
 import { ManageVault } from "./ManageVault";
 import { Notice } from "./ui";
@@ -38,7 +38,8 @@ export function Dashboard() {
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
           <p className="text-sm text-neutral-400">
-            {elysium.name} (chain {elysium.id}). Keys are generated and used only in this browser.
+            {qkeyChain.name} (chain {qkeyChain.id}). Keys are generated and used only in this
+            browser.
           </p>
         </div>
         {isConnected ? (
@@ -57,7 +58,7 @@ export function Dashboard() {
           <button
             className="btn-primary"
             disabled={isPending || connectors.length === 0}
-            onClick={() => connect({ connector: connectors[0]!, chainId: elysium.id })}
+            onClick={() => connect({ connector: connectors[0]!, chainId: qkeyChain.id })}
             data-testid="connect"
           >
             Connect wallet (gas payer)
@@ -68,7 +69,7 @@ export function Dashboard() {
       {!isConfigured() ? (
         <Notice kind="warn">
           This deployment is not configured with a QKEY VaultFactory yet (set
-          NEXT_PUBLIC_ELYSIUM_CHAIN_ID, NEXT_PUBLIC_ELYSIUM_RPC_URL and NEXT_PUBLIC_QKEY_FACTORY).
+          NEXT_PUBLIC_QKEY_CHAIN_ID, NEXT_PUBLIC_QKEY_RPC_URL and NEXT_PUBLIC_QKEY_FACTORY).
           Contracts are not on a public network yet. You can explore the UI, but transactions will
           fail.
         </Notice>
@@ -76,11 +77,11 @@ export function Dashboard() {
       {publicConfig.e2e ? (
         <Notice kind="info">Test mode: local devnet with a mock wallet.</Notice>
       ) : null}
-      {isConnected && chainId !== elysium.id ? (
+      {isConnected && chainId !== qkeyChain.id ? (
         <Notice kind="warn">
           Your wallet is on another network.{" "}
-          <button className="underline" onClick={() => switchChain({ chainId: elysium.id })}>
-            Switch to {elysium.name}
+          <button className="underline" onClick={() => switchChain({ chainId: qkeyChain.id })}>
+            Switch to {qkeyChain.name}
           </button>
         </Notice>
       ) : null}

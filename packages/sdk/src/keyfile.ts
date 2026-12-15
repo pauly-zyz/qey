@@ -14,7 +14,7 @@ export const MIN_PASSPHRASE_LENGTH = 12;
 
 /** Encrypted key file (JSON). Everything except `crypto.ciphertext` is public metadata. */
 export interface KeyFileV1 {
-  format: "qey-keyset";
+  format: "qkey-keyset";
   version: 1;
   kind: KeysetKind;
   chainId: string;
@@ -105,7 +105,7 @@ export async function encryptKeyset(
   const iv = randomBytes(12);
   const info = keyset.info;
   const header = {
-    format: "qey-keyset" as const,
+    format: "qkey-keyset" as const,
     version: 1 as const,
     kind,
     chainId: info.chainId.toString(),
@@ -143,7 +143,7 @@ export async function encryptKeyset(
 /** Validates the structure of a parsed key file. Throws on anything unexpected. */
 export function parseKeyFile(json: unknown): KeyFileV1 {
   const f = json as KeyFileV1;
-  if (!f || f.format !== "qey-keyset" || f.version !== 1)
+  if (!f || f.format !== "qkey-keyset" || f.version !== 1)
     throw new Error("not a QKEY key file (v1)");
   if (f.kind !== "agent" && f.kind !== "owner") throw new Error("invalid key file kind");
   if (!/^\d+$/.test(f.chainId) || !/^\d+$/.test(f.keysetId)) throw new Error("invalid ids");

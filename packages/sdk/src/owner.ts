@@ -12,14 +12,14 @@ export interface PolicyConfigInput {
 }
 
 export interface TokenLimitInput {
-  token: Address; // NATIVE (zero address) = HYPE
+  token: Address; // NATIVE (zero address) = native ETH
   maxPerTx: bigint;
   dailyLimit: bigint;
 }
 
 export interface AllowInput {
   target: Address;
-  selector: Hex; // 4 bytes; 0x00000000 = plain HYPE transfer to `target`
+  selector: Hex; // 4 bytes; 0x00000000 = plain native (ETH) transfer to `target`
   allowed: boolean;
 }
 
@@ -66,12 +66,12 @@ export const encodeRefill = (p: {
   root: Hex;
   height: number;
   expectedKeysetId: bigint;
-  payWithQey: boolean;
+  payWithQkey: boolean;
   maxFee: bigint;
 }): Hex =>
   encodeAbiParameters(
     [keysetParamsType, { type: "uint256" }, { type: "bool" }, { type: "uint256" }],
-    [{ root: p.root, height: p.height }, p.expectedKeysetId, p.payWithQey, p.maxFee],
+    [{ root: p.root, height: p.height }, p.expectedKeysetId, p.payWithQkey, p.maxFee],
   );
 
 export const encodeRevoke = (keysetId: bigint): Hex =>
@@ -132,14 +132,14 @@ export class OwnerClient extends BaseClient {
     root: Hex;
     height: number;
     expectedKeysetId: bigint;
-    payWithQey?: boolean;
+    payWithQkey?: boolean;
     maxFee?: bigint;
   }) {
     return this.execute(
       OpType.OwnerRefill,
       ZERO,
       0n,
-      encodeRefill({ payWithQey: false, maxFee: 0n, ...p }),
+      encodeRefill({ payWithQkey: false, maxFee: 0n, ...p }),
     );
   }
 
@@ -186,7 +186,7 @@ export function createVaultArgs(p: {
   agentHeight?: number;
   guardian?: Address;
   policy: PolicyInput;
-  payWithQey?: boolean;
+  payWithQkey?: boolean;
 }) {
   return [
     p.salt,
@@ -194,7 +194,7 @@ export function createVaultArgs(p: {
     { root: p.agentRoot ?? (`0x${"00".repeat(32)}` as Hex), height: p.agentHeight ?? 0 },
     p.guardian ?? ZERO,
     { config: p.policy.config, limits: p.policy.limits, allows: p.policy.allows },
-    p.payWithQey ?? false,
+    p.payWithQkey ?? false,
   ] as const;
 }
 

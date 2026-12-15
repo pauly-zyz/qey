@@ -1,11 +1,11 @@
 # Quickstart for vault owners
 
-Network: Elysium mainnet (chain 99901), guarded launch with deposit caps. QKEY is unaudited: start
+Network: Robinhood Chain mainnet (chain 4663), guarded launch with deposit caps. QKEY is unaudited: start
 with small amounts.
 
 ## 1. Before you start
 
-- A browser wallet (for example MetaMask or Rabby) with a little HYPE. It only **pays gas**;
+- A browser wallet (for example MetaMask or Rabby) with a little ETH. It only **pays gas**;
   it never controls the vault.
 - Two strong passphrases (at least 12 characters): one for the **owner backup**, one for the
   **agent key file**. Store them in a password manager.
@@ -17,14 +17,14 @@ with small amounts.
    rotation. Agent keys: one per agent transaction (16–1,024).
 3. Optional guardian: an address that can only **freeze** the vault, for example your phone wallet.
 4. Set the policy:
-   - HYPE max per transaction and daily limit (rolling 24 h);
+   - ETH max per transaction and daily limit (rolling 24 h);
    - ERC-20 limits, if the agent may spend tokens;
    - allowlist: recipients (`native`) and contract functions (for example `transfer(address,uint256)`);
    - expiry and maximum relayer fee.
 5. **Generate keys in browser** → **Download encrypted owner backup** → tick the confirmation →
    **Create vault**. The create button stays disabled until the backup is saved.
 6. **Download agent key file** and hand it, with its passphrase, to your agent (MCP server or SDK).
-7. Send HYPE or tokens to the vault address.
+7. Send ETH or tokens to the vault address.
 
 ## 3. Day to day
 

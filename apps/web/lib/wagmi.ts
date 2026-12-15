@@ -1,19 +1,20 @@
 import { http, createConfig, type CreateConnectorFn } from "wagmi";
 import { injected, mock } from "wagmi/connectors";
-import { defineElysiumChain } from "@qey/sdk";
+import { defineQkeyChain } from "@qey/sdk";
 import { publicConfig } from "./config";
+import { networkName } from "./deployment";
 
-/** Elysium chain built from public env config (see .env.example). Falls back to a local devnet. */
-export const elysium =
+/** Chain built from public env config (see .env.example). Falls back to a local devnet. */
+export const qkeyChain =
   publicConfig.chainId && publicConfig.rpcUrl
-    ? defineElysiumChain({
+    ? defineQkeyChain({
         chainId: publicConfig.chainId,
-        name: publicConfig.chainId === 99901 ? "Elysium" : "Elysium Testnet",
+        name: networkName,
         rpcUrl: publicConfig.rpcUrl,
         ...(publicConfig.explorerUrl ? { explorerUrl: publicConfig.explorerUrl } : {}),
-        testnet: publicConfig.chainId !== 99901,
+        testnet: /testnet/i.test(networkName),
       })
-    : defineElysiumChain({
+    : defineQkeyChain({
         chainId: 31337,
         name: "Local devnet",
         rpcUrl: "http://127.0.0.1:8545",
@@ -29,8 +30,8 @@ const connectors: CreateConnectorFn[] = publicConfig.e2e
   : [injected()];
 
 export const wagmiConfig = createConfig({
-  chains: [elysium],
+  chains: [qkeyChain],
   connectors,
-  transports: { [elysium.id]: http() },
+  transports: { [qkeyChain.id]: http() },
   ssr: true,
 });

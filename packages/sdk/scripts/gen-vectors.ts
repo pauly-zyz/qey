@@ -17,7 +17,7 @@ import {
 } from "../src/index.js";
 
 // Deterministic PRNG (xorshift-style over keccak) so the fixture is reproducible.
-let state = keccak256(toHex("qey-vectors-v1"));
+let state = keccak256(toHex("qkey-vectors-v1"));
 function rand(): Hex {
   state = keccak256(state);
   return state;
@@ -49,7 +49,7 @@ interface Vector {
 const vectors: Vector[] = [];
 const keysets = new Map<string, Keyset>();
 const heights = [4, 4, 4, 5, 5, 6, 7, 8, 10];
-const chainIds = [99801n, 99901n, 31337n, 1n];
+const chainIds = [46630n, 4663n, 31337n, 1n];
 const opTypes = [1, 1, 1, 16, 17, 18, 19, 20, 21, 22, 23];
 
 for (let k = 0; k < heights.length; k++) {

@@ -27,8 +27,8 @@ abstract contract VaultTestBase is Test {
     uint256 internal ownerLeaf;
     uint256 internal agentLeaf;
 
-    uint128 internal constant HYPE_PER_TX = 1 ether;
-    uint128 internal constant HYPE_DAILY = 3 ether;
+    uint128 internal constant NATIVE_PER_TX = 1 ether;
+    uint128 internal constant NATIVE_DAILY = 3 ether;
     uint128 internal constant TOKEN_PER_TX = 100e18;
     uint128 internal constant TOKEN_DAILY = 250e18;
     uint128 internal constant MAX_RELAYER_FEE = 0.01 ether;
@@ -54,7 +54,7 @@ abstract contract VaultTestBase is Test {
             maxRelayerFee: MAX_RELAYER_FEE
         });
         p.limits = new Policy.TokenLimitUpdate[](2);
-        p.limits[0] = Policy.TokenLimitUpdate(address(0), HYPE_PER_TX, HYPE_DAILY);
+        p.limits[0] = Policy.TokenLimitUpdate(address(0), NATIVE_PER_TX, NATIVE_DAILY);
         p.limits[1] = Policy.TokenLimitUpdate(address(token), TOKEN_PER_TX, TOKEN_DAILY);
         p.allows = new Policy.AllowUpdate[](7);
         p.allows[0] = Policy.AllowUpdate(recipient, bytes4(0), true);

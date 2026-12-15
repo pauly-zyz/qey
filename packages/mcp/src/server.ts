@@ -25,7 +25,7 @@ import {
 } from "@qey/sdk";
 import type { VaultContext } from "./context.js";
 
-export const MCP_VERSION = "0.2.0";
+export const MCP_VERSION = "0.3.0";
 
 export interface ServerOptions {
   /** Lazily opens the vault context (key file, clients). Called at most once successfully. */
@@ -92,7 +92,7 @@ function statusText(s: VaultStatus): string {
     `Vault ${s.vault} on chain ${s.chainId}`,
     `State: ${flags.length ? flags.join("; ") : "active"}`,
     `Keys: ${s.keysLeftLocal} of ${s.keysTotal} left in this key file (${s.keysLeftOnChain} unused on-chain)`,
-    `Max relayer fee per op: ${formatUnits(s.maxRelayerFee, 18)} HYPE`,
+    `Max relayer fee per op: ${formatUnits(s.maxRelayerFee, 18)} ETH`,
     "Assets:",
     ...s.assets.map(assetLine),
   ].join("\n");
@@ -240,7 +240,7 @@ export function createServer(opts: ServerOptions = {}): McpServer {
         `${describe}: ${outcome}`,
         `Key used: leaf #${res.leafIndex}`,
         res.txHash ? `Transaction: ${res.txHash}${link}` : null,
-        rec?.relayerFee ? `Relayer fee: ${formatUnits(BigInt(rec.relayerFee), 18)} HYPE` : null,
+        rec?.relayerFee ? `Relayer fee: ${formatUnits(BigInt(rec.relayerFee), 18)} ETH` : null,
         rec?.error ? `Relayer note: ${rec.error}` : null,
         footer(status),
       ]
@@ -264,7 +264,7 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       let gas = "";
       if (c.gasPayer) {
         const bal = await c.publicClient.getBalance({ address: c.gasPayer });
-        gas = `\nGas wallet (pays gas only, cannot move vault funds): ${c.gasPayer}, ${formatUnits(bal, 18)} HYPE${bal < 10n ** 15n ? " (LOW - top it up)" : ""}`;
+        gas = `\nGas wallet (pays gas only, cannot move vault funds): ${c.gasPayer}, ${formatUnits(bal, 18)} ETH${bal < 10n ** 15n ? " (LOW - top it up)" : ""}`;
       }
       return ok(`${statusText(s)}${gas}\n${footer(s)}`);
     }),
@@ -279,9 +279,9 @@ export function createServer(opts: ServerOptions = {}): McpServer {
       inputSchema: {
         to: addressSchema.optional().describe("Recipient (transfer form)"),
         amount: amountSchema.optional(),
-        token: addressSchema.optional().describe("ERC-20 address; omit for native HYPE"),
+        token: addressSchema.optional().describe("ERC-20 address; omit for native ETH"),
         target: addressSchema.optional().describe("Contract to call (call form)"),
-        value: amountSchema.optional().describe('HYPE to send with the call, e.g. "0"'),
+        value: amountSchema.optional().describe('ETH to send with the call, e.g. "0"'),
         data: z.string().optional().describe("0x calldata (call form)"),
       },
       annotations: { readOnlyHint: true },
@@ -325,11 +325,11 @@ export function createServer(opts: ServerOptions = {}): McpServer {
     {
       title: "Transfer from the QKEY vault",
       description:
-        "Sends native HYPE or an ERC-20 token from the vault, within the owner's policy. Uses exactly one one-time key. Rejected locally (no key used) if the policy would refuse it.",
+        "Sends native ETH or an ERC-20 token from the vault, within the owner's policy. Uses exactly one one-time key. Rejected locally (no key used) if the policy would refuse it.",
       inputSchema: {
         to: addressSchema,
         amount: amountSchema,
-        token: addressSchema.optional().describe("ERC-20 address; omit for native HYPE"),
+        token: addressSchema.optional().describe("ERC-20 address; omit for native ETH"),
       },
       annotations: { destructiveHint: true, idempotentHint: false },
     },
@@ -352,11 +352,11 @@ export function createServer(opts: ServerOptions = {}): McpServer {
     {
       title: "Call a contract from the QKEY vault",
       description:
-        "Calls an allowlisted contract function from the vault (target + 0x calldata, optional HYPE value). Uses exactly one one-time key. Rejected locally if not allowed by policy.",
+        "Calls an allowlisted contract function from the vault (target + 0x calldata, optional ETH value). Uses exactly one one-time key. Rejected locally if not allowed by policy.",
       inputSchema: {
         target: addressSchema,
         data: z.string().regex(/^0x([0-9a-fA-F]{2})*$/, "0x hex calldata"),
-        value: amountSchema.optional().describe('HYPE to send, default "0"'),
+        value: amountSchema.optional().describe('ETH to send, default "0"'),
       },
       annotations: { destructiveHint: true, idempotentHint: false },
     },
@@ -415,7 +415,7 @@ export function createServer(opts: ServerOptions = {}): McpServer {
               selector: Hex;
               success: boolean;
             };
-            return `- block ${l.blockNumber} tx ${l.transactionHash}: keyset ${x.keysetId} leaf #${x.leafIndex} -> ${x.target}, value ${formatUnits(x.value, 18)} HYPE, selector ${x.selector}, ${x.success ? "success" : "call FAILED"}`;
+            return `- block ${l.blockNumber} tx ${l.transactionHash}: keyset ${x.keysetId} leaf #${x.leafIndex} -> ${x.target}, value ${formatUnits(x.value, 18)} ETH, selector ${x.selector}, ${x.success ? "success" : "call FAILED"}`;
           });
       } catch (e) {
         onchain = [

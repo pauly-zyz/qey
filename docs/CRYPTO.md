@@ -21,7 +21,7 @@ All integers are big-endian. `abi.encode` means standard Solidity ABI encoding (
 ## 2. Per-leaf tweak (domain separation)
 
 ```
-LEAF_TAG  = keccak256("QEY.WOTS.LEAF.v1")
+LEAF_TAG  = keccak256("QKEY.WOTS.LEAF.v1")
 leafTweak = keccak256(abi.encode(LEAF_TAG, chainId, vault, keysetId, leafIndex))
 ```
 
@@ -42,7 +42,7 @@ adrs(i, j)        = bytes32( 0x01 << 248 | i << 8 | j )            // domain byt
 ## 4. Secret keys (off-chain only)
 
 ```
-SK_TAG = keccak256("QEY.WOTS.SK.v1")
+SK_TAG = keccak256("QKEY.WOTS.SK.v1")
 sk[leaf][i] = keccak256(abi.encode(SK_TAG, seed, keysetId, leafIndex, i))
 ```
 
@@ -86,7 +86,7 @@ Verifiers require `proof.length == height` and `leafIndex < 2^height`.
 
 ```
 EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)
-  name = "QEY Agent Vault", version = "1", chainId = block.chainid, verifyingContract = vault
+  name = "QKEY Agent Vault", version = "1", chainId = block.chainid, verifyingContract = vault
 
 Operation(uint8 opType,uint256 keysetId,uint256 leafIndex,address target,uint256 value,
           bytes data,uint256 maxRelayerFee,uint256 deadline)
@@ -114,7 +114,7 @@ one WOTS+ leaf. `chainId` and `vault` are bound twice: in the EIP-712 domain and
 ## 9. Test evidence
 
 - `packages/sdk/scripts/gen-vectors.ts` produces 76 vectors (52 valid across heights 4, 5, 6, 7, 8, 10
-  and chain IDs 99801, 99901, 31337, 1; 24 single-field tampered negatives) in
+  and chain IDs 46630, 4663, 31337, 1; 24 single-field tampered negatives) in
   `packages/contracts/test/fixtures/wots/`. `CrossVectors.t.sol` checks digest and leafTweak
   bit-for-bit and verifies every signature on-chain.
 - `FfiCross.t.sol` fuzzes random operations in Solidity, signs them with the TypeScript SDK via FFI,

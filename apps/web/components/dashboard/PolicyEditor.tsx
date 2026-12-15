@@ -15,25 +15,25 @@ export function PolicyEditor({
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="HYPE max per tx">
+        <Field label="ETH max per tx">
           <input
             className="input"
-            data-testid="hype-max"
-            value={value.hypeMaxPerTx}
-            onChange={(e) => set("hypeMaxPerTx", e.target.value)}
+            data-testid="native-max"
+            value={value.nativeMaxPerTx}
+            onChange={(e) => set("nativeMaxPerTx", e.target.value)}
             inputMode="decimal"
           />
         </Field>
-        <Field label="HYPE daily limit (rolling 24 h)">
+        <Field label="ETH daily limit (rolling 24 h)">
           <input
             className="input"
-            data-testid="hype-daily"
-            value={value.hypeDaily}
-            onChange={(e) => set("hypeDaily", e.target.value)}
+            data-testid="native-daily"
+            value={value.nativeDaily}
+            onChange={(e) => set("nativeDaily", e.target.value)}
             inputMode="decimal"
           />
         </Field>
-        <Field label="Max relayer fee per tx (HYPE)">
+        <Field label="Max relayer fee per tx (ETH)">
           <input
             className="input"
             value={value.maxRelayerFee}
@@ -55,7 +55,7 @@ export function PolicyEditor({
             checked={value.allowAnyNativeRecipient}
             onChange={(e) => set("allowAnyNativeRecipient", e.target.checked)}
           />
-          Allow HYPE to any recipient
+          Allow ETH to any recipient
         </label>
         <label className="flex items-center gap-2 pt-6 text-sm text-neutral-300">
           <input
@@ -137,7 +137,7 @@ export function PolicyEditor({
           </button>
         </div>
         <p className="mb-2 text-xs text-neutral-500">
-          Function: <code>native</code> for plain HYPE transfers, a signature like{" "}
+          Function: <code>native</code> for plain ETH transfers, a signature like{" "}
           <code>transfer(address,uint256)</code>, or a 4-byte selector.
         </p>
         {value.allows.map((a, i) => (

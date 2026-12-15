@@ -16,7 +16,7 @@ import {
   type PublicClient,
 } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
-import { defineElysiumChain } from "@qey/sdk";
+import { defineQkeyChain } from "@qey/sdk";
 
 // Anvil's public, well-known development mnemonic (not a secret).
 export const DEV_MNEMONIC = "test test test test test test test test test test test junk";
@@ -75,7 +75,7 @@ export async function startAnvil(chainId = 31337, extraArgs: string[] = []): Pro
     { stdio: "ignore" },
   );
   const url = `http://127.0.0.1:${port}`;
-  const chain = defineElysiumChain({ chainId, name: "Anvil", rpcUrl: url, testnet: true });
+  const chain = defineQkeyChain({ chainId, name: "Anvil", rpcUrl: url, testnet: true });
   const publicClient = createPublicClient({
     chain,
     transport: http(url),

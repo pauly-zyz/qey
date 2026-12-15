@@ -1,9 +1,9 @@
 # FAQ
 
 **Is QKEY quantum-proof?**
-No, and no product on Elysium can honestly claim that today. QKEY makes **fund authorization inside
+No, and no product on Robinhood Chain can honestly claim that today. QKEY makes **fund authorization inside
 the vault** rely on hash-based one-time signatures (WOTS+), which known quantum algorithms do not
-break efficiently. Elysium itself, its settlement to HyperEVM, the relayer and the optional
+break efficiently. Robinhood Chain itself, its settlement layer, the relayer and the optional
 guardian still use ECDSA.
 
 **Why one-time keys?**
@@ -32,7 +32,7 @@ deposits into vaults and the creation of new vaults during the guarded launch.
 
 **What does a transaction cost?**
 Signature verification costs about 90k gas on average; a full agent transfer is about 230k gas.
-At the testnet gas price observed (0.2 gwei) that is about 0.00005 HYPE. The relayer fee is capped by your policy.
+At the Robinhood Chain gas price observed before launch (about 0.02 gwei) that is roughly 0.000005 ETH. The relayer fee is capped by your policy.
 
 **Can I use one agent key file on two servers?**
 No. Each machine would track used keys separately and could sign twice with the same key. Give

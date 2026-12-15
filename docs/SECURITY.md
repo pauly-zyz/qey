@@ -7,7 +7,7 @@ specification lives in [CRYPTO.md](CRYPTO.md); the threat model in [THREAT_MODEL
 
 - **Quantum-resistant:** authorization of fund movements and admin actions inside an Agent Vault
   (WOTS+ one-time signatures under a Merkle root).
-- **Not quantum-resistant:** Elysium's own transaction signing and consensus/settlement path, the
+- **Not quantum-resistant:** Robinhood Chain's own transaction signing and consensus/settlement path, the
   parent chains it settles to, the relayer's gas-paying account, and the optional guardian (ECDSA,
   freeze-only by design). QKEY must never be described as "100% quantum-proof".
 
@@ -16,7 +16,7 @@ specification lives in [CRYPTO.md](CRYPTO.md); the threat model in [THREAT_MODEL
 - **D-0 (2026-12-07) Secrets never committed.** `.env`, `keysets/`, `*.keyset.json` are gitignored.
   _Why:_ leaked one-time keys allow forged authorization.
 - **D-1 Network parameters from config/env, marked unverified until confirmed** from official
-  Kinetiq docs. _Why:_ a wrong chain ID breaks replay protection and can send funds to the wrong chain.
+  network docs or the chain itself (RPC, explorer). _Why:_ a wrong chain ID breaks replay protection and can send funds to the wrong chain.
 - **D-2 Guardian can only freeze.** It can never move funds or change policy. _Why:_ keeps the only
   ECDSA-controlled vault role strictly risk-reducing.
 - **D-3 WOTS+ with keccak256, n=32, w=16, len=67.** _Why:_ keccak256 is the cheapest EVM hash; w=16
@@ -51,7 +51,7 @@ specification lives in [CRYPTO.md](CRYPTO.md); the threat model in [THREAT_MODEL
 - **D-13 Relayer fee** is requested by the submitter, capped by `min(op.maxRelayerFee,
 policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sender`. _Why:_ Orbit
   parent-chain data costs are invisible to `gasleft()`; a signed cap bounds cost without metering.
-  Fees are separate from the HYPE daily limit, bounded by keyset size x cap.
+  Fees are separate from the native (ETH) daily limit, bounded by keyset size x cap.
 - **D-14 Last unused owner leaf is reserved for owner-keyset rotation.** _Why:_ the vault can never
   lose its admin path.
 - **D-15 Owner ops work while frozen.** _Why:_ the owner must be able to recover during an incident.
@@ -63,12 +63,12 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   expected keysetId.** _Why:_ pending signatures of an old keyset die on refill; keys generated for a
   wrong id fail closed.
 - **D-18 Guarded launch:** the factory owner (timelock) sets `maxVaultNativeBalance` (checked on
-  plain HYPE deposits) and `maxVaults`. _Limitation:_ ERC-20 deposits cannot be blocked on-chain.
+  plain ETH deposits) and `maxVaults`. _Limitation:_ ERC-20 deposits cannot be blocked on-chain.
 
 - **D-19 Fee admin = multisig behind a TimelockController with >= 48 h delay, enforced on-chain**
   (`TimelockOwned` checks `getMinDelay()` at construction and on every ownership transfer;
   renouncing is disabled). _Why:_ users get two days to react to any fee or recipient change.
-- **D-20 Hard-coded fee caps** (2 HYPE create, 1 HYPE refill, 50% max discount, 50% max treasury
+- **D-20 Hard-coded fee caps** (0.01 ETH create, 0.005 ETH refill since D-49; 2 HYPE / 1 HYPE on Elysium, 50% max discount, 50% max treasury
   share). _Why:_ even a compromised admin cannot set abusive fees.
 - **D-21 Fees accrue in FeeManager and are pushed by a permissionless `distribute()`.** _Why:_ a
   reverting recipient can never block vault creation or refills.
@@ -136,7 +136,7 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   passes the policy, and the vault pays this wallet no fee (`relayerFee = 0`). Key only from a
   mode-600 file, never an env var or tool output; exactly one of relayer/direct mode. _Why:_ lets
   agents transact before a public relayer is hosted. _Risk:_ if the agent host is compromised, the
-  attacker gets the gas wallet's HYPE (keep it small) and, as before, only what the policy allows.
+  attacker gets the gas wallet's ETH (keep it small) and, as before, only what the policy allows.
 
 - **D-46 (2026-12-07) Ticker renamed to $QKEY; deployed contract sources not edited.** Comments and
   identifiers in the deployed contracts (FeeManager, RelayerRegistry, VaultFactory, IFeeManager)
@@ -159,6 +159,25 @@ policy.maxRelayerFee)` (agent) or `op.maxRelayerFee` (owner), paid to `msg.sende
   files and anti-reuse state must keep loading), and the npm scope `@qey/*` (moving it needs a new
   npm organization owned by the project owner). _Compatibility:_ the MCP server still reads legacy
   `QEY_*` variables when the `QKEY_*` one is unset, and `QeyClient` remains a deprecated alias.
+  _Superseded by D-49 for everything except the npm scope._
+- **D-49 (2026-12-15) Launch moved to Robinhood Chain; protocol fully renamed to QKEY.** Owner
+  decision. Robinhood Chain mainnet (chain 4663, Arbitrum Orbit, ArbOS 61, gas in ETH) replaces
+  Elysium as the launch network; the Elysium contracts stay deployed but are no longer promoted
+  (record: `deployments/elysium-mainnet.json`, sources at commit `e0a74ef`). Because the new chain
+  needs a new deployment anyway, the protocol-bound names were changed: EIP-712 domain
+  `"QKEY Agent Vault"`, WOTS tags `QKEY.WOTS.LEAF.v1` / `QKEY.WOTS.SK.v1`, ABI names (`qkeyToken`,
+  `payWithQkey`, `setQkeyPricing`, `qkeyPerNative`, `createFeeNative`, ...), key file format
+  `qkey-keyset` and IndexedDB name `qkey`. The `QEY_*` env fallback and the `QeyClient` alias were
+  removed (SDK/MCP 0.3.0). _Consequence:_ keys and key files made for Elysium vaults do not work
+  with 0.3.0; use 0.2.x for those. _Fee caps:_ the hard caps were sized for HYPE; for ETH they are
+  now 0.01 ETH (create) and 0.005 ETH (refill), 20x the launch fees of 0.0005 / 0.00025 ETH, so
+  even a compromised admin plus timelock cannot charge more than 0.01 ETH per vault.
+  _Launch caps:_ 0.1 ETH per vault, 100 vaults; relayer minimum stake 0.1 ETH. _Verification:_
+  network facts were checked on the public RPCs and explorers (docs.robinhood.com is not readable
+  from the build environment), and the whole deployment was rehearsed on a mainnet fork with chain
+  ID 4663 (Safe, Deploy.s.sol with the mainnet guards, SDK, relayer, MCP and dashboard e2e).
+  _RPC limit:_ the public RPC rejects eth_getLogs with OR-ed topics over more than 100k blocks, so
+  the dashboard queries by address only and decodes locally.
 
 ### Relayer (phase 5)
 
@@ -205,6 +224,6 @@ Fixed after the first run: refill and `createVault` follow checks-effects-intera
 ## Known limitations (vault)
 
 - Policy meters native value and standard ERC-20 selectors only (D-12).
-- Relayer fees are not part of the HYPE daily limit (D-13).
+- Relayer fees are not part of the native (ETH) daily limit (D-13).
 - The guardian protects against agent misbehaviour, not owner-keyset compromise (D-15).
-- Elysium, its settlement chain and every relayer/guardian account rely on ECDSA.
+- Robinhood Chain, its settlement layer and every relayer/guardian account rely on ECDSA.

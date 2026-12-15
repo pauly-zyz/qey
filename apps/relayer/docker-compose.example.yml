@@ -3,7 +3,7 @@
 #
 # Secrets:
 #   ./secrets/relayer.key  - hot-wallet private key (0x + 64 hex), chmod 600, owned by uid 1000.
-#                            Keep only a small HYPE float on it; it pays gas, never holds user funds.
+#                            Keep only a small ETH float on it; it pays gas, never holds user funds.
 services:
   relayer:
     build:
@@ -16,8 +16,8 @@ services:
     ports:
       - "127.0.0.1:8787:8787" # put a TLS reverse proxy in front; do not expose directly
     environment:
-      RELAYER_RPC_URL: ${RELAYER_RPC_URL:-https://testnet-rpc.elysium.kinetiq.xyz}
-      RELAYER_CHAIN_ID: ${RELAYER_CHAIN_ID:-99801}
+      RELAYER_RPC_URL: ${RELAYER_RPC_URL:-https://rpc.testnet.chain.robinhood.com}
+      RELAYER_CHAIN_ID: ${RELAYER_CHAIN_ID:-46630}
       RELAYER_FACTORY: ${RELAYER_FACTORY:?set the VaultFactory address}
       RELAYER_PRIVATE_KEY_FILE: /run/secrets/relayer_key
       RELAYER_CORS_ORIGINS: ${RELAYER_CORS_ORIGINS:-}

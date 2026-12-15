@@ -4,7 +4,7 @@ import { FileStateBackend } from "../../src/node.js";
 const path = process.argv[2]!;
 try {
   const s = await LeafStateManager.open(new FileStateBackend(path), {
-    keysetKey: "99801:0xabc:2",
+    keysetKey: "46630:0xabc:2",
     size: 64,
   });
   const i = await s.reserve();

@@ -1,1 +1,1 @@
-Deployment scripts live here (added in Phase 2+). Mainnet deployment requires explicit owner approval.
+Deployment scripts: `Deploy.s.sol` (QKEY system) and `create-safe.sh` (admin Safe). Mainnet deployment requires explicit owner approval; see `docs/MAINNET_CHECKLIST.md`.

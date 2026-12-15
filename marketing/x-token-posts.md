@@ -18,5 +18,5 @@ Not financial advice. No returns are promised.
 
 ## Fee explainer draft
 
-Creating a vault costs [ISI OLEH CHOKY] HYPE, a refill [ISI OLEH CHOKY] HYPE (hard caps in the
-contract: 2 HYPE and 1 HYPE). Fee changes go through a 48 h timelock, visible on-chain before they apply.
+Creating a vault costs 0.0005 ETH, a refill 0.00025 ETH (hard caps in the
+contract: 0.01 ETH and 0.005 ETH). Fee changes go through a 48 h timelock, visible on-chain before they apply.

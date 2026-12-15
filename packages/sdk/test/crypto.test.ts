@@ -42,39 +42,39 @@ describe("WOTS+ digits", () => {
 });
 
 describe("Keyset sign/verify", () => {
-  const ks = Keyset.generate({ chainId: 99801n, vault, keysetId: 2n, height: 4, seed });
+  const ks = Keyset.generate({ chainId: 46630n, vault, keysetId: 2n, height: 4, seed });
 
   it("is deterministic for a seed", () => {
-    const again = Keyset.generate({ chainId: 99801n, vault, keysetId: 2n, height: 4, seed });
+    const again = Keyset.generate({ chainId: 46630n, vault, keysetId: 2n, height: 4, seed });
     expect(again.info.root).toBe(ks.info.root);
   });
 
   it("binds the root to chainId, vault and keysetId", () => {
     const other = [
-      Keyset.generate({ chainId: 99901n, vault, keysetId: 2n, height: 4, seed }),
+      Keyset.generate({ chainId: 4663n, vault, keysetId: 2n, height: 4, seed }),
       Keyset.generate({
-        chainId: 99801n,
+        chainId: 46630n,
         vault: `0x${"33".repeat(20)}`,
         keysetId: 2n,
         height: 4,
         seed,
       }),
-      Keyset.generate({ chainId: 99801n, vault, keysetId: 3n, height: 4, seed }),
+      Keyset.generate({ chainId: 46630n, vault, keysetId: 3n, height: 4, seed }),
     ];
     for (const o of other) expect(o.info.root).not.toBe(ks.info.root);
   });
 
   it("verifies a valid signature and rejects tampering", () => {
     const o = op(5);
-    const digest = operationDigest(o, 99801n, vault);
+    const digest = operationDigest(o, 46630n, vault);
     const s = ks.signDigest(5, digest);
-    const ctx = { chainId: 99801n, vault, keysetId: 2n, leafIndex: 5 };
+    const ctx = { chainId: 46630n, vault, keysetId: 2n, leafIndex: 5 };
     const pk = wotsRecoverPublicKey(ctx, hexToBytes(digest), hexToBytes(s.signature));
     const proof = s.proof.map(hexToBytes);
     expect(verifyProof(pk, 5, proof, hexToBytes(ks.info.root))).toBe(true);
 
     // Wrong message
-    const d2 = operationDigest({ ...o, value: o.value + 1n }, 99801n, vault);
+    const d2 = operationDigest({ ...o, value: o.value + 1n }, 46630n, vault);
     const pk2 = wotsRecoverPublicKey(ctx, hexToBytes(d2), hexToBytes(s.signature));
     expect(verifyProof(pk2, 5, proof, hexToBytes(ks.info.root))).toBe(false);
 
@@ -115,7 +115,7 @@ describe("operation digest", () => {
   it("matches a manual EIP-712 computation", () => {
     const o = op(1);
     const viaViem = hashTypedData({
-      domain: { name: "QEY Agent Vault", version: "1", chainId: 1n, verifyingContract: vault },
+      domain: { name: "QKEY Agent Vault", version: "1", chainId: 1n, verifyingContract: vault },
       types: {
         Operation: [
           { name: "opType", type: "uint8" },

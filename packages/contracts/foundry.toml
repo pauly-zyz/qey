@@ -37,8 +37,8 @@ number_underscore = "thousands"
 lint_on_build = false
 
 [rpc_endpoints]
-elysium_testnet = "${ELYSIUM_TESTNET_RPC_URL}"
-elysium_mainnet = "${ELYSIUM_MAINNET_RPC_URL}"
+robinhood_testnet = "${ROBINHOOD_TESTNET_RPC_URL}"
+robinhood_mainnet = "${ROBINHOOD_MAINNET_RPC_URL}"
 
 # FFI is only enabled in this profile (used by the TS CI job after building the SDK).
 [profile.ffi]

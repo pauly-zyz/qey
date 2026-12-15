@@ -24,12 +24,12 @@ export const feeManagerAbi = [
         "internalType": "contract RelayerRegistry"
       },
       {
-        "name": "createFeeHype_",
+        "name": "createFeeNative_",
         "type": "uint256",
         "internalType": "uint256"
       },
       {
-        "name": "refillFeeHype_",
+        "name": "refillFeeNative_",
         "type": "uint256",
         "internalType": "uint256"
       },
@@ -69,7 +69,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "MAX_CREATE_FEE_HYPE",
+    "name": "MAX_CREATE_FEE_NATIVE",
     "inputs": [],
     "outputs": [
       {
@@ -82,7 +82,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "MAX_QEY_DISCOUNT_BPS",
+    "name": "MAX_QKEY_DISCOUNT_BPS",
     "inputs": [],
     "outputs": [
       {
@@ -95,7 +95,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "MAX_REFILL_FEE_HYPE",
+    "name": "MAX_REFILL_FEE_NATIVE",
     "inputs": [],
     "outputs": [
       {
@@ -162,7 +162,7 @@ export const feeManagerAbi = [
         "internalType": "address"
       },
       {
-        "name": "payWithQey",
+        "name": "payWithQkey",
         "type": "bool",
         "internalType": "bool"
       }
@@ -175,7 +175,7 @@ export const feeManagerAbi = [
     "name": "collectRefillFee",
     "inputs": [
       {
-        "name": "payWithQey",
+        "name": "payWithQkey",
         "type": "bool",
         "internalType": "bool"
       }
@@ -185,7 +185,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "createFeeHype",
+    "name": "createFeeNative",
     "inputs": [],
     "outputs": [
       {
@@ -231,7 +231,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "pendingHype",
+    "name": "pendingNative",
     "inputs": [],
     "outputs": [
       {
@@ -257,7 +257,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "pendingQey",
+    "name": "pendingQkey",
     "inputs": [],
     "outputs": [
       {
@@ -270,7 +270,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "qeyDiscountBps",
+    "name": "qkeyDiscountBps",
     "inputs": [],
     "outputs": [
       {
@@ -283,7 +283,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "qeyPerHype",
+    "name": "qkeyPerNative",
     "inputs": [],
     "outputs": [
       {
@@ -296,7 +296,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "qeyToken",
+    "name": "qkeyToken",
     "inputs": [],
     "outputs": [
       {
@@ -312,7 +312,7 @@ export const feeManagerAbi = [
     "name": "quoteCreate",
     "inputs": [
       {
-        "name": "payWithQey",
+        "name": "payWithQkey",
         "type": "bool",
         "internalType": "bool"
       }
@@ -331,7 +331,7 @@ export const feeManagerAbi = [
     "name": "quoteRefill",
     "inputs": [
       {
-        "name": "payWithQey",
+        "name": "payWithQkey",
         "type": "bool",
         "internalType": "bool"
       }
@@ -347,7 +347,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "refillFeeHype",
+    "name": "refillFeeNative",
     "inputs": [],
     "outputs": [
       {
@@ -396,12 +396,12 @@ export const feeManagerAbi = [
     "name": "setFees",
     "inputs": [
       {
-        "name": "createFeeHype_",
+        "name": "createFeeNative_",
         "type": "uint256",
         "internalType": "uint256"
       },
       {
-        "name": "refillFeeHype_",
+        "name": "refillFeeNative_",
         "type": "uint256",
         "internalType": "uint256"
       }
@@ -411,7 +411,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "function",
-    "name": "setQeyPricing",
+    "name": "setQkeyPricing",
     "inputs": [
       {
         "name": "token",
@@ -419,7 +419,7 @@ export const feeManagerAbi = [
         "internalType": "address"
       },
       {
-        "name": "qeyPerHype_",
+        "name": "qkeyPerNative_",
         "type": "uint256",
         "internalType": "uint256"
       },
@@ -539,37 +539,37 @@ export const feeManagerAbi = [
     "name": "Distributed",
     "inputs": [
       {
-        "name": "hypeBuyback",
+        "name": "nativeBuyback",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
-        "name": "hypeTreasury",
+        "name": "nativeTreasury",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
-        "name": "hypeRelayers",
+        "name": "nativeRelayers",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
-        "name": "qeyBurned",
+        "name": "qkeyBurned",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
-        "name": "qeyTreasury",
+        "name": "qkeyTreasury",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
-        "name": "qeyRelayers",
+        "name": "qkeyRelayers",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -607,7 +607,7 @@ export const feeManagerAbi = [
         "internalType": "bool"
       },
       {
-        "name": "payWithQey",
+        "name": "payWithQkey",
         "type": "bool",
         "indexed": false,
         "internalType": "bool"
@@ -626,13 +626,13 @@ export const feeManagerAbi = [
     "name": "FeesSet",
     "inputs": [
       {
-        "name": "createFeeHype",
+        "name": "createFeeNative",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
       },
       {
-        "name": "refillFeeHype",
+        "name": "refillFeeNative",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -680,7 +680,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "event",
-    "name": "QeyPricingSet",
+    "name": "QkeyPricingSet",
     "inputs": [
       {
         "name": "token",
@@ -689,7 +689,7 @@ export const feeManagerAbi = [
         "internalType": "address"
       },
       {
-        "name": "qeyPerHype",
+        "name": "qkeyPerNative",
         "type": "uint256",
         "indexed": false,
         "internalType": "uint256"
@@ -813,7 +813,7 @@ export const feeManagerAbi = [
   },
   {
     "type": "error",
-    "name": "QeyPaymentsDisabled",
+    "name": "QkeyPaymentsDisabled",
     "inputs": []
   },
   {

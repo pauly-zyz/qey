@@ -10,7 +10,7 @@ import { Reveal } from "@/components/fx/Reveal";
 import { HashRain } from "@/components/fx/HashRain";
 import { Marquee } from "@/components/fx/Marquee";
 import { LiveStats } from "@/components/fx/LiveStats";
-import mainnet from "../../../deployments/mainnet.json";
+import { deployment, factoryAddress, isLive, networkName } from "@/lib/deployment";
 
 const Icon = ({ d }: { d: string }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -84,8 +84,8 @@ const mcpSnippet = `{
       "env": {
         "QKEY_KEY_FILE": "/path/to/agent.keyset.json",
         "QKEY_PASSPHRASE_FILE": "/path/to/agent.passphrase",
-        "QKEY_RPC_URL": "https://rpc.elysium.kinetiq.xyz",
-        "QKEY_CHAIN_ID": "99901",
+        "QKEY_RPC_URL": "https://rpc.mainnet.chain.robinhood.com",
+        "QKEY_CHAIN_ID": "4663",
         "QKEY_GAS_KEY_FILE": "/path/to/gas.key"
       }
     }
@@ -131,7 +131,7 @@ export default function Home() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                 </span>
-                Live on Elysium · guarded launch · unaudited
+                {isLive ? "Live" : "Launching"} on {networkName} · guarded launch · unaudited
               </p>
               <h1 className="mt-7 text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.2rem]">
                 QKEY — <span className="text-gradient shimmer">Quantum keys</span> for AI agents.
@@ -155,7 +155,7 @@ export default function Home() {
                 <span className="h-3 w-px bg-white/15" />
                 <span>npm i @qey/sdk</span>
                 <span className="h-3 w-px bg-white/15" />
-                <span>chain {mainnet.chainId}</span>
+                <span>chain {deployment.chainId}</span>
               </div>
             </div>
 
@@ -191,7 +191,7 @@ export default function Home() {
               ))}
             </dl>
             <div className="mt-4">
-              <LiveStats createFeeWei={String(mainnet.createFeeWei)} />
+              <LiveStats />
             </div>
           </div>
         </section>
@@ -277,7 +277,7 @@ export default function Home() {
           <Reveal>
             <SectionHead eyebrow="No hype" title="Honest limitations">
               QKEY is <strong className="text-white">not</strong> &quot;100% quantum-proof&quot;,
-              and nothing on Elysium today can be. Here is what is and isn&apos;t covered.
+              and nothing on {networkName} today can be. Here is what is and isn&apos;t covered.
             </SectionHead>
           </Reveal>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -307,7 +307,7 @@ export default function Home() {
                 </h3>
                 <ul className="mt-4 space-y-3 text-sm text-neutral-300">
                   {[
-                    "Elysium itself, its sequencer and its settlement to HyperEVM use ECDSA",
+                    `${networkName} itself, its sequencer and its settlement layer use ECDSA`,
                     "The relayer that pays gas uses an ECDSA account. It cannot move vault funds, but it can refuse service",
                     "The optional guardian is ECDSA. It can only freeze",
                     "Tokens you hold (ERC-20 contracts) have their own admin keys",
@@ -383,7 +383,9 @@ export default function Home() {
                 </Link>
               </div>
               <p className="mt-8 font-mono text-xs text-neutral-500">
-                VaultFactory {short(mainnet.vaultFactory)} · Elysium mainnet
+                {factoryAddress
+                  ? `VaultFactory ${short(factoryAddress)} · ${networkName}`
+                  : `Mainnet deployment on ${networkName} coming soon`}
               </p>
             </div>
           </div>

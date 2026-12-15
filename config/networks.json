@@ -1,42 +1,58 @@
 {
-  "$comment": "Elysium network parameters. Verified 2026-12-07 against the official Kinetiq docs (https://elysium.kinetiq.xyz/docs/connecting-to-elysium) and, for testnet, directly via eth_chainId on the public RPC. Runtime code reads RPC URLs from environment variables.",
-  "elysiumTestnet": {
-    "chainId": 99801,
-    "name": "Elysium Testnet",
-    "nativeCurrency": { "name": "HYPE", "symbol": "HYPE", "decimals": 18 },
-    "publicRpcUrl": "https://testnet-rpc.elysium.kinetiq.xyz",
-    "explorerUrl": "https://elysium.kinetiq.xyz/testnet-explorer",
-    "rpcUrlEnv": "ELYSIUM_TESTNET_RPC_URL",
-    "explorerUrlEnv": "ELYSIUM_TESTNET_EXPLORER_URL",
-    "parentChain": { "name": "HyperEVM Testnet", "chainId": 998 },
+  "$comment": "Robinhood Chain network parameters. Verified 2026-12-15 directly on the public RPCs (eth_chainId, ArbSys.arbOSVersion, code at the standard addresses) and the explorers' own config (NEXT_PUBLIC_NETWORK_ID). Runtime code reads RPC URLs from environment variables.",
+  "robinhoodTestnet": {
+    "chainId": 46630,
+    "name": "Robinhood Chain Testnet",
+    "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
+    "publicRpcUrl": "https://rpc.testnet.chain.robinhood.com",
+    "explorerUrl": "https://explorer.testnet.chain.robinhood.com",
+    "rpcUrlEnv": "ROBINHOOD_TESTNET_RPC_URL",
+    "explorerUrlEnv": "ROBINHOOD_TESTNET_EXPLORER_URL",
+    "stack": "Arbitrum Orbit",
     "arbos": 61,
     "verified": true,
     "sources": [
-      "https://elysium.kinetiq.xyz/docs/connecting-to-elysium",
-      "eth_chainId on public RPC = 99801"
-    ],
-    "notes": "viem's built-in 'elysiumTestnet' (chain 1338) is an unrelated chain. Always define this chain manually."
+      "eth_chainId on public RPC = 0xb626 (46630)",
+      "explorer.testnet.chain.robinhood.com envs.js NEXT_PUBLIC_NETWORK_ID = 46630"
+    ]
   },
-  "elysiumMainnet": {
-    "chainId": 99901,
-    "name": "Elysium",
-    "nativeCurrency": { "name": "HYPE", "symbol": "HYPE", "decimals": 18 },
-    "publicRpcUrl": "https://rpc.elysium.kinetiq.xyz",
-    "explorerUrl": "https://elysium.kinetiq.xyz/explorer",
-    "rpcUrlEnv": "ELYSIUM_MAINNET_RPC_URL",
-    "explorerUrlEnv": "ELYSIUM_MAINNET_EXPLORER_URL",
-    "parentChain": { "name": "HyperEVM", "chainId": 999 },
+  "robinhoodMainnet": {
+    "chainId": 4663,
+    "name": "Robinhood Chain",
+    "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
+    "publicRpcUrl": "https://rpc.mainnet.chain.robinhood.com",
+    "explorerUrl": "https://robinhoodchain.blockscout.com",
+    "rpcUrlEnv": "ROBINHOOD_MAINNET_RPC_URL",
+    "explorerUrlEnv": "ROBINHOOD_MAINNET_EXPLORER_URL",
+    "stack": "Arbitrum Orbit",
     "arbos": 61,
     "verified": true,
-    "sources": ["https://elysium.kinetiq.xyz/docs/connecting-to-elysium"],
-    "notes": "Official docs recommend a provider endpoint (e.g. Alchemy) for production traffic. Mainnet deployment requires explicit owner approval."
+    "sources": [
+      "eth_chainId on public RPC = 0x1237 (4663)",
+      "robinhoodchain.blockscout.com envs.js NEXT_PUBLIC_NETWORK_ID = 4663, RPC rpc.mainnet.chain.robinhood.com"
+    ],
+    "notes": "Use a provider endpoint for production traffic. Mainnet deployment requires explicit owner approval."
   },
   "standardContracts": {
-    "$comment": "From https://elysium.kinetiq.xyz/docs/contract-addresses (listed for mainnet). Code presence on testnet checked 2026-12-07.",
+    "$comment": "Code presence checked on BOTH Robinhood Chain mainnet and testnet via eth_getCode (2026-12-15).",
     "multicall3": "0xcA11bde05977b3631167028862bE2a173976CA11",
     "create2Deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
     "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
     "safeL2_1_3_0": "0x3E5c63644E683549055b9Be8653de26E0B4CD36E",
-    "safeProxyFactory_1_3_0": "0xa6B71E26C5e0845f74c812102Ca7114b6a896AB2"
+    "safeProxyFactory_1_3_0": "0xa6B71E26C5e0845f74c812102Ca7114b6a896AB2",
+    "safeFallbackHandler_1_3_0": "0xf48f2B2d2a534e402487b3ee7C18c33Aec0Fe5e4",
+    "safeL2_1_4_1": "0x29fcB43b46531BcA003ddC8FCB67FFE91900C762",
+    "safeProxyFactory_1_4_1": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+    "entryPointV06": "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789",
+    "entryPointV07": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+    "entryPointV08": "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108"
+  },
+  "archived": {
+    "$comment": "Previous network (no longer promoted). Contracts stay deployed; see deployments/elysium-mainnet.json.",
+    "elysiumMainnet": {
+      "chainId": 99901,
+      "nativeCurrency": "HYPE",
+      "publicRpcUrl": "https://rpc.elysium.kinetiq.xyz"
+    }
   }
 }

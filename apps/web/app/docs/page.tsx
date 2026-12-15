@@ -5,12 +5,13 @@ import { Code } from "@/components/Code";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { explorerAddress } from "@/lib/config";
-import mainnet from "../../../../deployments/mainnet.json";
+import { deployment, networkName } from "@/lib/deployment";
+import { formatEther } from "viem";
 
 export const metadata: Metadata = {
   title: "Docs",
   description:
-    "Quickstart, developer guide, FAQ, recovery and security model for QKEY Agent Vaults on Elysium.",
+    "Quickstart, developer guide, FAQ, recovery and security model for QKEY Agent Vaults on Robinhood Chain.",
 };
 
 const toc = [
@@ -27,10 +28,10 @@ const faq: { q: string; a: ReactNode }[] = [
     q: "Is QKEY quantum-proof?",
     a: (
       <>
-        No, and no product on Elysium can honestly claim that today. QKEY makes{" "}
+        No, and no product on {networkName} can honestly claim that today. QKEY makes{" "}
         <strong>fund authorization inside the vault</strong> rely on hash-based one-time signatures
-        (WOTS+), which known quantum algorithms do not break efficiently. Elysium itself, its
-        settlement to HyperEVM, the relayer and the optional guardian still use ECDSA.
+        (WOTS+), which known quantum algorithms do not break efficiently. {networkName} itself, its
+        settlement layer, the relayer and the optional guardian still use ECDSA.
       </>
     ),
   },
@@ -60,7 +61,7 @@ const faq: { q: string; a: ReactNode }[] = [
   },
   {
     q: "What does a transaction cost?",
-    a: "Signature verification costs about 90k gas on average; a full agent transfer is about 230k gas. At the testnet gas price observed (0.2 gwei) that is about 0.00005 HYPE. The relayer fee is capped by your policy.",
+    a: "Signature verification costs about 90k gas on average; a full agent transfer is about 230k gas. At the Robinhood Chain gas price observed at launch preparation (about 0.02 gwei) that is roughly 0.000005 ETH. The relayer fee is capped by your policy.",
   },
   {
     q: "Can I use one agent key file on two servers?",
@@ -105,20 +106,20 @@ const recovery: [string, string][] = [
   ],
 ];
 
-const contracts: [string, string, string][] = [
-  ["VaultFactory", mainnet.vaultFactory, "Creates vaults (CREATE2); guarded-launch caps"],
-  ["FeeManager", mainnet.feeManager, "Creation and refill fees, split and distribution"],
-  ["RelayerRegistry", mainnet.relayerRegistry, "Relayer stakes and fee rewards"],
-  ["TimelockController", mainnet.timelock, "48 h delay on every fee change"],
-  ["Admin multisig (Safe)", mainnet.admin, "Proposes timelock calls, sets launch caps"],
+const contracts: [string, string | null, string][] = [
+  ["VaultFactory", deployment.vaultFactory, "Creates vaults (CREATE2); guarded-launch caps"],
+  ["FeeManager", deployment.feeManager, "Creation and refill fees, split and distribution"],
+  ["RelayerRegistry", deployment.relayerRegistry, "Relayer stakes and fee rewards"],
+  ["TimelockController", deployment.timelock, "48 h delay on every fee change"],
+  ["Admin multisig (Safe)", deployment.admin, "Proposes timelock calls, sets launch caps"],
 ];
 
 const sdkSnippet = `import { createPublicClient, http, parseEther } from "viem";
-import { QkeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, RelayerClient, defineQkeyChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
-const chain = defineElysiumChain({
-  chainId: 99901, name: "Elysium", rpcUrl: process.env.QKEY_RPC_URL!,
+const chain = defineQkeyChain({
+  chainId: 4663, name: "Robinhood Chain", rpcUrl: process.env.QKEY_RPC_URL!,
 });
 const publicClient = createPublicClient({ chain, transport: http() });
 const { keyset, state } = await openKeyFile(process.env.QKEY_KEY_FILE!, process.env.QKEY_PASSPHRASE!);
@@ -157,8 +158,8 @@ export default function DocsPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
         <h1 className="text-4xl font-semibold tracking-tight">Docs</h1>
         <p className="mt-3 max-w-2xl text-neutral-400">
-          Everything you need to run an Agent Vault. Network: Elysium mainnet (chain 99901), guarded
-          launch with deposit caps. QKEY is unaudited: start with small amounts.
+          Everything you need to run an Agent Vault. Network: Robinhood Chain mainnet (chain 4663),
+          guarded launch with deposit caps. QKEY is unaudited: start with small amounts.
         </p>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[220px_1fr]">
@@ -181,8 +182,8 @@ export default function DocsPage() {
               <h3 className="font-medium text-white">Before you start</h3>
               <ul className="list-disc space-y-1 pl-5">
                 <li>
-                  A browser wallet (for example MetaMask or Rabby) with a little HYPE. It only{" "}
-                  <strong>pays gas</strong>; it never controls the vault.
+                  A browser wallet (for example MetaMask or Rabby) with a little ETH on Robinhood
+                  Chain. It only <strong>pays gas</strong>; it never controls the vault.
                 </li>
                 <li>
                   Two strong passphrases (at least 12 characters): one for the{" "}
@@ -208,7 +209,7 @@ export default function DocsPage() {
                   example your phone wallet.
                 </li>
                 <li>
-                  Set the policy: HYPE max per transaction and daily limit (rolling 24 h), ERC-20
+                  Set the policy: ETH max per transaction and daily limit (rolling 24 h), ERC-20
                   limits, the allowlist (recipients with <C>native</C>, contract functions such as{" "}
                   <C>transfer(address,uint256)</C>), expiry and maximum relayer fee.
                 </li>
@@ -222,7 +223,7 @@ export default function DocsPage() {
                   Download the <strong>agent key file</strong> and hand it, with its passphrase, to
                   your agent (MCP server or SDK).
                 </li>
-                <li>Send HYPE or tokens to the vault address.</li>
+                <li>Send ETH or tokens to the vault address.</li>
               </ol>
               <h3 className="pt-2 font-medium text-white">Day to day</h3>
               <ul className="list-disc space-y-1 pl-5">
@@ -335,7 +336,7 @@ export default function DocsPage() {
                 <div className="card border-amber-400/30">
                   <h3 className="font-medium text-amber-300">Still ECDSA / still trusted</h3>
                   <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
-                    <li>Elysium, its sequencer and its settlement to HyperEVM</li>
+                    <li>{networkName}, its sequencer and its settlement layer</li>
                     <li>The relayer account that pays gas (cannot move vault funds)</li>
                     <li>The optional guardian (can only freeze)</li>
                     <li>Admin keys of the ERC-20 tokens you hold</li>
@@ -363,14 +364,24 @@ export default function DocsPage() {
 
             <Section id="contracts" title="Contracts">
               <p>
-                Elysium mainnet (chain {mainnet.chainId}), deployed at block{" "}
-                {mainnet.deployedAtBlock.toLocaleString("en-US")}. Source code is verified on the
-                explorer. Vaults themselves have no admin and cannot be upgraded.
+                {deployment.deployedAtBlock !== null ? (
+                  <>
+                    {networkName} mainnet (chain {deployment.chainId}), deployed at block{" "}
+                    {deployment.deployedAtBlock.toLocaleString("en-US")}. Source code is verified on
+                    the explorer.
+                  </>
+                ) : (
+                  <>
+                    {networkName} mainnet (chain {deployment.chainId}): deployment pending. The
+                    addresses appear here once the contracts are live.
+                  </>
+                )}{" "}
+                Vaults themselves have no admin and cannot be upgraded.
               </p>
               <div className="overflow-hidden rounded-2xl border border-white/10">
                 <dl className="divide-y divide-white/5">
                   {contracts.map(([name, addr, role]) => {
-                    const href = explorerAddress(addr);
+                    const href = addr ? explorerAddress(addr) : null;
                     return (
                       <div
                         key={name}
@@ -386,7 +397,7 @@ export default function DocsPage() {
                               {addr}
                             </a>
                           ) : (
-                            addr
+                            (addr ?? <span className="text-neutral-500">pending</span>)
                           )}
                         </dd>
                       </div>
@@ -395,10 +406,9 @@ export default function DocsPage() {
                 </dl>
               </div>
               <p className="text-sm text-neutral-400">
-                Guarded launch: at most {Number(BigInt(mainnet.maxVaultBalanceWei) / 10n ** 18n)}{" "}
-                HYPE per vault and {mainnet.maxVaults} vaults. Create fee{" "}
-                {Number(mainnet.createFeeWei) / 1e18} HYPE, refill fee{" "}
-                {Number(mainnet.refillFeeWei) / 1e18} HYPE.
+                Guarded launch: at most {formatEther(deployment.maxVaultBalanceWei)} ETH per vault
+                and {deployment.maxVaults} vaults. Create fee {formatEther(deployment.createFeeWei)}{" "}
+                ETH, refill fee {formatEther(deployment.refillFeeWei)} ETH.
               </p>
             </Section>
           </div>

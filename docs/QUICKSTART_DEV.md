@@ -18,12 +18,12 @@ pnpm install && pnpm build && pnpm test      # Foundry + Node 22 required (see R
 
 ```ts
 import { createPublicClient, http, parseEther } from "viem";
-import { QkeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, RelayerClient, defineQkeyChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
-const chain = defineElysiumChain({
-  chainId: 99801,
-  name: "Elysium Testnet",
+const chain = defineQkeyChain({
+  chainId: 46630,
+  name: "Robinhood Chain Testnet",
   rpcUrl: process.env.QKEY_RPC_URL!,
   testnet: true,
 });
@@ -63,7 +63,7 @@ variables (`QKEY_KEY_FILE`, `QKEY_PASSPHRASE_FILE`).
 Choose how operations reach the chain (exactly one):
 
 - **Direct mode** (works today, no relayer needed): create a small wallet that only pays gas,
-  fund it with a little HYPE (about 0.00012 HYPE per transaction at 0.5 gwei), and point
+  fund it with a little ETH (about 0.000005 ETH per transaction at 0.02 gwei), and point
   `QKEY_GAS_KEY_FILE` at a chmod-600 file containing its `0x…` private key. It cannot move vault
   funds; `qkey_status` shows its balance and warns when it runs low.
 

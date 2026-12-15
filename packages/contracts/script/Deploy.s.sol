@@ -14,12 +14,12 @@ import {IFeeManager} from "../src/interfaces/IFeeManager.sol";
 ///         The deployer key is passed to `forge script` (`--account`, `--ledger` or
 ///         `--private-key`) and never stored in the repository.
 ///
-///         Mainnet (chain 99901) is refused unless QKEY_CONFIRM_MAINNET="I_HAVE_OWNER_APPROVAL",
+///         Mainnet (Robinhood Chain, 4663) is refused unless QKEY_CONFIRM_MAINNET="I_HAVE_OWNER_APPROVAL",
 ///         the admin is a contract (multisig), guarded-launch caps are finite, and no test token
 ///         is deployed. Deploying to mainnet additionally requires the project owner's explicit
 ///         approval (see docs/MAINNET_CHECKLIST.md).
 contract Deploy is Script {
-    uint256 internal constant MAINNET_CHAIN_ID = 99_901;
+    uint256 internal constant MAINNET_CHAIN_ID = 4663;
     uint256 internal constant MIN_TIMELOCK_DELAY = 48 hours;
 
     struct Config {
@@ -51,9 +51,9 @@ contract Deploy is Script {
         c.timelockDelay = vm.envOr("QKEY_TIMELOCK_DELAY", MIN_TIMELOCK_DELAY);
         c.createFee = vm.envOr("QKEY_CREATE_FEE_WEI", uint256(0));
         c.refillFee = vm.envOr("QKEY_REFILL_FEE_WEI", uint256(0));
-        c.minStake = vm.envOr("QKEY_RELAYER_MIN_STAKE_WEI", uint256(1 ether));
-        c.maxVaultBalance = vm.envOr("QKEY_MAX_VAULT_BALANCE_WEI", uint256(10 ether));
-        c.maxVaults = vm.envOr("QKEY_MAX_VAULTS", uint256(1000));
+        c.minStake = vm.envOr("QKEY_RELAYER_MIN_STAKE_WEI", uint256(0.1 ether));
+        c.maxVaultBalance = vm.envOr("QKEY_MAX_VAULT_BALANCE_WEI", uint256(0.1 ether));
+        c.maxVaults = vm.envOr("QKEY_MAX_VAULTS", uint256(100));
         c.deployTestToken = vm.envOr("QKEY_DEPLOY_TEST_TOKEN", block.chainid != MAINNET_CHAIN_ID);
         c.outFile = vm.envOr("QKEY_DEPLOYMENTS_FILE", string("../../deployments/local.json"));
     }
@@ -70,7 +70,7 @@ contract Deploy is Script {
             require(c.admin.code.length > 0, "mainnet admin must be a multisig contract");
             require(
                 c.maxVaultBalance > 0 && c.maxVaultBalance <= 100 ether,
-                "mainnet per-vault cap must be 0 < cap <= 100 HYPE"
+                "mainnet per-vault cap must be 0 < cap <= 100 ether"
             );
             require(c.maxVaults > 0 && c.maxVaults <= 10_000, "mainnet vault count cap must be finite");
             require(!c.deployTestToken, "no test token on mainnet");

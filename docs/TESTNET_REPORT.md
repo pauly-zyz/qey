@@ -1,3 +1,5 @@
+> **Archived.** Elysium testnet results from before the move to Robinhood Chain (D-49).
+
 # Testnet report
 
 Date: 2026-12-07. Network: Elysium testnet (chain 99801, `https://testnet-rpc.elysium.kinetiq.xyz`,

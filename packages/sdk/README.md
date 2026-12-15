@@ -1,6 +1,6 @@
 # @qey/sdk
 
-TypeScript SDK for **QKEY Agent Vaults** on Elysium: hash-based one-time keys (WOTS+) for AI agents.
+TypeScript SDK for **QKEY Agent Vaults** on Robinhood Chain: hash-based one-time keys (WOTS+) for AI agents.
 
 - Generate keysets (WOTS+ keys under one Merkle root) and encrypted key files (AES-256-GCM + scrypt)
 - `QkeyClient`: status, local policy simulation, transfers and contract calls for an agent
@@ -10,12 +10,12 @@ TypeScript SDK for **QKEY Agent Vaults** on Elysium: hash-based one-time keys (W
 
 ```ts
 import { createPublicClient, http, parseEther } from "viem";
-import { QkeyClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, defineQkeyChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
-const chain = defineElysiumChain({
-  chainId: 99901,
-  name: "Elysium",
+const chain = defineQkeyChain({
+  chainId: 4663,
+  name: "Robinhood Chain",
   rpcUrl: process.env.QKEY_RPC_URL!,
 });
 const publicClient = createPublicClient({ chain, transport: http() });
@@ -33,7 +33,7 @@ const agent = new QkeyClient({
 console.log(await agent.getStatus());
 ```
 
-Honest scope: fund authorization inside the vault uses hash-based signatures. Elysium itself, the
+Honest scope: fund authorization inside the vault uses hash-based signatures. Robinhood Chain itself, the
 relayer and the optional guardian still use ECDSA. The contracts are **unaudited**; mainnet runs as
 a guarded launch with deposit caps.
 

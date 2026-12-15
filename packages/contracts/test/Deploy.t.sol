@@ -15,7 +15,7 @@ contract DeployScriptTest is Test {
         script = new Deploy();
         vm.setEnv("QKEY_ADMIN", vm.toString(admin));
         vm.setEnv("QKEY_DEPLOYMENTS_FILE", "../../deployments/local-test.json");
-        vm.setEnv("QKEY_CREATE_FEE_WEI", "10000000000000000");
+        vm.setEnv("QKEY_CREATE_FEE_WEI", "500000000000000");
         vm.setEnv("QKEY_CONFIRM_MAINNET", "");
     }
 
@@ -28,9 +28,10 @@ contract DeployScriptTest is Test {
         assertEq(fm.owner(), d.timelock);
         assertEq(f.owner(), admin);
         assertEq(TimelockController(payable(d.timelock)).getMinDelay(), 48 hours);
-        assertEq(fm.createFeeHype(), 0.01 ether);
+        assertEq(fm.createFeeNative(), 0.0005 ether);
         assertTrue(d.testToken != address(0));
-        assertEq(f.maxVaultNativeBalance(), 10 ether);
+        assertEq(f.maxVaultNativeBalance(), 0.1 ether);
+        assertEq(f.maxVaults(), 100);
     }
 
     function test_rejectsShortTimelock() public {
@@ -42,7 +43,7 @@ contract DeployScriptTest is Test {
     }
 
     function test_mainnetGuards() public {
-        vm.chainId(99_901);
+        vm.chainId(4663);
         Deploy.Config memory c = script.readConfig();
         assertFalse(c.deployTestToken, "no test token by default on mainnet");
         vm.expectRevert(bytes("mainnet requires QKEY_CONFIRM_MAINNET=I_HAVE_OWNER_APPROVAL"));
@@ -54,7 +55,7 @@ contract DeployScriptTest is Test {
 
         vm.etch(admin, hex"00"); // pretend the admin is a contract (multisig)
         c.maxVaultBalance = 1000 ether;
-        vm.expectRevert(bytes("mainnet per-vault cap must be 0 < cap <= 100 HYPE"));
+        vm.expectRevert(bytes("mainnet per-vault cap must be 0 < cap <= 100 ether"));
         script.checkConfig(c);
 
         c.maxVaultBalance = 10 ether;

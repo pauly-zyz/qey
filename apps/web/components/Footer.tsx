@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Mark } from "./Mark";
 import { explorerAddress } from "@/lib/config";
-import mainnet from "../../../deployments/mainnet.json";
+import { factoryAddress, networkName } from "@/lib/deployment";
 
 export function Footer() {
-  const factory = mainnet.vaultFactory;
-  const href = explorerAddress(factory);
+  const factory = factoryAddress;
+  const href = factory ? explorerAddress(factory) : null;
   return (
     <footer className="relative border-t border-white/[0.06] bg-black/30">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 text-sm text-neutral-500 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -15,11 +15,14 @@ export function Footer() {
             QKEY
           </div>
           <p className="mt-3 max-w-xs leading-relaxed">
-            Agent Vaults on Elysium. Hash-based one-time keys and owner policies for AI agents.
+            Agent Vaults on {networkName}. Hash-based one-time keys and owner policies for AI
+            agents.
           </p>
           <p className="mt-4 font-mono text-xs">
             VaultFactory{" "}
-            {href ? (
+            {!factory ? (
+              <span className="text-neutral-400">deployment pending</span>
+            ) : href ? (
               <a
                 href={href}
                 target="_blank"

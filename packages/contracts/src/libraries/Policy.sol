@@ -8,7 +8,7 @@ pragma solidity ^0.8.24;
 ///      of between 24 and 26 hours that always contains the last 24 hours. Therefore the total spent
 ///      in ANY 24-hour interval never exceeds `dailyLimit`.
 library Policy {
-    /// @notice Pseudo-address for native HYPE in token limits.
+    /// @notice Pseudo-address for native token in token limits.
     address internal constant NATIVE = address(0);
     uint256 internal constant BUCKET_SECONDS = 2 hours;
     uint256 internal constant BUCKET_COUNT = 13;
@@ -21,9 +21,9 @@ library Policy {
     /// @notice Global policy settings.
     /// @param expiry Agent operations are rejected after this timestamp (0 = never expires).
     /// @param paused Owner-controlled pause of all agent operations.
-    /// @param allowAnyNativeRecipient If true, plain HYPE transfers (empty calldata) may go to any
+    /// @param allowAnyNativeRecipient If true, plain native transfers (empty calldata) may go to any
     ///        address; otherwise the recipient must be allowlisted with selector 0x00000000.
-    /// @param maxRelayerFee Maximum HYPE reimbursed to the relayer per agent operation.
+    /// @param maxRelayerFee Maximum native token reimbursed to the relayer per agent operation.
     struct Config {
         uint64 expiry;
         bool paused;

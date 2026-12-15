@@ -166,7 +166,7 @@ contract AgentVault is ReentrancyGuard, ERC721Holder, ERC1155Holder {
     /// @param op Signed operation (opType must be OP_AGENT_CALL).
     /// @param signature WOTS+ signature (2144 bytes).
     /// @param proof Merkle authentication path of the leaf.
-    /// @param relayerFee HYPE requested by msg.sender, <= min(op.maxRelayerFee, policy.maxRelayerFee).
+    /// @param relayerFee Native token requested by msg.sender, <= min(op.maxRelayerFee, policy.maxRelayerFee).
     function executeAgentOp(
         OperationLib.Operation calldata op,
         bytes calldata signature,
@@ -371,9 +371,9 @@ contract AgentVault is ReentrancyGuard, ERC721Holder, ERC1155Holder {
         emit KeysetRegistered(id, kind, p.root, p.height);
     }
 
-    /// @dev data = abi.encode(KeysetParams keyset, uint256 expectedKeysetId, bool payWithQey, uint256 maxFee)
+    /// @dev data = abi.encode(KeysetParams keyset, uint256 expectedKeysetId, bool payWithQkey, uint256 maxFee)
     function _ownerRefill(bytes calldata data) internal {
-        (KeysetParams memory p, uint256 expectedId, bool payWithQey, uint256 maxFee) =
+        (KeysetParams memory p, uint256 expectedId, bool payWithQkey, uint256 maxFee) =
             abi.decode(data, (KeysetParams, uint256, bool, uint256));
         if (expectedId != nextKeysetId) revert UnexpectedKeysetId(expectedId, nextKeysetId);
 
@@ -387,13 +387,13 @@ contract AgentVault is ReentrancyGuard, ERC721Holder, ERC1155Holder {
 
         IFeeManager fm = IVaultFactory(factory).feeManager();
         if (address(fm) != address(0)) {
-            uint256 fee = fm.quoteRefill(payWithQey);
+            uint256 fee = fm.quoteRefill(payWithQkey);
             if (fee > maxFee) revert FeeTooHigh(fee, maxFee);
             if (fee != 0) {
-                if (payWithQey) {
-                    IERC20(fm.qeyToken()).forceApprove(address(fm), fee);
+                if (payWithQkey) {
+                    IERC20(fm.qkeyToken()).forceApprove(address(fm), fee);
                     fm.collectRefillFee(true);
-                    IERC20(fm.qeyToken()).forceApprove(address(fm), 0);
+                    IERC20(fm.qkeyToken()).forceApprove(address(fm), 0);
                 } else {
                     fm.collectRefillFee{value: fee}(false);
                 }

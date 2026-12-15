@@ -1,6 +1,6 @@
 {
   "name": "@qey/mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "MCP server that lets AI agents operate a QKEY Agent Vault.",
   "type": "module",
@@ -47,8 +47,8 @@
     "post-quantum",
     "ai-agents",
     "wallet",
-    "elysium",
-    "hyperliquid"
+    "robinhood-chain",
+    "arbitrum-orbit"
   ],
   "devDependencies": {
     "tsx": "^4.23.15"

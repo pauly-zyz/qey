@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 /// @title OperationLib
-/// @notice EIP-712 encoding of QEY vault operations. The resulting digest is the message signed
+/// @notice EIP-712 encoding of QKEY vault operations. The resulting digest is the message signed
 ///         with a single WOTS+ leaf. Spec: docs/CRYPTO.md.
 library OperationLib {
     /// @notice A signed vault operation.
@@ -10,9 +10,9 @@ library OperationLib {
     /// @param keysetId Keyset the signing leaf belongs to.
     /// @param leafIndex Index of the one-time leaf within the keyset.
     /// @param target Call target (agent call) or op-specific address (owner ops).
-    /// @param value Native HYPE value (agent call) or op-specific amount.
+    /// @param value Native-token value (agent call) or op-specific amount.
     /// @param data Calldata (agent call) or ABI-encoded owner-op parameters.
-    /// @param maxRelayerFee Maximum HYPE the vault may pay the submitting relayer.
+    /// @param maxRelayerFee Maximum native token the vault may pay the submitting relayer.
     /// @param deadline Unix timestamp after which the operation is invalid.
     struct Operation {
         uint8 opType;
@@ -25,7 +25,7 @@ library OperationLib {
         uint256 deadline;
     }
 
-    string internal constant NAME = "QEY Agent Vault";
+    string internal constant NAME = "QKEY Agent Vault";
     string internal constant VERSION = "1";
 
     bytes32 internal constant DOMAIN_TYPEHASH =

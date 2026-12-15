@@ -7,14 +7,14 @@ type Line = { kind: "cmd" | "ok" | "warn" | "dim"; text: string };
 // An illustrative MCP session (example values), replayed in a loop.
 const SCRIPT: Line[] = [
   { kind: "cmd", text: "qkey_status" },
-  { kind: "dim", text: "Keys left: 16/16 · daily limit left: 0.10 HYPE" },
+  { kind: "dim", text: "Keys left: 16/16 · daily limit left: 0.05 ETH" },
   { kind: "cmd", text: 'qkey_transfer { to: "0x773a…DfE3", amount: "0.01" }' },
   { kind: "dim", text: "policy ✓  leaf #0 reserved → signed (WOTS+)" },
-  { kind: "ok", text: "confirmed · relayer paid 0.0005 HYPE · keys 15/16" },
-  { kind: "cmd", text: 'qkey_transfer { to: "0x773a…DfE3", amount: "0.06" }' },
-  { kind: "warn", text: "REJECTED by policy: maxPerTx 0.05 HYPE · no key used" },
+  { kind: "ok", text: "confirmed · relayer paid 0.000006 ETH · keys 15/16" },
+  { kind: "cmd", text: 'qkey_transfer { to: "0x773a…DfE3", amount: "0.04" }' },
+  { kind: "warn", text: "REJECTED by policy: maxPerTx 0.03 ETH · no key used" },
   { kind: "cmd", text: "qkey_history" },
-  { kind: "dim", text: "block 19974523 · leaf #0 → 0x773a…DfE3 · success" },
+  { kind: "dim", text: "block 138437520 · leaf #0 → 0x773a…DfE3 · success" },
 ];
 
 const color: Record<Line["kind"], string> = {

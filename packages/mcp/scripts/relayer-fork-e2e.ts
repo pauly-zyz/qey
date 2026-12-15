@@ -1,13 +1,15 @@
 /**
  * End-to-end check of phases 5-6 against the REAL deployed contracts on a local fork:
- * anvil fork of Elysium mainnet -> QKEY relayer (apps/relayer) -> MCP server in relayer mode.
+ * anvil fork of Robinhood Chain mainnet -> QKEY relayer (apps/relayer) -> MCP server in relayer mode.
  *
  *   pnpm --filter @qey/relayer build && pnpm --filter @qey/mcp build
  *   pnpm --filter @qey/mcp e2e:relayer-fork
  *
- * Env: QKEY_FORK_URL (default https://rpc.elysium.kinetiq.xyz), QKEY_FORK_FACTORY (default from
- * deployments/mainnet.json). Uses fresh random keys only (the public anvil dev addresses carry
- * EIP-7702 sweeper delegations on Elysium mainnet). Nothing is broadcast to a public network.
+ * Env: QKEY_FORK_URL (default https://rpc.mainnet.chain.robinhood.com), QKEY_FORK_DEPLOYMENTS
+ * (default deployments/robinhood-mainnet.json; for a pre-launch rehearsal point both at a local
+ * anvil fork where Deploy.s.sol ran), QKEY_FORK_FACTORY (overrides the factory). Uses fresh random
+ * keys only (public anvil dev addresses can carry EIP-7702 sweeper delegations on real networks).
+ * Nothing is broadcast to a public network.
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -33,7 +35,7 @@ import {
   NATIVE,
   RelayerClient,
   createVaultArgs,
-  defineElysiumChain,
+  defineQkeyChain,
   encryptKeyset,
   feeManagerAbi,
   predictVaultAddress,
@@ -46,8 +48,9 @@ import { openVaultContext } from "../src/context.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
-const FORK_URL = process.env.QKEY_FORK_URL ?? "https://rpc.elysium.kinetiq.xyz";
-const deployments = JSON.parse(readFileSync(join(root, "deployments/mainnet.json"), "utf8")) as {
+const FORK_URL = process.env.QKEY_FORK_URL ?? "https://rpc.mainnet.chain.robinhood.com";
+const DEPLOYMENTS = process.env.QKEY_FORK_DEPLOYMENTS ?? "deployments/robinhood-mainnet.json";
+const deployments = JSON.parse(readFileSync(resolve(root, DEPLOYMENTS), "utf8")) as {
   vaultFactory: Address;
   chainId: number;
 };
@@ -89,9 +92,9 @@ async function main() {
         { stdio: "ignore" },
       ),
     );
-    const chain = defineElysiumChain({
+    const chain = defineQkeyChain({
       chainId: CHAIN_ID,
-      name: "Elysium fork",
+      name: "Robinhood Chain fork",
       rpcUrl: RPC,
       testnet: false,
     });
@@ -99,7 +102,8 @@ async function main() {
     await waitFor(async () => (await publicClient.getChainId()) === CHAIN_ID, "anvil fork");
     const code = await publicClient.getCode({ address: FACTORY });
     if (!code || code === "0x") throw new Error(`no VaultFactory at ${FACTORY} on the fork`);
-    log("fork ready at block", await publicClient.getBlockNumber());
+    const forkBlock = await publicClient.getBlockNumber();
+    log("fork ready at block", forkBlock);
 
     const fund = (a: Address, wei: bigint) =>
       publicClient.request({
@@ -146,9 +150,9 @@ async function main() {
         expiry: 0n,
         paused: false,
         allowAnyNativeRecipient: false,
-        maxRelayerFee: parseEther("0.002"),
+        maxRelayerFee: parseEther("0.0005"),
       },
-      limits: [{ token: NATIVE, maxPerTx: parseEther("0.05"), dailyLimit: parseEther("0.1") }],
+      limits: [{ token: NATIVE, maxPerTx: parseEther("0.03"), dailyLimit: parseEther("0.05") }],
       allows: [{ target: recipient, selector: "0x00000000", allowed: true }],
     };
     const feeManager = (await publicClient.readContract({
@@ -177,7 +181,7 @@ async function main() {
       value: createFee,
     });
     await publicClient.waitForTransactionReceipt({ hash: ch });
-    const fh = await wallet.sendTransaction({ to: vault, value: parseEther("0.2") });
+    const fh = await wallet.sendTransaction({ to: vault, value: parseEther("0.08") });
     await publicClient.waitForTransactionReceipt({ hash: fh });
     log("vault created and funded", { vault, createFee: formatEther(createFee) });
 
@@ -214,11 +218,11 @@ async function main() {
       const out = text(tx);
       if ((tx as { isError?: boolean }).isError) throw new Error(`qkey_transfer failed:\n${out}`);
       const got = await publicClient.getBalance({ address: recipient });
-      if (got !== parseEther("0.01")) throw new Error(`recipient got ${formatEther(got)} HYPE`);
+      if (got !== parseEther("0.01")) throw new Error(`recipient got ${formatEther(got)} ETH`);
       const paid = await publicClient.getLogs({
         address: vault,
         event: parseAbiItem("event RelayerPaid(address indexed relayer, uint256 amount)"),
-        fromBlock: 0n,
+        fromBlock: forkBlock,
       });
       const fee = paid.at(-1)?.args.amount ?? 0n;
       if (paid.at(-1)?.args.relayer !== relayerAddr || fee === 0n)
@@ -234,7 +238,7 @@ async function main() {
       const sim = text(
         await client.callTool({
           name: "qkey_simulate",
-          arguments: { to: recipient, amount: "0.06" },
+          arguments: { to: recipient, amount: "0.04" },
         }),
       );
       if (!sim.includes("REJECTED")) throw new Error(`simulate did not reject:\n${sim}`);
@@ -242,7 +246,7 @@ async function main() {
 
       const over = await client.callTool({
         name: "qkey_transfer",
-        arguments: { to: recipient, amount: "0.06" },
+        arguments: { to: recipient, amount: "0.04" },
       });
       if (!(over as { isError?: boolean }).isError) throw new Error("over-limit transfer accepted");
       log("✓ over-limit transfer refused without using a key");
@@ -258,7 +262,7 @@ async function main() {
 
       const q = await rc.quote(vault, "agent");
       log("✓ relayer /v1/quote", { maxRelayerFee: formatEther(BigInt(q.maxRelayerFee)) });
-      log("all relayer + MCP checks passed on a fork of Elysium mainnet");
+      log("all relayer + MCP checks passed on a fork of Robinhood Chain mainnet");
     } finally {
       await client.close();
       await ctx.close();

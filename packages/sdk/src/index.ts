@@ -1,5 +1,5 @@
-export const SDK_VERSION = "0.2.0";
-export { defineElysiumChain, type ElysiumNetworkConfig } from "./chains.js";
+export const SDK_VERSION = "0.3.0";
+export { defineQkeyChain, DEFAULT_NATIVE_CURRENCY, type QkeyNetworkConfig } from "./chains.js";
 export * from "./crypto/index.js";
 export * from "./abi/index.js";
 export * from "./keyfile.js";

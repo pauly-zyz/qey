@@ -7,13 +7,7 @@ import {
   type PublicClient,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import {
-  QkeyClient,
-  RelayerClient,
-  defineElysiumChain,
-  keyFileInfo,
-  type Submitter,
-} from "@qey/sdk";
+import { QkeyClient, RelayerClient, defineQkeyChain, keyFileInfo, type Submitter } from "@qey/sdk";
 import { openKeyFile, readKeyFile } from "@qey/sdk/node";
 import { readGasKeyFile, resolvePassphrase, type McpConfig } from "./config.js";
 
@@ -50,12 +44,12 @@ export async function openVaultContext(cfg: McpConfig): Promise<VaultContext> {
     );
   }
 
-  const chain = defineElysiumChain({
+  const chain = defineQkeyChain({
     chainId: cfg.QKEY_CHAIN_ID,
-    name: `Elysium (${cfg.QKEY_CHAIN_ID})`,
+    name: `chain ${cfg.QKEY_CHAIN_ID}`,
     rpcUrl: cfg.QKEY_RPC_URL,
     ...(cfg.QKEY_EXPLORER_URL ? { explorerUrl: cfg.QKEY_EXPLORER_URL } : {}),
-    testnet: cfg.QKEY_CHAIN_ID !== 99901,
+    testnet: false,
   });
   const publicClient = createPublicClient({
     chain,

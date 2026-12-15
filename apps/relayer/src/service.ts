@@ -18,7 +18,7 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import {
   agentVaultAbi,
-  defineElysiumChain,
+  defineQkeyChain,
   deserializeOperation,
   vaultFactoryAbi,
   type HealthResponse,
@@ -111,9 +111,9 @@ export class RelayerService {
   ) {
     this.log = opts.logger ?? silentLogger;
     this.retryBaseMs = opts.retryBaseMs ?? 250;
-    this.chain = defineElysiumChain({
+    this.chain = defineQkeyChain({
       chainId: config.RELAYER_CHAIN_ID,
-      name: `Elysium (${config.RELAYER_CHAIN_ID})`,
+      name: `chain ${config.RELAYER_CHAIN_ID}`,
       rpcUrl: config.RELAYER_RPC_URL,
       testnet: true,
     });

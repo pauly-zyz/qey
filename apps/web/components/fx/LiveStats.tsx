@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useBlockNumber, useReadContracts } from "wagmi";
 import { formatEther } from "viem";
 import { vaultFactoryAbi } from "@qey/sdk";
-import { publicConfig } from "@/lib/config";
+import { deployment, factoryAddress, NATIVE_SYMBOL, networkName } from "@/lib/deployment";
 
 function Ticker({ value }: { value: bigint | undefined }) {
   const [flash, setFlash] = useState(false);
@@ -29,9 +29,9 @@ function Ticker({ value }: { value: bigint | undefined }) {
 }
 
 /** Live numbers read straight from the chain: latest block and vaults created. */
-export function LiveStats({ createFeeWei }: { createFeeWei: string }) {
+export function LiveStats() {
   const { data: block } = useBlockNumber({ watch: true, query: { refetchInterval: 2000 } });
-  const factory = publicConfig.factory;
+  const factory = factoryAddress;
   const { data } = useReadContracts({
     allowFailure: true,
     contracts: factory
@@ -44,7 +44,7 @@ export function LiveStats({ createFeeWei }: { createFeeWei: string }) {
   });
   const count = data?.[0]?.result as bigint | undefined;
   const max = data?.[1]?.result as bigint | undefined;
-  const network = publicConfig.chainId === 99901 ? "Elysium mainnet" : "Elysium";
+  const network = networkName;
 
   const cells: [string, React.ReactNode][] = [
     [
@@ -57,7 +57,7 @@ export function LiveStats({ createFeeWei }: { createFeeWei: string }) {
     [
       "Vaults created",
       <span key="v" className="text-white">
-        {count === undefined ? "—" : count.toString()}
+        {!factory ? "launching soon" : count === undefined ? "—" : count.toString()}
         {max !== undefined && max > 0n ? (
           <span className="text-neutral-500"> / {max.toString()} cap</span>
         ) : null}
@@ -66,7 +66,7 @@ export function LiveStats({ createFeeWei }: { createFeeWei: string }) {
     [
       "Create fee",
       <span key="f" className="text-white">
-        {formatEther(BigInt(createFeeWei))} HYPE
+        {formatEther(deployment.createFeeWei)} {NATIVE_SYMBOL}
       </span>,
     ],
   ];

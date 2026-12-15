@@ -53,7 +53,7 @@ export interface ClientOptions {
   submitter?: Submitter;
   /** Seconds until a signed operation expires (default 600). */
   deadlineSeconds?: number;
-  /** Tokens included in status/limit reports in addition to native HYPE. */
+  /** Tokens included in status/limit reports in addition to the native token (ETH). */
   trackedTokens?: Address[];
 }
 
@@ -290,7 +290,7 @@ export class QkeyClient extends BaseClient {
       const balance = await this.publicClient.getBalance({ address: this.vault });
       return {
         token,
-        symbol: "HYPE",
+        symbol: this.publicClient.chain?.nativeCurrency.symbol ?? "ETH",
         decimals: 18,
         balance,
         maxPerTx: BigInt(limit.maxPerTx),
@@ -420,7 +420,7 @@ export class QkeyClient extends BaseClient {
     });
   }
 
-  /** Transfers native HYPE (token omitted) or an ERC-20 token. */
+  /** Transfers the native token (ETH) (token omitted) or an ERC-20 token. */
   transfer(p: { to: Address; amount: bigint; token?: Address }): Promise<SubmitResult> {
     if (!p.token || p.token === NATIVE)
       return this.call({ target: p.to, value: p.amount, data: "0x" });
@@ -433,8 +433,3 @@ export class QkeyClient extends BaseClient {
 }
 
 export { BaseClient };
-
-/** @deprecated Renamed to {@link QkeyClient}; kept so code written for @qey/sdk 0.1.x keeps working. */
-export const QeyClient = QkeyClient;
-/** @deprecated Renamed to {@link QkeyClient}. */
-export type QeyClient = QkeyClient;

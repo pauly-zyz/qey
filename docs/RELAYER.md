@@ -1,21 +1,21 @@
 # Relayer
 
-The relayer submits WOTS+-signed vault operations and pays gas in HYPE; the vault reimburses it,
+The relayer submits WOTS+-signed vault operations and pays gas in ETH; the vault reimburses it,
 capped by the operation's signed `maxRelayerFee` and the vault policy. The relayer never holds
 user funds and cannot alter a signed operation (any change invalidates the signature).
 
-## ERC-4337 on Elysium (checked 2026-12-07)
+## ERC-4337 on Robinhood Chain (checked 2026-12-15)
 
-| Item                            | Finding                                                                             | Source                     |
-| ------------------------------- | ----------------------------------------------------------------------------------- | -------------------------- |
-| EntryPoint v0.6 `0x5FF1...2789` | bytecode present on testnet (23,689 B)                                              | `eth_getCode`, testnet RPC |
-| EntryPoint v0.7 `0x0000...a032` | bytecode present on testnet (16,035 B)                                              | `eth_getCode`              |
-| EntryPoint v0.8 `0x4337...F108` | bytecode present on testnet (21,738 B)                                              | `eth_getCode`              |
-| EntryPoint v0.9 `0x4337...D009` | bytecode present on testnet (22,425 B)                                              | `eth_getCode`              |
-| Official bundler / paymaster    | not documented by Kinetiq; `eth_supportedEntryPoints` unsupported on the public RPC | docs, RPC                  |
+| Item                            | Finding                                                                   | Source                                                      |
+| ------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| EntryPoint v0.6 `0x5FF1...2789` | bytecode present on mainnet and testnet (23,689 B)                        | `eth_getCode`, public RPCs                                  |
+| EntryPoint v0.7 `0x0000...a032` | bytecode present on mainnet and testnet (16,035 B)                        | `eth_getCode`                                               |
+| EntryPoint v0.8 `0x4337...F108` | bytecode present on mainnet and testnet (21,738 B)                        | `eth_getCode`                                               |
+| EntryPoint v0.9 `0x4337...D009` | bytecode present on mainnet and testnet (22,425 B)                        | `eth_getCode`                                               |
+| Bundler / paymaster             | none found; `eth_supportedEntryPoints` is not available on the public RPC | RPC (official docs not readable from the build environment) |
 
 **Decision:** QKEY's own relayer is the primary path. Reasons: (1) no documented bundler or paymaster
-service on Elysium; (2) ERC-4337 validation rules limit storage access and gas in `validateUserOp`,
+service on Robinhood Chain; (2) ERC-4337 validation rules limit storage access and gas in `validateUserOp`,
 which a ~100-160k-gas WOTS+ verification plus policy checks would strain; (3) the vault already
 implements replay protection (bitmap) and fee caps natively. A 4337 adapter (`validateUserOp` that
 verifies the WOTS+ signature) remains possible later without changing vault semantics.
@@ -59,7 +59,7 @@ State is stored in SQLite (`node:sqlite`, `RELAYER_DB_PATH`; `:memory:` for test
 
 ```bash
 pnpm --filter @qey/relayer build
-RELAYER_RPC_URL=... RELAYER_CHAIN_ID=99801 RELAYER_FACTORY=0x... \
+RELAYER_RPC_URL=... RELAYER_CHAIN_ID=46630 RELAYER_FACTORY=0x... \
 RELAYER_PRIVATE_KEY_FILE=/run/secrets/relayer_key node apps/relayer/dist/index.js
 ```
 

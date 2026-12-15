@@ -3,7 +3,7 @@
 1/
 AI agents are getting wallets. Most of them get a normal private key: one leak and everything goes.
 
-We built something different: QKEY. Quantum keys for AI agents. Now live on Elysium mainnet, guarded launch. 🧵
+We built something different: QKEY. Quantum keys for AI agents. Now live on Robinhood Chain mainnet, guarded launch. 🧵
 
 2/
 In a QKEY Agent Vault, your agent holds no reusable private key.
@@ -24,7 +24,7 @@ If something looks wrong, a guardian can freeze the vault and the owner can revo
 5/
 Why hash-based? A large enough quantum computer could break ECDSA. Hash-based signatures hold up much better.
 
-Honest scope: QKEY protects fund authorization inside the vault. Elysium itself and the relayer still use ECDSA. Nobody can claim "100% quantum-proof" today, and we don't.
+Honest scope: QKEY protects fund authorization inside the vault. Robinhood Chain itself and the relayer still use ECDSA. Nobody can claim "100% quantum-proof" today, and we don't.
 
 6/
 For builders:

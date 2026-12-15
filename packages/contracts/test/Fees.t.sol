@@ -48,10 +48,10 @@ abstract contract FeeBase is Test {
         executors[0] = multisig;
         timelock = new TimelockController(48 hours, proposers, executors, address(0));
         registry = new RelayerRegistry(address(timelock), 1 ether);
-        fm = new FeeManager(address(timelock), treasury, buyback, registry, 0.1 ether, 0.05 ether, address(0));
+        fm = new FeeManager(address(timelock), treasury, buyback, registry, 0.001 ether, 0.0005 ether, address(0));
         qkey = new QKEYToken(address(this));
         vm.startPrank(address(timelock));
-        fm.setQeyPricing(address(qkey), 1000e18, 2000); // 1 HYPE = 1000 QKEY, 20% discount
+        fm.setQkeyPricing(address(qkey), 100_000e18, 2000); // 1 ETH = 100,000 QKEY, 20% discount
         registry.addRewardToken(address(qkey));
         vm.stopPrank();
     }
@@ -59,15 +59,15 @@ abstract contract FeeBase is Test {
 
 contract FeeManagerTest is FeeBase {
     function test_defaults() public view {
-        assertEq(fm.createFeeHype(), 0.1 ether);
-        assertEq(fm.refillFeeHype(), 0.05 ether);
+        assertEq(fm.createFeeNative(), 0.001 ether);
+        assertEq(fm.refillFeeNative(), 0.0005 ether);
         (uint16 b, uint16 t, uint16 r) = fm.split();
         assertEq(b, 5000);
         assertEq(t, 3000);
         assertEq(r, 2000);
-        assertEq(fm.quoteCreate(true), 80e18); // 0.1 HYPE * 1000 * 0.8
+        assertEq(fm.quoteCreate(true), 80e18); // 0.001 ETH * 100,000 * 0.8
         assertEq(fm.quoteRefill(true), 40e18);
-        assertEq(fm.quoteRefill(false), 0.05 ether);
+        assertEq(fm.quoteRefill(false), 0.0005 ether);
         assertEq(fm.owner(), address(timelock));
     }
 
@@ -99,17 +99,17 @@ contract FeeManagerTest is FeeBase {
     function test_hardCaps() public {
         vm.startPrank(address(timelock));
         vm.expectRevert(FeeManager.FeeAboveCap.selector);
-        fm.setFees(2 ether + 1, 0);
+        fm.setFees(0.01 ether + 1, 0);
         vm.expectRevert(FeeManager.FeeAboveCap.selector);
-        fm.setFees(0, 1 ether + 1);
+        fm.setFees(0, 0.005 ether + 1);
         vm.expectRevert(FeeManager.FeeAboveCap.selector);
-        fm.setQeyPricing(address(qkey), 1, 5001);
+        fm.setQkeyPricing(address(qkey), 1, 5001);
         vm.expectRevert(FeeManager.InvalidSplit.selector);
         fm.setSplit(FeeManager.Split(4000, 3000, 2000));
         vm.expectRevert(FeeManager.InvalidSplit.selector);
         fm.setSplit(FeeManager.Split(0, 6000, 4000));
         fm.setSplit(FeeManager.Split(10_000, 0, 0));
-        fm.setFees(2 ether, 1 ether);
+        fm.setFees(0.01 ether, 0.005 ether);
         vm.expectRevert(FeeManager.InvalidAddress.selector);
         fm.setRecipients(address(0), buyback, registry);
         vm.stopPrank();
@@ -123,7 +123,7 @@ contract FeeManagerTest is FeeBase {
     }
 
     function test_timelockFlow() public {
-        bytes memory call = abi.encodeCall(FeeManager.setFees, (0.2 ether, 0.1 ether));
+        bytes memory call = abi.encodeCall(FeeManager.setFees, (0.002 ether, 0.001 ether));
         vm.prank(multisig);
         timelock.schedule(address(fm), 0, call, bytes32(0), bytes32(0), 48 hours);
         vm.prank(multisig);
@@ -132,7 +132,7 @@ contract FeeManagerTest is FeeBase {
         vm.warp(block.timestamp + 48 hours);
         vm.prank(multisig);
         timelock.execute(address(fm), 0, call, bytes32(0), bytes32(0));
-        assertEq(fm.createFeeHype(), 0.2 ether);
+        assertEq(fm.createFeeNative(), 0.002 ether);
     }
 
     function test_factoryFixedAtDeployment() public {
@@ -160,16 +160,16 @@ contract FeeManagerTest is FeeBase {
 
     function test_collectRefillAndDistribute() public {
         vm.deal(address(this), 1 ether);
-        fm.collectRefillFee{value: 0.05 ether}(false);
-        vm.expectRevert(abi.encodeWithSelector(FeeManager.WrongValue.selector, 1, 0.05 ether));
+        fm.collectRefillFee{value: 0.0005 ether}(false);
+        vm.expectRevert(abi.encodeWithSelector(FeeManager.WrongValue.selector, 1, 0.0005 ether));
         fm.collectRefillFee{value: 1}(false);
         qkey.mint(address(this), 100e18);
         qkey.approve(address(fm), 40e18);
         fm.collectRefillFee(true);
         vm.expectRevert(abi.encodeWithSelector(FeeManager.WrongValue.selector, 1, 0));
         fm.collectRefillFee{value: 1}(true);
-        assertEq(fm.pendingHype(), 0.05 ether);
-        assertEq(fm.pendingQey(), 40e18);
+        assertEq(fm.pendingNative(), 0.0005 ether);
+        assertEq(fm.pendingQkey(), 40e18);
 
         // Stake so the relayer pool has a recipient.
         address rel = makeAddr("rel");
@@ -179,21 +179,21 @@ contract FeeManagerTest is FeeBase {
 
         uint256 supplyBefore = qkey.totalSupply();
         fm.distribute();
-        assertEq(buyback.balance, 0.025 ether);
-        assertEq(treasury.balance, 0.015 ether);
-        assertEq(address(registry).balance, 1 ether + 0.01 ether);
+        assertEq(buyback.balance, 0.000_25 ether);
+        assertEq(treasury.balance, 0.000_15 ether);
+        assertEq(address(registry).balance, 1 ether + 0.0001 ether);
         assertEq(qkey.totalSupply(), supplyBefore - 20e18, "50% burned");
         assertEq(qkey.balanceOf(treasury), 12e18);
         assertEq(registry.pendingReward(rel, address(qkey)), 8e18);
-        assertEq(registry.pendingReward(rel, address(0)), 0.01 ether);
-        assertEq(fm.pendingHype(), 0);
+        assertEq(registry.pendingReward(rel, address(0)), 0.0001 ether);
+        assertEq(fm.pendingNative(), 0);
         fm.distribute(); // no-op
     }
 
     function test_burnFallbackToDead() public {
         PlainToken plain = new PlainToken();
         vm.startPrank(address(timelock));
-        fm.setQeyPricing(address(plain), 1000e18, 0);
+        fm.setQkeyPricing(address(plain), 100_000e18, 0);
         registry.addRewardToken(address(plain));
         vm.stopPrank();
         plain.mint(address(this), 100e18);
@@ -207,9 +207,9 @@ contract FeeManagerTest is FeeBase {
 
     function test_qkeyDisabled() public {
         vm.prank(address(timelock));
-        fm.setQeyPricing(address(0), 0, 0);
+        fm.setQkeyPricing(address(0), 0, 0);
         assertEq(fm.quoteRefill(true), 0);
-        vm.expectRevert(FeeManager.QeyPaymentsDisabled.selector);
+        vm.expectRevert(FeeManager.QkeyPaymentsDisabled.selector);
         fm.collectRefillFee(true);
     }
 
@@ -218,18 +218,18 @@ contract FeeManagerTest is FeeBase {
         qkey.approve(address(fm), 40e18);
         fm.collectRefillFee(true);
         vm.prank(address(timelock));
-        fm.setQeyPricing(address(0), 0, 0);
-        assertEq(fm.pendingQey(), 0);
+        fm.setQkeyPricing(address(0), 0, 0);
+        assertEq(fm.pendingQkey(), 0);
         assertEq(qkey.balanceOf(treasury), 12e18);
     }
 
-    function test_hypeSendFailureReverts() public {
+    function test_nativeSendFailureReverts() public {
         RejectingReceiver rr = new RejectingReceiver();
         vm.prank(address(timelock));
         fm.setRecipients(address(rr), buyback, registry);
         vm.deal(address(this), 1 ether);
-        fm.collectRefillFee{value: 0.05 ether}(false);
-        vm.expectRevert("HYPE transfer failed");
+        fm.collectRefillFee{value: 0.0005 ether}(false);
+        vm.expectRevert("native transfer failed");
         fm.distribute();
     }
 }
@@ -378,7 +378,7 @@ contract FeeIntegrationTest is FeeBase {
         p.config = Policy.Config(0, false, false, 0);
     }
 
-    function test_createWithHypeAndQkeyThenRefill() public {
+    function test_createWithNativeAndQkeyThenRefill() public {
         vm.deal(creator, 1 ether);
         address predicted = factory.predictAddress(creator, bytes32(0));
         TestKeyset ownerKs = new TestKeyset(block.chainid, predicted, 1, keccak256("fo"), 4);
@@ -386,15 +386,15 @@ contract FeeIntegrationTest is FeeBase {
         AgentVault.KeysetParams memory none = AgentVault.KeysetParams(0, 0);
         AgentVault.PolicyParams memory p = _policy();
         vm.prank(creator);
-        AgentVault v = factory.createVault{value: 0.1 ether}(bytes32(0), o, none, address(0), p, false);
-        assertEq(fm.pendingHype(), 0.1 ether);
+        AgentVault v = factory.createVault{value: 0.001 ether}(bytes32(0), o, none, address(0), p, false);
+        assertEq(fm.pendingNative(), 0.001 ether);
 
         qkey.mint(creator, 80e18);
         vm.prank(creator);
         qkey.approve(address(fm), 80e18);
         vm.prank(creator);
         factory.createVault(bytes32(uint256(1)), o, none, address(0), p, true);
-        assertEq(fm.pendingQey(), 80e18);
+        assertEq(fm.pendingQkey(), 80e18);
 
         // Refill paid in QKEY from the vault's own balance.
         qkey.mint(address(v), 40e18);
@@ -410,7 +410,7 @@ contract FeeIntegrationTest is FeeBase {
         });
         (bytes memory sig, bytes32[] memory proof) = ownerKs.sign(op);
         v.executeOwnerOp(op, sig, proof, 0);
-        assertEq(fm.pendingQey(), 120e18);
+        assertEq(fm.pendingQkey(), 120e18);
         assertEq(v.activeAgentKeysetId(), 2);
     }
 }

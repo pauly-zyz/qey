@@ -193,7 +193,7 @@ export function CreateVault({ onCreated }: { onCreated: (vault: Address) => void
           {agentDownloaded ? <Notice kind="ok">Agent key file downloaded.</Notice> : null}
         </div>
         <Notice kind="info">
-          Send HYPE (or tokens) to the vault address to fund it. Keep the owner backup offline.
+          Send ETH (or tokens) to the vault address to fund it. Keep the owner backup offline.
         </Notice>
         <button className="btn-ghost" onClick={() => onCreated(created.vault)}>
           Manage this vault →

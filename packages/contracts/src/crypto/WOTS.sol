@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 /// @title WOTS
-/// @notice Verifier for QEY's WOTS+ one-time signatures (keccak256, n = 32, w = 16, len = 67).
+/// @notice Verifier for QKEY's WOTS+ one-time signatures (keccak256, n = 32, w = 16, len = 67).
 /// @dev Specification: docs/CRYPTO.md. Every hash is a tweakable hash bound to a per-leaf tweak that
 ///      commits to (chainId, vault, keysetId, leafIndex), plus the chain index and step, so a hash
 ///      evaluation can never be reused across positions, leaves, keysets, vaults or chains.
@@ -21,7 +21,7 @@ library WOTS {
     uint256 internal constant SIG_BYTES = 2144;
 
     /// @notice Domain tag for the per-leaf tweak.
-    bytes32 internal constant LEAF_TAG = keccak256("QEY.WOTS.LEAF.v1");
+    bytes32 internal constant LEAF_TAG = keccak256("QKEY.WOTS.LEAF.v1");
     /// @notice Domain byte (top byte of the address word) for chain-step evaluations.
     uint256 internal constant DOMAIN_CHAIN = 0x01;
     /// @notice Domain byte for public-key compression.

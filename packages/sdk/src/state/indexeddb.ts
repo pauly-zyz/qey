@@ -13,7 +13,7 @@ export class IndexedDbStateBackend implements StateBackend {
 
   constructor(
     private readonly key: string,
-    private readonly dbName = "qey",
+    private readonly dbName = "qkey",
     private readonly factory: IDBFactory = globalThis.indexedDB,
   ) {}
 
@@ -64,7 +64,7 @@ export class IndexedDbStateBackend implements StateBackend {
     if (!locks) return; // single-context environments
     await new Promise<void>((resolve, reject) => {
       locks
-        .request(`qey:${this.key}`, { ifAvailable: true }, (lock) => {
+        .request(`qkey:${this.key}`, { ifAvailable: true }, (lock) => {
           if (!lock) {
             reject(new StateLockedError("this key file is already open in another tab"));
             return undefined;

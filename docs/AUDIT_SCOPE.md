@@ -2,7 +2,7 @@
 
 Repository: `pauly-zyz/qey`, branch `claude/affectionate-dirac-u3z9hh`; the commit is fixed when
 the audit is booked. Solidity 0.8.28 (`^0.8.24`), EVM `cancun`, optimizer 200 runs,
-OpenZeppelin Contracts v5.7.0. Target chain: Elysium (Arbitrum Orbit, ArbOS 61, chain 99901).
+OpenZeppelin Contracts v5.7.0. Target chain: Robinhood Chain (Arbitrum Orbit, ArbOS 61, chain 4663).
 
 ## In scope (priority order)
 
@@ -48,10 +48,10 @@ recommended).
 
 - The policy meters only native value and standard ERC-20 selectors (D-12); allowlisted protocols
   can move value unmetered.
-- Relayer fees are not counted toward the HYPE daily limit (D-13); bounded by `maxRelayerFee`.
+- Relayer fees are not counted toward the ETH daily limit (D-13); bounded by `maxRelayerFee`.
 - A refill whose fee exceeds the vault balance reverts with a generic error (found in e2e testing).
   A descriptive custom error is a candidate improvement.
 - Rolling-window conservativeness: 13 × 2 h buckets may block spends earlier than an exact window.
-- `block.timestamp` from the Elysium sequencer is trusted for deadlines, buckets and expiry.
+- `block.timestamp` from the Robinhood Chain sequencer is trusted for deadlines, buckets and expiry.
 - Gas: worst-case verification is about 158k gas; a full agent transaction averages about 232k gas
   (e2e on anvil).

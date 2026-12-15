@@ -5,7 +5,7 @@ import { Providers } from "./providers";
 import { Spotlight } from "@/components/fx/Spotlight";
 
 const description =
-  "Agent Vaults on Elysium where every agent transaction is authorized by a one-time, hash-based (WOTS+) key and checked against the owner's policy.";
+  "Agent Vaults on Robinhood Chain where every agent transaction is authorized by a one-time, hash-based (WOTS+) key and checked against the owner's policy.";
 
 export const metadata: Metadata = {
   title: { default: "QKEY - Quantum keys for AI agents", template: "%s - QKEY" },

@@ -7,8 +7,8 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {TimelockOwned} from "./TimelockOwned.sol";
 
 /// @title RelayerRegistry
-/// @notice Relayers stake HYPE to register and earn a pro-rata share of the relayer fee pool
-///         (HYPE and up to MAX_REWARD_TOKENS ERC-20 tokens, e.g. $QEY). Unstaking has a 7-day delay.
+/// @notice Relayers stake the native token to register and earn a pro-rata share of the relayer fee pool
+///         (the native token and up to MAX_REWARD_TOKENS ERC-20 tokens, e.g. $QKEY). Unstaking has a 7-day delay.
 /// @dev Registration is informational for clients (relayer discovery); vaults accept operations
 ///      from any submitter. No slashing in v1.
 contract RelayerRegistry is TimelockOwned, ReentrancyGuard {
@@ -30,7 +30,7 @@ contract RelayerRegistry is TimelockOwned, ReentrancyGuard {
     uint256 public totalStaked;
     mapping(address => Relayer) public relayers;
 
-    /// @notice Reward assets: index 0 is always native HYPE (address(0)).
+    /// @notice Reward assets: index 0 is always native token (address(0)).
     address[] public rewardTokens;
     mapping(address token => bool) public isRewardToken;
     mapping(address token => uint256) public accRewardPerStake;
@@ -78,7 +78,7 @@ contract RelayerRegistry is TimelockOwned, ReentrancyGuard {
 
     // ------------------------------------------------------------------ staking
 
-    /// @notice Stakes HYPE (msg.value) and sets the advertised relayer endpoint.
+    /// @notice Stakes the native token (msg.value) and sets the advertised relayer endpoint.
     function stake(string calldata endpoint) external payable nonReentrant {
         _accrue(msg.sender);
         Relayer storage r = relayers[msg.sender];

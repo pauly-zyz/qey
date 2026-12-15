@@ -13,7 +13,7 @@ import {
 } from "../src/index.js";
 import { FileStateBackend } from "../src/node.js";
 
-const KEY = "99801:0xabc:2";
+const KEY = "46630:0xabc:2";
 let n = 0;
 const mem = () => new MemoryStateBackend(`m${n++}`);
 

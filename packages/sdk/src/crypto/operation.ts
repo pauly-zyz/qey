@@ -26,8 +26,8 @@ export interface Operation {
   deadline: bigint;
 }
 
-/** Protocol constant fixed by the deployed mainnet contracts (it predates the QKEY rename): never change. */
-export const EIP712_DOMAIN_NAME = "QEY Agent Vault";
+/** Protocol constant shared with OperationLib.sol. */
+export const EIP712_DOMAIN_NAME = "QKEY Agent Vault";
 export const EIP712_DOMAIN_VERSION = "1";
 
 export const OPERATION_TYPES = {

@@ -1,7 +1,7 @@
 /**
  * Example: a scripted agent that talks to the QKEY MCP server over stdio.
  *
- *   QKEY_KEY_FILE=... QKEY_PASSPHRASE_FILE=... QKEY_RPC_URL=... QKEY_CHAIN_ID=99801 \
+ *   QKEY_KEY_FILE=... QKEY_PASSPHRASE_FILE=... QKEY_RPC_URL=... QKEY_CHAIN_ID=46630 \
  *   QKEY_RELAYER_URL=... npx tsx packages/mcp/examples/agent-script.ts 0xRecipient 0.01
  *
  * The child process inherits the QKEY_* variables; the script itself never reads the secrets.

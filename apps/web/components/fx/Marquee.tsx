@@ -8,10 +8,10 @@ const ITEMS = [
   "target + selector allowlist",
   "MCP server",
   "TypeScript SDK",
-  "gas in HYPE",
+  "gas in ETH",
   "relayer reimbursed by policy",
   "guardian can only freeze",
-  "Elysium mainnet",
+  "Robinhood Chain",
 ];
 
 /** An endless, slowly scrolling strip of what QKEY is built from. */

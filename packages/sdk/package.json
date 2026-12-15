@@ -1,6 +1,6 @@
 {
   "name": "@qey/sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "TypeScript SDK for QKEY Agent Vaults: WOTS+ keysets, Merkle proofs, signed operations.",
   "type": "module",
@@ -56,7 +56,7 @@
     "post-quantum",
     "ai-agents",
     "wallet",
-    "elysium",
-    "hyperliquid"
+    "robinhood-chain",
+    "arbitrum-orbit"
   ]
 }

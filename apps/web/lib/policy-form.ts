@@ -3,7 +3,7 @@ import { NATIVE, type PolicyInput } from "@qey/sdk";
 
 export interface AllowRow {
   target: string;
-  /** "native" (plain HYPE transfer), a 4-byte selector or a function signature. */
+  /** "native" (plain ETH transfer), a 4-byte selector or a function signature. */
   fn: string;
 }
 
@@ -15,8 +15,8 @@ export interface TokenRow {
 }
 
 export interface PolicyForm {
-  hypeMaxPerTx: string;
-  hypeDaily: string;
+  nativeMaxPerTx: string;
+  nativeDaily: string;
   maxRelayerFee: string;
   allowAnyNativeRecipient: boolean;
   expiryDays: string;
@@ -26,9 +26,9 @@ export interface PolicyForm {
 }
 
 export const defaultPolicyForm = (): PolicyForm => ({
-  hypeMaxPerTx: "0.5",
-  hypeDaily: "1",
-  maxRelayerFee: "0.01",
+  nativeMaxPerTx: "0.02",
+  nativeDaily: "0.05",
+  maxRelayerFee: "0.0005",
   allowAnyNativeRecipient: false,
   expiryDays: "90",
   paused: false,
@@ -60,8 +60,8 @@ export function toPolicyInput(
   const limits: PolicyInput["limits"] = [
     {
       token: NATIVE,
-      maxPerTx: parseEther(f.hypeMaxPerTx || "0"),
-      dailyLimit: parseEther(f.hypeDaily || "0"),
+      maxPerTx: parseEther(f.nativeMaxPerTx || "0"),
+      dailyLimit: parseEther(f.nativeDaily || "0"),
     },
   ];
   for (const t of f.tokens) {

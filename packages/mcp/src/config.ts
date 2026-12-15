@@ -22,30 +22,15 @@ export const McpConfigSchema = z.object({
   /** Comma-separated ERC-20 addresses to include in status output. */
   QKEY_TOKENS: z.string().optional(),
   QKEY_EXPLORER_URL: z.string().url().optional(),
-  /** Blocks scanned by qkey_history (Elysium has ~100 ms blocks). */
+  /** Blocks scanned by qkey_history (L2 blocks are sub-second, so this is a short window). */
   QKEY_HISTORY_BLOCKS: z.coerce.number().int().positive().default(200_000),
   QKEY_DEADLINE_SECONDS: z.coerce.number().int().min(30).max(86_400).default(600),
 });
 
 export type McpConfig = z.infer<typeof McpConfigSchema>;
 
-/**
- * Env vars were renamed from `QEY_*` to `QKEY_*` (0.2.0). Configs written for 0.1.x still work:
- * a legacy variable is used only when its `QKEY_*` counterpart is not set.
- */
-export function withLegacyEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const out: NodeJS.ProcessEnv = { ...env };
-  const legacy = "QEY_";
-  for (const [k, v] of Object.entries(env)) {
-    if (k.startsWith(legacy) && out[`QKEY_${k.slice(legacy.length)}`] === undefined) {
-      out[`QKEY_${k.slice(legacy.length)}`] = v;
-    }
-  }
-  return out;
-}
-
 export function loadMcpConfig(env: NodeJS.ProcessEnv = process.env): McpConfig {
-  const r = McpConfigSchema.safeParse(withLegacyEnv(env));
+  const r = McpConfigSchema.safeParse(env);
   if (!r.success) {
     // Only variable names and messages, never values.
     throw new Error(

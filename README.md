@@ -1,20 +1,20 @@
 # QKEY - Quantum keys for AI agents
 
-QKEY is a smart-contract wallet ("Agent Vault") for AI agents on **Elysium**, the Hyperliquid L2
-built by Kinetiq.
+QKEY is a smart-contract wallet ("Agent Vault") for AI agents on **Robinhood Chain** (chain 4663,
+an Arbitrum Orbit L2 with gas paid in ETH).
 
 Instead of an ECDSA private key, an agent holds a **keyset** of one-time **WOTS+** hash-based keys
 committed to a single Merkle root. Every key authorizes exactly one transaction, and every
 transaction must pass the owner's on-chain **Policy** (per-transaction and daily limits,
 target/selector allowlist, expiry, pause). A relayer pays gas and is reimbursed by the vault in
-HYPE within policy limits.
+ETH within policy limits.
 
 > **Status:** early development. Not audited. Do not use with real funds.
 
 ## Security scope (honest version)
 
 Hash-based signatures make **fund authorization inside the vault** resistant to known quantum
-attacks on ECDSA. They do **not** make the whole stack quantum-resistant: Elysium itself, its
+attacks on ECDSA. They do **not** make the whole stack quantum-resistant: Robinhood Chain itself, its
 settlement path, and the relayer's gas account still rely on ECDSA. See
 [docs/SECURITY.md](docs/SECURITY.md).
 

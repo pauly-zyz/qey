@@ -20,12 +20,12 @@ WebCrypto). Runs in Node.js >= 22 and modern browsers. File-system helpers live 
 
 ```ts
 import { createPublicClient, http, parseEther } from "viem";
-import { QkeyClient, RelayerClient, defineElysiumChain } from "@qey/sdk";
+import { QkeyClient, RelayerClient, defineQkeyChain } from "@qey/sdk";
 import { openKeyFile } from "@qey/sdk/node";
 
-const chain = defineElysiumChain({
+const chain = defineQkeyChain({
   chainId: Number(process.env.ELYSIUM_TESTNET_CHAIN_ID),
-  name: "Elysium Testnet",
+  name: "Robinhood Chain Testnet",
   rpcUrl: process.env.ELYSIUM_TESTNET_RPC_URL!,
   testnet: true,
 });
@@ -85,7 +85,7 @@ await state.close();
 
 ## Submitters
 
-- `{ type: "relayer", relayer }`: the default; the relayer pays gas and is reimbursed in HYPE.
+- `{ type: "relayer", relayer }`: the default; the relayer pays gas and is reimbursed in ETH.
 - `{ type: "direct", wallet }`: any viem `WalletClient` submits and pays gas itself (fee 0). The
   wallet never controls vault funds.
 

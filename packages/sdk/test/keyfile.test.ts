@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Keyset, decryptKeyFile, encryptKeyset, parseKeyFile, MIN_SCRYPT_N } from "../src/index.js";
 
 const ks = Keyset.generate({
-  chainId: 99801n,
+  chainId: 46630n,
   vault: "0x1111111111111111111111111111111111111111",
   keysetId: 2n,
   height: 4,
@@ -52,6 +52,6 @@ describe("key file", () => {
 
   it("validates structure", () => {
     expect(() => parseKeyFile({})).toThrow();
-    expect(() => parseKeyFile({ format: "qey-keyset", version: 2 })).toThrow();
+    expect(() => parseKeyFile({ format: "qkey-keyset", version: 2 })).toThrow();
   });
 });

@@ -160,8 +160,8 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     const t = text(r);
     expect(r.isError).toBeFalsy();
     expect(t).toContain("Keys left: 16/16");
-    expect(t).toContain("Remaining daily limit: 2 HYPE");
-    expect(t).toContain("balance 5 HYPE");
+    expect(t).toContain("Remaining daily limit: 2 ETH");
+    expect(t).toContain("balance 5 ETH");
   });
 
   it("qkey_simulate rejects over-limit transfers without using a key", async () => {
@@ -173,7 +173,7 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     expect(text(r)).toContain("Keys left: 16/16");
   });
 
-  it("qkey_transfer sends HYPE and reports the remaining limit", async () => {
+  it("qkey_transfer sends ETH and reports the remaining limit", async () => {
     const r = await client.callTool({
       name: "qkey_transfer",
       arguments: { to: recipient, amount: "0.5" },
@@ -182,7 +182,7 @@ describe.skipIf(!enabled)("qey mcp server on anvil", () => {
     expect(r.isError).toBeFalsy();
     expect(t).toContain("Key used: leaf #0");
     expect(t).toContain("Keys left: 15/16");
-    expect(t).toContain("Remaining daily limit: 1.5 HYPE");
+    expect(t).toContain("Remaining daily limit: 1.5 ETH");
   });
 
   it("qkey_transfer refuses policy violations as a tool error, keeping the key", async () => {

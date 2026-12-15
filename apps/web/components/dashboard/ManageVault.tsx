@@ -6,6 +6,7 @@ import {
   getAddress,
   isAddress,
   parseEther,
+  parseEventLogs,
   parseUnits,
   zeroAddress,
   type Address,
@@ -28,11 +29,15 @@ import {
   vaultFactoryAbi,
 } from "@qey/sdk";
 import { publicConfig } from "@/lib/config";
+import { deployment } from "@/lib/deployment";
 import { downloadJson, nextFrame } from "@/lib/download";
-import { formatHype } from "@/lib/format";
+import { formatEth } from "@/lib/format";
 import { defaultPolicyForm, toPolicyInput, type PolicyForm } from "@/lib/policy-form";
 import { PolicyEditor } from "./PolicyEditor";
 import { AddressLink, Field, Notice, TxLink, errMsg } from "./ui";
+
+/** Blocks scanned for history (the public RPC allows at most 10M per address-only query). */
+const HISTORY_BLOCKS = 9_000_000n;
 
 interface Status {
   balance: bigint;
@@ -41,9 +46,9 @@ interface Status {
   paused: boolean;
   expiry: bigint;
   maxRelayerFee: bigint;
-  hypeMaxPerTx: bigint;
-  hypeDaily: bigint;
-  hypeRemaining: bigint;
+  nativeMaxPerTx: bigint;
+  nativeDaily: bigint;
+  nativeRemaining: bigint;
   agentKeysetId: bigint;
   agentLeft: bigint;
   agentTotal: number;
@@ -134,9 +139,9 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
         paused: cfg.paused,
         expiry: BigInt(cfg.expiry),
         maxRelayerFee: BigInt(cfg.maxRelayerFee),
-        hypeMaxPerTx: BigInt(lim.maxPerTx),
-        hypeDaily: BigInt(lim.dailyLimit),
-        hypeRemaining: rem,
+        nativeMaxPerTx: BigInt(lim.maxPerTx),
+        nativeDaily: BigInt(lim.dailyLimit),
+        nativeRemaining: rem,
         agentKeysetId: agentId,
         agentLeft,
         agentTotal: agentId > 0n ? 2 ** Number(agentKs.height) : 0,
@@ -144,16 +149,19 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
         ownerLeft,
         ownerTotal: 2 ** Number(ownerKs.height),
       });
+      // Address-only filter: Robinhood Chain's public RPC allows 10M blocks per query, but only
+      // 100k when several event topics are OR-ed. Events are decoded locally instead.
       const latest = await publicClient.getBlockNumber();
-      const from = latest > 500_000n ? latest - 500_000n : 0n;
-      const logs = await publicClient
-        .getContractEvents({
-          address: vault,
-          abi: agentVaultAbi,
-          fromBlock: from,
-          toBlock: "latest",
-        })
-        .catch(() => []);
+      const floor = deployment.deployedAtBlock !== null ? BigInt(deployment.deployedAtBlock) : 0n;
+      const recent = latest > HISTORY_BLOCKS ? latest - HISTORY_BLOCKS : 0n;
+      const from = recent > floor ? recent : floor;
+      const raw = await publicClient
+        .getLogs({ address: vault, fromBlock: from, toBlock: "latest" })
+        .catch((e: unknown) => {
+          console.warn("history query failed:", e instanceof Error ? e.message : String(e));
+          return [];
+        });
+      const logs = parseEventLogs({ abi: agentVaultAbi, logs: raw });
       setHistory(
         logs
           .filter((l) => l.eventName !== "LeafUsed" && l.eventName !== "Received")
@@ -365,7 +373,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
 
       {status && vault ? (
         <div className="grid gap-4 md:grid-cols-4" data-testid="vault-status">
-          <Stat label="Balance" value={`${formatHype(status.balance)} HYPE`} />
+          <Stat label="Balance" value={`${formatEth(status.balance)} ETH`} />
           <Stat
             label="Agent keys left"
             value={
@@ -376,8 +384,8 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
           />
           <Stat
             label="Remaining today"
-            value={`${formatHype(status.hypeRemaining)} HYPE`}
-            sub={`daily ${formatHype(status.hypeDaily)} · per tx ${formatHype(status.hypeMaxPerTx)}`}
+            value={`${formatEth(status.nativeRemaining)} ETH`}
+            sub={`daily ${formatEth(status.nativeDaily)} · per tx ${formatEth(status.nativeMaxPerTx)}`}
           />
           <Stat
             label="Owner keys left"
@@ -414,7 +422,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
                   ? "never"
                   : new Date(Number(status.expiry) * 1000).toLocaleString()}
               </span>
-              <span>Max relayer fee: {formatHype(status.maxRelayerFee)} HYPE</span>
+              <span>Max relayer fee: {formatEth(status.maxRelayerFee)} ETH</span>
             </div>
           </div>
         </div>
@@ -583,7 +591,7 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
                   onChange={(e) => setWdAmount(e.target.value)}
                 />
               </Field>
-              <Field label="Token (empty = HYPE)">
+              <Field label="Token (empty = ETH)">
                 <input
                   className="input"
                   placeholder="0x… (18 decimals)"

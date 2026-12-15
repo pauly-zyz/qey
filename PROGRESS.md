@@ -91,7 +91,7 @@ index doubles as the one-time nonce. FFI only enabled in `FOUNDRY_PROFILE=ffi`.
 - [x] Dockerfile (non-root, read-only) + docker-compose example; key only via mounted secret file
 - [x] Tests on anvil against the real contracts via the SDK `RelayerClient` (12 tests)
 - [x] Verified against the deployed mainnet contracts on a fork, 2026-12-08:
-      `pnpm --filter @qey/mcp e2e:relayer-fork` (see docs/MAINNET_REPORT.md)
+      `pnpm --filter @qey/mcp e2e:relayer-fork` (see docs/ELYSIUM_MAINNET_REPORT.md)
 
 **Decisions:** D-30..D-36 in `docs/SECURITY.md`. SDK gained `QkeyClient.signCall` (sign without
 submitting).
@@ -173,7 +173,7 @@ CI).
 - [x] **Mainnet deployment (owner approved, 2026-12-07):** Safe 1-of-1 admin, timelock 48 h,
       registry, fee manager, factory (`deployments/mainnet.json`); on-chain role checks passed;
       mainnet-fork e2e and tiny-amount mainnet smoke test passed; fee distribution verified;
-      dashboard configured with the mainnet factory. Details: docs/MAINNET_REPORT.md.
+      dashboard configured with the mainnet factory. Details: docs/ELYSIUM_MAINNET_REPORT.md.
 
 - [x] Explorer source verification of all mainnet contracts (incl. AgentVault)
 
@@ -212,3 +212,31 @@ decisions and launch, public posts.
 - [x] Animated keyset/Merkle visualizer, scroll reveals, pointer spotlight, marquee, copy buttons
 - [x] All motion disabled under prefers-reduced-motion; content visible without JavaScript
 - [x] Playwright 14/14 green (dashboard connect race fixed)
+
+## Network move: Robinhood Chain (2026-12-15)
+
+Owner decision: launch on Robinhood Chain mainnet instead of Elysium (D-49 in `docs/SECURITY.md`).
+
+- [x] Network verified on the public RPCs and explorers: mainnet 4663, testnet 46630, ArbOS 61,
+      gas in ETH, Safe / Multicall3 / CREATE2 / EntryPoints present, explorer
+      `robinhoodchain.blockscout.com` (testnet `explorer.testnet.chain.robinhood.com`).
+- [x] Contracts: full QKEY rename (EIP-712 domain `QKEY Agent Vault`, WOTS tags `QKEY.*`, ABI names
+      `qkey*` / `*Native`); fee hard caps 0.01 / 0.005 ETH; `Deploy.s.sol` guards chain 4663 and
+      defaults to the launch caps (0.1 ETH per vault, 100 vaults, relayer stake 0.1 ETH).
+      `script/create-safe.sh` creates the admin Safe. 106 tests pass (1 FFI test skipped by default).
+- [x] SDK/MCP 0.3.0: `defineQkeyChain` (ETH by default), key file `qkey-keyset`, IndexedDB `qkey`,
+      legacy `QEY_*` env and `QeyClient` alias removed, vectors and ABIs regenerated.
+- [x] Relayer: chain-agnostic name, hot-wallet alert thresholds sized for ETH (0.02 / 0.002 ETH).
+- [x] Web: `NEXT_PUBLIC_QKEY_*` env, Robinhood Chain copy, ETH everywhere, launch state read from
+      `deployments/robinhood-mainnet.json` ("pending" until deployed). Dashboard history now
+      queries logs by address and decodes locally (the public RPC limits OR-ed topic queries to
+      100k blocks).
+- [x] Docs, README, CLAUDE.md, marketing and the DEX Screener banner updated; Elysium records
+      archived (`deployments/elysium-mainnet.json`, `docs/ELYSIUM_MAINNET_REPORT.md`).
+- [x] Rehearsal on an anvil fork of Robinhood Chain mainnet (chain ID 4663, real state): Safe +
+      `Deploy.s.sol` with the launch parameters (about 0.0001 ETH at fork gas prices), SDK lifecycle
+      e2e (create, 16 agent ops, refill, over-limit rejected, freeze/unfreeze, withdraw), relayer +
+      MCP e2e and the dashboard Playwright e2e all passed.
+- [ ] Mainnet deployment: needs the owner's approval and a funded deployer (about 0.002 ETH).
+- [ ] After deployment: verify on Blockscout, commit `deployments/robinhood-mainnet.json`, smoke
+      test, publish SDK/MCP 0.3.0.

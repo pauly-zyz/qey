@@ -8,14 +8,14 @@ component (STRIDE-style) → mitigations → residual risk.
 
 | Asset                              | Where                         | Impact if lost                    |
 | ---------------------------------- | ----------------------------- | --------------------------------- |
-| Vault funds (HYPE, ERC-20)         | `AgentVault`                  | Direct loss                       |
+| Vault funds (ETH, ERC-20)          | `AgentVault`                  | Direct loss                       |
 | Owner keyset seed                  | Encrypted owner backup file   | Full vault control                |
 | Agent keyset seed                  | Encrypted agent key file      | Spending within policy            |
 | Leaf usage state (anti-reuse)      | SDK state file / IndexedDB    | One-time key reuse → forgery risk |
 | Policy (limits, allowlist, expiry) | `AgentVault` storage          | Agent overspend                   |
 | Relayer hot wallet                 | Relayer host (mode-600 file)  | Loss of the gas float only        |
 | Fee parameters and recipients      | `FeeManager` (timelock-owned) | Fee theft / excessive fees        |
-| Relayer stakes and rewards         | `RelayerRegistry`             | Loss of staked HYPE               |
+| Relayer stakes and rewards         | `RelayerRegistry`             | Loss of staked ETH                |
 | Web dashboard code integrity       | Vercel static hosting         | Key theft through malicious JS    |
 
 ## 2. Actors
@@ -36,7 +36,7 @@ component (STRIDE-style) → mitigations → residual risk.
 3. Relayer ↔ vault: the relayer chooses only `relayerFee`, which is capped twice (signed cap and
    policy cap).
 4. Browser ↔ hosting: the dashboard is static code; the keys never leave the browser.
-5. Vault ↔ Elysium/HyperEVM: the chain itself (ECDSA, sequencer, bridge) is trusted.
+5. Vault ↔ Robinhood Chain: the chain itself (ECDSA, sequencer, bridge) is trusted.
 
 ## 4. Threats and mitigations
 
@@ -80,7 +80,7 @@ understand; the UI and docs say so.
 | Threat                                        | Mitigation                                                                                               | Residual |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------- |
 | Vault address squatting / front-run creation  | CREATE2 salt = keccak(creator, salt); keysets bound to the predicted address                             | Low      |
-| Fee admin raises fees or redirects recipients | Hard-coded caps (2 HYPE create, 1 HYPE refill, split bounds); 48 h timelock owner                        | Low      |
+| Fee admin raises fees or redirects recipients | Hard-coded caps (0.01 ETH create, 0.005 ETH refill, split bounds); 48 h timelock owner                   | Low      |
 | Refill fee drains a nearly empty vault        | Owner signs `maxFee`; refill reverts if the vault cannot pay. Revert reason is generic (see AUDIT_SCOPE) | Low      |
 | Registry stake theft / reward manipulation    | Pull-based claims, CEI, 7-day unstake delay, `nonReentrant`                                              | Low      |
 | TVL risk during launch                        | Guarded launch: per-vault native balance cap and vault-count cap (factory owner)                         | Medium   |
@@ -130,14 +130,14 @@ restoring an old state file defeats this. Recovery guidance: refill to a new key
 
 ### 4.8 Chain and infrastructure (out of QKEY's control)
 
-- Elysium sequencer, ArbOS, settlement to HyperEVM and bridges use ECDSA and their own trust
+- Robinhood Chain sequencer, ArbOS, settlement layer and bridges use ECDSA and their own trust
   assumptions. A CRQC able to break ECDSA could attack the chain itself; QKEY cannot prevent that.
 - Sequencer censorship or reorgs: deadlines limit stale operations; no other mitigation.
 - ERC-20 tokens held by vaults have their own admin and upgrade risks.
 
 ## 5. Explicit non-goals
 
-- Making Elysium or the relayer quantum-resistant.
+- Making Robinhood Chain or the relayer quantum-resistant.
 - Protecting an owner whose device and passphrase are both compromised.
 - Understanding the semantics of arbitrary allowlisted protocols.
 - Recovering lost owner keys (there is deliberately no backdoor).

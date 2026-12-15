@@ -6,7 +6,7 @@ import {KeysetMerkle} from "../../src/crypto/KeysetMerkle.sol";
 
 /// @dev Reference WOTS+ signer in Solidity (tests only). Mirrors packages/sdk/src/crypto/wots.ts.
 library WotsSigner {
-    bytes32 internal constant SK_TAG = keccak256("QEY.WOTS.SK.v1");
+    bytes32 internal constant SK_TAG = keccak256("QKEY.WOTS.SK.v1");
 
     struct Ctx {
         uint256 chainId;

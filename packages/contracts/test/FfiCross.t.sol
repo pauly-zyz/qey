@@ -7,7 +7,7 @@ import {OperationLib} from "../src/libraries/OperationLib.sol";
 
 /// @notice Fuzzed cross-test: Solidity picks random inputs, the TypeScript SDK signs them via FFI,
 ///         and the Solidity verifier must accept (and reject tampered variants).
-/// @dev Runs only with FOUNDRY_PROFILE=ffi and QKEY_FFI=1 after `pnpm --filter @qey/sdk build`.
+/// @dev Runs only with FOUNDRY_PROFILE=ffi and QKEY_FFI=1 after `pnpm --filter @qkey/sdk build`.
 contract FfiCrossTest is Test {
     CryptoHarness internal h;
 

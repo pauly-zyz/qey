@@ -5,7 +5,8 @@ This file is loaded into every Claude Code session. Keep it current.
 ## Product
 
 **QKEY ($QKEY) - "Quantum keys for AI agents."** A smart-contract wallet ("Agent Vault") for AI
-agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas paid in HYPE, full EVM).
+agents on **Robinhood Chain** (Arbitrum Orbit L2, chain 4663, gas paid in ETH, full EVM). Moved from
+Elysium on 2026-12-15 (D-49); the Elysium contracts stay deployed but are archived.
 
 - The agent holds no ECDSA key but a **keyset**: N WOTS+ (hash-based) one-time keys under one Merkle
   root. One leaf = one transaction; used leaves are marked in an on-chain bitmap, never accepted again.
@@ -14,7 +15,7 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
 - Keyset exhausted -> agent stops until the owner refills.
 - Owner actions (refill, revoke, set policy, withdraw, unfreeze, rotate owner keyset) are WOTS+-signed
   with a separate owner keyset. Optional ECDSA guardian can ONLY freeze.
-- A relayer pays gas; the vault reimburses it in HYPE within policy caps. Funds are never held by an
+- A relayer pays gas; the vault reimburses it in ETH within policy caps. Funds are never held by an
   ECDSA wallet.
 
 ### Phase spec (summary)
@@ -26,7 +27,7 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
    ReentrancyGuard; no arbitrary delegatecall; non-upgradeable), Policy library, VaultFactory
    (CREATE2 + predictAddress). Invariants: no leaf reuse, dailyLimit never exceeded, frozen rejects
    all agent ops, guardian cannot move funds. Cross-vault/chain replay tests. Slither.
-3. Fees: FeeManager (createVault & refill fees, HYPE or $QKEY with discount; default split 50%
+3. Fees: FeeManager (createVault & refill fees, ETH or $QKEY with discount; default split 50%
    burn/buyback, 30% treasury, 20% relayer pool; hard-coded fee caps; admin = multisig + 48 h
    timelock). $QKEY address set later. QKEYToken.sol testnet-only. RelayerRegistry (stake, claim,
    7-day unstake delay). docs/TOKENOMICS.md with supply/allocation/venue left blank for the owner.
@@ -50,21 +51,23 @@ agents on **Elysium**, the Hyperliquid L2 built by Kinetiq (Arbitrum Orbit, gas 
    docs/MAINNET_CHECKLIST.md, relayer & web deploy config, public docs (quickstarts, FAQ, recovery),
    docs/INCIDENT_RUNBOOK.md, marketing drafts in marketing/ (token numbers marked [ISI OLEH CHOKY]).
 
-## Networks (verified 2026-12-07 from official Kinetiq docs - never hard-code in source)
+## Networks (verified 2026-12-15 on the public RPCs and explorers - never hard-code in source)
 
-- Elysium mainnet: chain ID **99901**, public RPC `https://rpc.elysium.kinetiq.xyz`, explorer
-  `elysium.kinetiq.xyz/explorer`, settles to HyperEVM (999). Gas token HYPE. ArbOS 61.
-- Elysium testnet: chain ID **99801** (also confirmed via eth_chainId), RPC
-  `https://testnet-rpc.elysium.kinetiq.xyz`, explorer `elysium.kinetiq.xyz/testnet-explorer`,
-  settles to HyperEVM testnet (998). HYPE via faucet or bridge.
-- Docs: `https://elysium.kinetiq.xyz/docs/<page>.md` (markdown versions). Safe 1.3.0, Multicall3,
-  Permit2, CREATE2 deployer are at their usual addresses. ERC-4337 EntryPoint v0.6-v0.9 bytecode
-  exists at canonical addresses on testnet, but no official bundler/paymaster is documented.
-- QKEY mainnet deployment (2026-12-07): `deployments/mainnet.json` (VaultFactory
-  `0xe04a56E5696fcA50b899387335ECf1beFecdB9d9`, admin Safe `0x63a4AFC537CbD8310282e97cd658B34cC71d52d2`).
+- Robinhood Chain mainnet: chain ID **4663**, public RPC `https://rpc.mainnet.chain.robinhood.com`,
+  explorer (Blockscout) `https://robinhoodchain.blockscout.com`. Gas token ETH. ArbOS 61.
+- Robinhood Chain testnet: chain ID **46630**, RPC `https://rpc.testnet.chain.robinhood.com`,
+  explorer `https://explorer.testnet.chain.robinhood.com`.
+- docs.robinhood.com is a JS app whose content could not be read from the cloud environment; facts
+  were checked directly (eth_chainId, ArbSys.arbOSVersion, eth_getCode, explorer envs.js). Safe
+  1.3.0/1.4.1, Multicall3, Permit2, CREATE2 deployer and EntryPoint v0.6-v0.9 exist at canonical
+  addresses on both networks; no bundler/paymaster found.
+- Public RPC log limits: 10M blocks per eth_getLogs, but only 100k when several topics are OR-ed
+  (query by address and decode locally).
+- QKEY Robinhood mainnet deployment: `deployments/robinhood-mainnet.json` (pending until deployed).
+  Archived Elysium deployment (chain 99901): `deployments/elysium-mainnet.json`, sources at e0a74ef.
 - RPC URLs, chain IDs and explorer URLs live in `config/networks.json` and `.env` (see
-  `.env.example`). viem's built-in `elysiumTestnet` (chain 1338) is an UNRELATED chain.
-- Cloud environment "qey" allows the Kinetiq/Elysium hosts above.
+  `.env.example`).
+- Cloud environment "qey" allows the Robinhood Chain RPC and explorer hosts.
 
 ## Stack / layout
 
@@ -92,12 +95,12 @@ Commands (from repo root): `pnpm install`, `pnpm build`, `pnpm test`, `pnpm lint
 3. Security over speed. Record every security decision, with rationale, in `docs/SECURITY.md`;
    cryptographic specification and decisions in `docs/CRYPTO.md`.
 4. If something is uncertain (contract addresses, RPC, EntryPoint/paymaster availability on
-   Elysium), CHECK first; do not guess. If it still cannot be confirmed, write down the assumption
+   Robinhood Chain), CHECK first; do not guess. If it still cannot be confirmed, write down the assumption
    and ask the project owner.
 5. STOP and ask the project owner for approval before: deploying to mainnet, using real funds,
    launching a token, publishing to npm, contacting outside parties, or changing anything outside
    this repo.
-6. Never claim "100% quantum-proof" in UI, docs or marketing. State limits honestly: Elysium itself
+6. Never claim "100% quantum-proof" in UI, docs or marketing. State limits honestly: Robinhood Chain itself
    and the relayer still use ECDSA. What is quantum-resistant is fund authorization in the vault.
 7. Code, comments and docs are written in English. Reports to the project owner are written in
    Indonesian (Bahasa Indonesia).

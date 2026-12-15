@@ -18,7 +18,7 @@ Roles: **Incident lead** (owner or delegate), **Safe signers**, **Relayer operat
 | `AgentVault.freeze()`                  | Each vault's guardian  | Stops that vault's agent operations; owner ops still work |
 | Owner: pause policy / revoke keyset    | Each vault owner       | Stops the agent until the owner acts                      |
 | Owner: withdraw                        | Each vault owner       | Moves funds out with an owner key                         |
-| `VaultFactory.setGuardedLaunch(0, 0)`  | Safe (no timelock)     | Blocks new vaults and native HYPE deposits (not ERC-20)   |
+| `VaultFactory.setGuardedLaunch(0, 0)`  | Safe (no timelock)     | Blocks new vaults and native ETH deposits (not ERC-20)    |
 | Relayer: stop service / rotate key     | Relayer operator       | Stops relaying (users can still submit directly)          |
 | Vercel: roll back / disable deployment | Web admin              | Stops serving a tampered or broken dashboard              |
 | Fee changes                            | Safe via 48 h timelock | Not an emergency lever                                    |
@@ -66,7 +66,7 @@ Protection of vault funds in an incident relies on owners and guardians acting.
 
 ### 6. Chain / RPC / sequencer incident (SEV-3)
 
-1. Check the Kinetiq status page and announcements. Nothing to do on-chain.
+1. Check the Robinhood Chain status page and announcements. Nothing to do on-chain.
 2. Relayer: pause submissions while the chain is unstable (pending ops expire via deadlines).
 
 ## Contacts (fill in)
@@ -74,4 +74,4 @@ Protection of vault funds in an incident relies on owners and guardians acting.
 - Incident lead: [ISI OLEH CHOKY]
 - Safe signers: [ISI OLEH CHOKY]
 - Auditor emergency contact: [ISI OLEH CHOKY]
-- Kinetiq / Elysium contact: [ISI OLEH CHOKY]
+- Robinhood Chain contact: [ISI OLEH CHOKY]

@@ -1,27 +1,27 @@
 # Deployments
 
-`testnet.json` / `mainnet.json` are written by `packages/contracts/script/Deploy.s.sol` and are
-committed. `local*.json` files (anvil runs) are gitignored.
+| File                       | Network                        | Status                                     |
+| -------------------------- | ------------------------------ | ------------------------------------------ |
+| `robinhood-mainnet.json`   | Robinhood Chain mainnet (4663) | launch target; addresses filled at deploy  |
+| `elysium-mainnet.json`     | Elysium mainnet (99901)        | archived (D-49); sources at commit e0a74ef |
+| `elysium-mainnet-e2e.json` | Elysium mainnet smoke test     | archived                                   |
 
-**Mainnet is deployed** (`mainnet.json`, report in `docs/MAINNET_REPORT.md`). Mainnet (Elysium, chain 99901) is the launch target; the public testnet phase was skipped by owner
-decision (D-41). Follow `docs/MAINNET_CHECKLIST.md` for the mainnet deployment. The testnet
-commands below remain for optional experiments.
+Files are written by `packages/contracts/script/Deploy.s.sol`. `local*.json` files (anvil runs) are
+gitignored. Mainnet deployment follows `docs/MAINNET_CHECKLIST.md` and needs written owner approval.
 
-Testnet deployment (Elysium testnet, chain 99801, optional):
+Optional testnet deployment (Robinhood Chain testnet, chain 46630):
 
 ```bash
 cd packages/contracts
 QKEY_ADMIN=<safe-or-admin-address> QKEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
-forge script script/Deploy.s.sol --rpc-url https://testnet-rpc.elysium.kinetiq.xyz \
+forge script script/Deploy.s.sol --rpc-url https://rpc.testnet.chain.robinhood.com \
   --account <foundry-keystore-name> --broadcast
 ```
 
-Then run the lifecycle check (needs about 0.05 testnet HYPE on the payer):
+Lifecycle check (needs about 0.01 testnet ETH on the payer):
 
 ```bash
 QKEY_DEPLOYMENTS_FILE=../../deployments/testnet.json \
-QKEY_E2E_RPC_URL=https://testnet-rpc.elysium.kinetiq.xyz \
+QKEY_E2E_RPC_URL=https://rpc.testnet.chain.robinhood.com \
 QKEY_E2E_KEY_FILE=/secure/path/testnet.key pnpm --filter @qey/sdk e2e
 ```
-
-Mainnet: see `docs/MAINNET_CHECKLIST.md`. Never run without written approval from the owner.

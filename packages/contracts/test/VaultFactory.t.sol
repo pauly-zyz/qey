@@ -92,7 +92,7 @@ contract VaultFactoryFeeTest is VaultTestBase {
         token = new MockERC20();
         factory = new VaultFactory(address(this), _feeManager(), type(uint256).max, type(uint256).max);
         vm.deal(creator, 1 ether);
-        // Pay the creation fee in HYPE.
+        // Pay the creation fee in the native token.
         address predicted = factory.predictAddress(creator, SALT);
         ownerKs = new TestKeyset(block.chainid, predicted, 1, keccak256("o"), 4);
         AgentVault.KeysetParams memory o = AgentVault.KeysetParams(ownerKs.root(), 4);
@@ -103,7 +103,7 @@ contract VaultFactoryFeeTest is VaultTestBase {
         vm.deal(address(vault), 1 ether);
     }
 
-    function test_createFeeHype() public view {
+    function test_createFeeNative() public view {
         assertEq(address(fm).balance, 0.1 ether);
     }
 
@@ -128,7 +128,7 @@ contract VaultFactoryFeeTest is VaultTestBase {
         assertEq(qkey.balanceOf(address(fm)), 50e18);
     }
 
-    function test_refillFeeHype() public {
+    function test_refillFeeNative() public {
         _execOwner(
             _ownerOp(
                 16,

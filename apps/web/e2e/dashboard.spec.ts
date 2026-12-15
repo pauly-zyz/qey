@@ -4,9 +4,9 @@ import { formatEther, getAddress, parseEther, type Address } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { FORK_URL, devAccount, publicClient, wallet } from "./chain";
 
-// Guarded-launch caps on the mainnet fork allow at most 1 HYPE per vault.
-const FUND = FORK_URL ? "0.5" : "3";
-const WITHDRAW = FORK_URL ? "0.1" : "1";
+// Guarded-launch caps on the mainnet fork allow at most 0.1 ETH per vault.
+const FUND = FORK_URL ? "0.05" : "3";
+const WITHDRAW = FORK_URL ? "0.01" : "1";
 
 const OWNER_PASS = "owner passphrase for e2e 1";
 const AGENT_PASS = "agent passphrase for e2e 2";
@@ -58,7 +58,7 @@ test("create a vault with mandatory backup, then manage it as owner", async ({ p
   if (await connect.isVisible()) await connect.click();
   await expect(page.getByTestId("connected-address")).toBeVisible();
   const status = page.getByTestId("vault-status");
-  await expect(status).toContainText(`${FUND} HYPE`);
+  await expect(status).toContainText(`${FUND} ETH`);
   await expect(status).toContainText("128 / 128");
   await expect(status).toContainText("32 / 32");
 
@@ -68,9 +68,9 @@ test("create a vault with mandatory backup, then manage it as owner", async ({ p
   await page.getByTestId("unlock").click();
   await expect(page.getByText(/Owner key file unlocked/)).toBeVisible({ timeout: 30_000 });
 
-  // Withdraw 1 HYPE to account #8 (signed with a one-time owner key, gas paid by the wallet).
+  // Withdraw to account #8 (signed with a one-time owner key, gas paid by the wallet).
   // On a mainnet fork the public anvil dev addresses carry EIP-7702 "sweeper" delegations that
-  // forward incoming HYPE, so withdraw to a fresh address there.
+  // forward incoming ETH, so withdraw to a fresh address there.
   const to = FORK_URL ? privateKeyToAccount(generatePrivateKey()).address : devAccount(8).address;
   const before = await publicClient.getBalance({ address: to });
   await page.getByTestId("wd-to").fill(to);

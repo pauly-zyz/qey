@@ -1,0 +1,18 @@
+{
+  "status": "pending",
+  "$comment": "Robinhood Chain mainnet: launch parameters approved by the owner (D-49). Contract addresses are filled in by script/Deploy.s.sol at deployment.",
+  "chainId": 4663,
+  "createFeeWei": 500000000000000,
+  "refillFeeWei": 250000000000000,
+  "maxVaultBalanceWei": 100000000000000000,
+  "maxVaults": 100,
+  "timelockDelay": 172800,
+  "admin": null,
+  "deployer": null,
+  "deployedAtBlock": null,
+  "feeManager": null,
+  "relayerRegistry": null,
+  "timelock": null,
+  "vaultFactory": null,
+  "testToken": null
+}

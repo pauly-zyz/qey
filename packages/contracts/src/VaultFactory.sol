@@ -45,15 +45,15 @@ contract VaultFactory is IVaultFactory, Ownable2Step {
         emit GuardedLaunchSet(maxVaultNativeBalance_, maxVaults_);
     }
 
-    /// @notice Creates and initializes a vault. With HYPE fees, msg.value must equal the quote;
-    ///         with $QEY fees, approve the fee manager first and send no value.
+    /// @notice Creates and initializes a vault. With native fees, msg.value must equal the quote;
+    ///         with $QKEY fees, approve the fee manager first and send no value.
     function createVault(
         bytes32 salt,
         AgentVault.KeysetParams calldata ownerKeyset,
         AgentVault.KeysetParams calldata agentKeyset,
         address guardian,
         AgentVault.PolicyParams calldata policy,
-        bool payWithQey
+        bool payWithQkey
     ) external payable returns (AgentVault vault) {
         if (vaultCount >= maxVaults) revert VaultCapReached();
         unchecked {
@@ -64,10 +64,10 @@ contract VaultFactory is IVaultFactory, Ownable2Step {
         isVault[address(vault)] = true;
         vault.initialize(ownerKeyset, agentKeyset, guardian, policy);
         if (address(feeManager) != address(0)) {
-            uint256 fee = feeManager.quoteCreate(payWithQey);
-            uint256 expectedValue = payWithQey ? 0 : fee;
+            uint256 fee = feeManager.quoteCreate(payWithQkey);
+            uint256 expectedValue = payWithQkey ? 0 : fee;
             if (msg.value != expectedValue) revert UnexpectedFee(msg.value, expectedValue);
-            if (fee != 0) feeManager.collectCreateFee{value: msg.value}(msg.sender, payWithQey);
+            if (fee != 0) feeManager.collectCreateFee{value: msg.value}(msg.sender, payWithQkey);
         } else if (msg.value != 0) {
             revert UnexpectedFee(msg.value, 0);
         }

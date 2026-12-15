@@ -1,25 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { defineElysiumChain } from "../src/index.js";
+import { defineQkeyChain } from "../src/index.js";
 
-describe("defineElysiumChain", () => {
-  it("builds a chain from config", () => {
-    const chain = defineElysiumChain({
+describe("defineQkeyChain", () => {
+  it("builds a chain from config (ETH by default)", () => {
+    const chain = defineQkeyChain({
       chainId: 12345,
       name: "Test",
       rpcUrl: "http://127.0.0.1:8545",
       testnet: true,
     });
     expect(chain.id).toBe(12345);
-    expect(chain.nativeCurrency.symbol).toBe("HYPE");
+    expect(chain.nativeCurrency.symbol).toBe("ETH");
     expect(chain.blockExplorers).toBeUndefined();
+  });
+
+  it("accepts a custom native currency", () => {
+    const chain = defineQkeyChain({
+      chainId: 1,
+      name: "x",
+      rpcUrl: "http://a",
+      testnet: true,
+      nativeCurrency: { name: "Test", symbol: "TST", decimals: 18 },
+    });
+    expect(chain.nativeCurrency.symbol).toBe("TST");
   });
 
   it("rejects invalid input", () => {
     expect(() =>
-      defineElysiumChain({ chainId: 0, name: "x", rpcUrl: "http://a", testnet: true }),
+      defineQkeyChain({ chainId: 0, name: "x", rpcUrl: "http://a", testnet: true }),
     ).toThrow();
     expect(() =>
-      defineElysiumChain({ chainId: 1, name: "x", rpcUrl: "ftp://a", testnet: true }),
+      defineQkeyChain({ chainId: 1, name: "x", rpcUrl: "ftp://a", testnet: true }),
     ).toThrow();
   });
 });

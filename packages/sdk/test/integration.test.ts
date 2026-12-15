@@ -150,7 +150,7 @@ describe.skipIf(!enabled)("SDK <-> contracts on anvil", () => {
     expect(s.assets[1]!.remainingDaily).toBe(parseEther("150"));
   });
 
-  it("transfers HYPE and burns exactly one leaf", async () => {
+  it("transfers ETH and burns exactly one leaf", async () => {
     const before = await a.publicClient.getBalance({ address: recipient });
     const r = await agent.transfer({ to: recipient, amount: parseEther("0.5") });
     expect(r.leafIndex).toBe(0);

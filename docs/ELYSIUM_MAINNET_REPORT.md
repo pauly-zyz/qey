@@ -1,3 +1,8 @@
+> **Archived (2026-12-15).** This report covers the earlier Elysium deployment (chain 99901, gas in
+> HYPE). QKEY moved its launch to Robinhood Chain (D-49); those contracts stay deployed but are no
+> longer promoted. The verified sources are at git commit `e0a74ef`. Addresses:
+> `deployments/elysium-mainnet.json`.
+
 # Mainnet report (Elysium, chain 99901)
 
 Status: **deployed 2026-12-07 (guarded launch), unaudited.** This file collects the pre-deployment
@@ -34,7 +39,7 @@ vault, 50 vaults, no test token.
 
 ## Deployment
 
-Block 19,251,972. Machine-readable: [`deployments/mainnet.json`](../deployments/mainnet.json).
+Block 19,251,972. Machine-readable: [`deployments/elysium-mainnet.json`](../deployments/elysium-mainnet.json).
 
 | Contract                        | Address                                      |
 | ------------------------------- | -------------------------------------------- |
@@ -68,7 +73,7 @@ by mistake and is not used by the protocol.
 ## Smoke test on mainnet (tiny amounts)
 
 `QKEY_E2E_ALLOW_MAINNET=I_HAVE_OWNER_APPROVAL pnpm --filter @qey/sdk e2e` with the deployer as payer
-and guardian. Full transaction list: [`deployments/mainnet-e2e.json`](../deployments/mainnet-e2e.json).
+and guardian. Full transaction list: [`deployments/elysium-mainnet-e2e.json`](../deployments/elysium-mainnet-e2e.json).
 
 | Step                                                      | Result / tx                                                              |
 | --------------------------------------------------------- | ------------------------------------------------------------------------ |

@@ -25,7 +25,7 @@ contract AgentVaultTest is VaultTestBase {
         AgentVault.Keyset memory k = vault.getKeyset(2);
         assertEq(k.root, agentKs.root());
         assertEq(k.kind, 2);
-        assertEq(vault.tokenLimit(address(0)).dailyLimit, HYPE_DAILY);
+        assertEq(vault.tokenLimit(address(0)).dailyLimit, NATIVE_DAILY);
         assertTrue(vault.isAllowed(recipient, bytes4(0)));
         assertEq(vault.policyConfig().maxRelayerFee, MAX_RELAYER_FEE);
         assertEq(vault.domainSeparator(), OperationLib.domainSeparator(block.chainid, address(vault)));
@@ -77,7 +77,7 @@ contract AgentVaultTest is VaultTestBase {
         assertTrue(vault.isLeafUsed(2, 0));
         assertEq(vault.usedBitmapWord(2, 0), 1);
         assertEq(vault.remainingLeaves(2), 15);
-        assertEq(vault.remainingDaily(address(0)), HYPE_DAILY - 0.5 ether);
+        assertEq(vault.remainingDaily(address(0)), NATIVE_DAILY - 0.5 ether);
         assertEq(vault.spentInWindow(address(0)), 0.5 ether);
     }
 
@@ -252,8 +252,8 @@ contract AgentVaultTest is VaultTestBase {
 
     function test_maxPerTx() public {
         _expectAgentRevert(
-            _agentOp(recipient, HYPE_PER_TX + 1, ""),
-            abi.encodeWithSelector(Policy.ExceedsMaxPerTx.selector, address(0), HYPE_PER_TX + 1, HYPE_PER_TX)
+            _agentOp(recipient, NATIVE_PER_TX + 1, ""),
+            abi.encodeWithSelector(Policy.ExceedsMaxPerTx.selector, address(0), NATIVE_PER_TX + 1, NATIVE_PER_TX)
         );
         _expectAgentRevert(
             _agentOp(address(token), 0, abi.encodeCall(IERC20.transfer, (recipient, TOKEN_PER_TX + 1))),
@@ -270,10 +270,10 @@ contract AgentVaultTest is VaultTestBase {
         );
         // 24 hours later the earliest spend may still be inside the conservative window.
         vm.warp(block.timestamp + 24 hours);
-        assertLe(vault.remainingDaily(address(0)), HYPE_DAILY);
+        assertLe(vault.remainingDaily(address(0)), NATIVE_DAILY);
         // After 26 hours everything has rolled out.
         vm.warp(block.timestamp + 2 hours);
-        assertEq(vault.remainingDaily(address(0)), HYPE_DAILY);
+        assertEq(vault.remainingDaily(address(0)), NATIVE_DAILY);
         assertTrue(_execAgent(_agentOp(recipient, 1 ether, "")));
     }
 
@@ -426,7 +426,7 @@ contract AgentVaultTest is VaultTestBase {
     function test_crossChainReplayRejected() public {
         OperationLib.Operation memory op = _agentOp(recipient, 0.1 ether, "");
         (bytes memory sig, bytes32[] memory proof) = agentKs.sign(op);
-        vm.chainId(99_901);
+        vm.chainId(4663);
         vm.prank(relayer);
         vm.expectRevert(AgentVault.InvalidSignature.selector);
         vault.executeAgentOp(op, sig, proof, 0);

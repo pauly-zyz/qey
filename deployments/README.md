@@ -1,10 +1,10 @@
 # Deployments
 
-| File                       | Network                        | Status                                     |
-| -------------------------- | ------------------------------ | ------------------------------------------ |
-| `robinhood-mainnet.json`   | Robinhood Chain mainnet (4663) | launch target; addresses filled at deploy  |
-| `elysium-mainnet.json`     | Elysium mainnet (99901)        | archived (D-49); sources at commit e0a74ef |
-| `elysium-mainnet-e2e.json` | Elysium mainnet smoke test     | archived                                   |
+| File                       | Network                        | Status                                         |
+| -------------------------- | ------------------------------ | ---------------------------------------------- |
+| `robinhood-mainnet.json`   | Robinhood Chain mainnet (4663) | deployed 2026-12-15 (`docs/MAINNET_REPORT.md`) |
+| `elysium-mainnet.json`     | Elysium mainnet (99901)        | archived (D-49); sources at commit e0a74ef     |
+| `elysium-mainnet-e2e.json` | Elysium mainnet smoke test     | archived                                       |
 
 Files are written by `packages/contracts/script/Deploy.s.sol`. `local*.json` files (anvil runs) are
 gitignored. Mainnet deployment follows `docs/MAINNET_CHECKLIST.md` and needs written owner approval.

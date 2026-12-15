@@ -10,6 +10,8 @@ export interface Deployment {
   maxVaultBalanceWei: bigint;
   maxVaults: number;
   deployedAtBlock: number | null;
+  /** True once every contract's source is verified on the explorer. */
+  sourceVerified: boolean;
   admin: Address | null;
   feeManager: Address | null;
   relayerRegistry: Address | null;
@@ -27,6 +29,7 @@ export const deployment: Deployment = {
   maxVaultBalanceWei: BigInt(d.maxVaultBalanceWei as number),
   maxVaults: Number(d.maxVaults),
   deployedAtBlock: typeof d.deployedAtBlock === "number" ? d.deployedAtBlock : null,
+  sourceVerified: d.sourceVerified === true,
   admin: addr(d.admin),
   feeManager: addr(d.feeManager),
   relayerRegistry: addr(d.relayerRegistry),

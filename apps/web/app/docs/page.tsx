@@ -367,8 +367,10 @@ export default function DocsPage() {
                 {deployment.deployedAtBlock !== null ? (
                   <>
                     {networkName} mainnet (chain {deployment.chainId}), deployed at block{" "}
-                    {deployment.deployedAtBlock.toLocaleString("en-US")}. Source code is verified on
-                    the explorer.
+                    {deployment.deployedAtBlock.toLocaleString("en-US")}.{" "}
+                    {deployment.sourceVerified
+                      ? "Source code is verified on the explorer."
+                      : "Source verification on the explorer is in progress; the sources are in this repository."}
                   </>
                 ) : (
                   <>

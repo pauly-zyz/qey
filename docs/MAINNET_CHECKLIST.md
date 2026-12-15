@@ -27,8 +27,8 @@ is a contract (multisig), the guarded-launch caps are finite, and no test token 
       mainnet state and the mainnet guards): Safe via `script/create-safe.sh`, `Deploy.s.sol` with
       the launch parameters, SDK lifecycle e2e, relayer + MCP e2e and the dashboard Playwright e2e
       all passed (`PROGRESS.md`, 2026-12-15).
-- [ ] Re-check gas price and RPC on deployment day.
-- [ ] Deployer: fresh account, funded with about 0.002 ETH on Robinhood Chain (rehearsal used
+- [x] Re-check gas price and RPC on deployment day (0.02 gwei).
+- [x] Deployer: fresh account, funded with about 0.002 ETH on Robinhood Chain (rehearsal used
       about 0.0001 ETH for the Safe and all contracts). It has no privileges after deployment.
 
 ## C. Deployment commands (requires owner approval)
@@ -52,12 +52,12 @@ forge script script/Deploy.s.sol --rpc-url $RPC --account <deployer> --broadcast
 
 - [ ] Verify every contract on Blockscout:
       `forge verify-contract <addr> <path:Name> --chain-id 4663 --verifier blockscout --verifier-url https://robinhoodchain.blockscout.com/api/ --constructor-args <abi-encoded>`.
-- [ ] Check on-chain: `FeeManager.owner() == timelock`, `FeeManager.factory() == VaultFactory`,
+- [x] Check on-chain: `FeeManager.owner() == timelock`, `FeeManager.factory() == VaultFactory`,
       `VaultFactory.owner() == Safe`, timelock `getMinDelay() >= 172800`, proposer/executor roles
       held by the Safe only, the deployer holds no role.
-- [ ] Commit `deployments/robinhood-mainnet.json` (the website reads it).
+- [x] Commit `deployments/robinhood-mainnet.json` (the website reads it).
 - [ ] Relayer: mainnet config (`apps/relayer/deploy/`), hot wallet with a small ETH float.
-- [ ] Smoke test with tiny amounts: create a vault, fund 0.01 ETH, one agent transfer, one
+- [x] Smoke test with tiny amounts (0.0003 ETH; relayer step covered by the fork e2e): create a vault, fund 0.01 ETH, one agent transfer, one
       over-limit attempt (must be rejected), refill, freeze + unfreeze, withdraw everything. Record
       transaction hashes in `docs/MAINNET_REPORT.md`.
 

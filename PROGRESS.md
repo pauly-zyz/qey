@@ -237,6 +237,11 @@ Owner decision: launch on Robinhood Chain mainnet instead of Elysium (D-49 in `d
       `Deploy.s.sol` with the launch parameters (about 0.0001 ETH at fork gas prices), SDK lifecycle
       e2e (create, 16 agent ops, refill, over-limit rejected, freeze/unfreeze, withdraw), relayer +
       MCP e2e and the dashboard Playwright e2e all passed.
-- [ ] Mainnet deployment: needs the owner's approval and a funded deployer (about 0.002 ETH).
-- [ ] After deployment: verify on Blockscout, commit `deployments/robinhood-mainnet.json`, smoke
-      test, publish SDK/MCP 0.3.0.
+- [x] Mainnet deployment (owner-approved, 2026-12-15): Safe `0x44CA…fcf8` (owner `0x4b08…2195`),
+      VaultFactory `0x7C60…6375`, FeeManager, RelayerRegistry, Timelock; role checks passed; smoke
+      test on mainnet passed (`docs/MAINNET_REPORT.md`); leftover deployer ETH returned. A first
+      smoke-test attempt left 0.00012 ETH in an unrecoverable test vault (script fixed).
+- [x] Website points at the new factory (`vercel.json`).
+- [ ] Source verification on Blockscout (blocked from the cloud environment; files in
+      `deployments/verification/robinhood-mainnet/`).
+- [ ] Publish SDK/MCP 0.3.0 (Release workflow).

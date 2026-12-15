@@ -63,7 +63,9 @@ Elysium on 2026-12-15 (D-49); the Elysium contracts stay deployed but are archiv
   addresses on both networks; no bundler/paymaster found.
 - Public RPC log limits: 10M blocks per eth_getLogs, but only 100k when several topics are OR-ed
   (query by address and decode locally).
-- QKEY Robinhood mainnet deployment: `deployments/robinhood-mainnet.json` (pending until deployed).
+- QKEY Robinhood mainnet deployment (2026-12-15): `deployments/robinhood-mainnet.json` (VaultFactory
+  `0x7C6001AA1a7fFd59B43549AaCe04f5b5d2ef6375`, admin Safe `0x44CAC375c194d84664C7dfb2936a88959E00fcf8`).
+  Report: `docs/MAINNET_REPORT.md`. Blockscout's API blocks the cloud environment (bot challenge).
   Archived Elysium deployment (chain 99901): `deployments/elysium-mainnet.json`, sources at e0a74ef.
 - RPC URLs, chain IDs and explorer URLs live in `config/networks.json` and `.env` (see
   `.env.example`).

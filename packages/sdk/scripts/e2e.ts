@@ -12,7 +12,8 @@
  *
  * The funded account only pays gas and the vault deposit; it never authorizes vault funds.
  */
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { homedir } from "node:os";
 import {
   createPublicClient,
@@ -39,6 +40,7 @@ import {
   agentVaultAbi,
   createVaultArgs,
   defineQkeyChain,
+  encryptKeyset,
   feeManagerAbi,
   keysetKey,
   predictVaultAddress,
@@ -113,8 +115,10 @@ async function main() {
   const cid = BigInt(chainId);
   const ownerKs = Keyset.generate({ chainId: cid, vault, keysetId: 1n, height: 4 });
   let agentKs = Keyset.generate({ chainId: cid, vault, keysetId: 2n, height: AGENT_HEIGHT });
-  const recipient = privateKeyToAccount(generatePrivateKey()).address;
-  const perTx = parseEther("0.0001");
+  // QKEY_E2E_RECIPIENT lets a mainnet smoke test send the tiny transfers back to the payer.
+  const recipient = (process.env.QKEY_E2E_RECIPIENT ??
+    privateKeyToAccount(generatePrivateKey()).address) as Address;
+  const perTx = parseEther(process.env.QKEY_E2E_PER_TX ?? "0.0001");
   const fm = (await publicClient.readContract({
     address: dep.vaultFactory,
     abi: vaultFactoryAbi,
@@ -129,6 +133,33 @@ async function main() {
           functionName: "quoteCreate",
           args: [false],
         })) as bigint);
+  // Public networks: the vault must hold enough for the refill fee (paid from the vault) plus the
+  // transfers, and the owner keyset is backed up (encrypted) so leftovers can always be withdrawn.
+  const fund = parseEther(process.env.QKEY_E2E_FUND ?? "0.02");
+  const refillQuote =
+    fm === zeroAddress
+      ? 0n
+      : ((await publicClient.readContract({
+          address: fm,
+          abi: feeManagerAbi,
+          functionName: "quoteRefill",
+          args: [false],
+        })) as bigint);
+  if (fund < refillQuote + perTx * 4n)
+    throw new Error(
+      `QKEY_E2E_FUND ${formatEther(fund)} is below refill fee ${formatEther(refillQuote)} + transfers`,
+    );
+  const backupDir = process.env.QKEY_E2E_BACKUP_DIR?.replace(/^~/, homedir());
+  if (backupDir) {
+    const pass = process.env.QKEY_E2E_BACKUP_PASS;
+    if (!pass || pass.length < 12) throw new Error("QKEY_E2E_BACKUP_PASS (>= 12 chars) required");
+    mkdirSync(backupDir, { recursive: true, mode: 0o700 });
+    const file = join(backupDir, `owner-${vault}.keyset.json`);
+    writeFileSync(file, JSON.stringify(await encryptKeyset(ownerKs, "owner", pass)), {
+      mode: 0o600,
+    });
+    log("owner keyset backed up", file);
+  }
   const createTx = await wallet.writeContract({
     address: dep.vaultFactory,
     abi: vaultFactoryAbi,
@@ -150,9 +181,9 @@ async function main() {
   });
   const createRcpt = await publicClient.waitForTransactionReceipt({ hash: createTx });
   step("create vault", { vault, tx: createTx, gasUsed: createRcpt.gasUsed, createFee });
-  const fundTx = await wallet.sendTransaction({ to: vault, value: parseEther("0.02") });
+  const fundTx = await wallet.sendTransaction({ to: vault, value: fund });
   await publicClient.waitForTransactionReceipt({ hash: fundTx });
-  step("fund vault", { amount: "0.02", tx: fundTx });
+  step("fund vault", { amount: formatEther(fund), tx: fundTx });
 
   const mkState = (ks: Keyset, tag: string) =>
     LeafStateManager.open(new MemoryStateBackend(`e2e-${tag}-${ks.info.keysetId}`), {

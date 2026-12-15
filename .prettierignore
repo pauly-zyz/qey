@@ -14,3 +14,4 @@ packages/sdk/src/abi
 .next-*
 test-results
 playwright-report
+deployments/verification

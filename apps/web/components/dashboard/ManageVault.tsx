@@ -152,7 +152,10 @@ export function ManageVault({ initialVault }: { initialVault?: Address | null })
       // Address-only filter: Robinhood Chain's public RPC allows 10M blocks per query, but only
       // 100k when several event topics are OR-ed. Events are decoded locally instead.
       const latest = await publicClient.getBlockNumber();
-      const floor = deployment.deployedAtBlock !== null ? BigInt(deployment.deployedAtBlock) : 0n;
+      const floor =
+        deployment.deployedAtBlock !== null && publicConfig.chainId === deployment.chainId
+          ? BigInt(deployment.deployedAtBlock)
+          : 0n;
       const recent = latest > HISTORY_BLOCKS ? latest - HISTORY_BLOCKS : 0n;
       const from = recent > floor ? recent : floor;
       const raw = await publicClient

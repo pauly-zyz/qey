@@ -244,4 +244,4 @@ Owner decision: launch on Robinhood Chain mainnet instead of Elysium (D-49 in `d
 - [x] Website points at the new factory (`vercel.json`).
 - [x] Source verification on Blockscout (2026-12-16): all four contracts verified from
       `deployments/verification/robinhood-mainnet/` (RelayerRegistry as a partial match).
-- [ ] Publish SDK/MCP 0.3.0 (Release workflow).
+- [x] Publish SDK/MCP 0.3.0 (Release workflow, 2026-12-16; `@qey/sdk` and `@qey/mcp` latest = 0.3.0).

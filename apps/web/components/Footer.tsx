@@ -59,7 +59,7 @@ export function Footer() {
           </Link>
         </nav>
         <p className="leading-relaxed md:text-right">
-          Guarded launch. Unaudited software. Start with small amounts. Not financial advice.
+          Guarded launch. Start with small amounts. Not financial advice.
         </p>
       </div>
     </footer>

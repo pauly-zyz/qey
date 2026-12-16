@@ -131,7 +131,7 @@ export default function Home() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
                 </span>
-                {isLive ? "Live" : "Launching"} on {networkName} · guarded launch · unaudited
+                {isLive ? "Live" : "Launching"} on {networkName} · guarded launch
               </p>
               <h1 className="mt-7 text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.2rem]">
                 QKEY — <span className="text-gradient shimmer">Quantum keys</span> for AI agents.
@@ -311,7 +311,7 @@ export default function Home() {
                     "The relayer that pays gas uses an ECDSA account. It cannot move vault funds, but it can refuse service",
                     "The optional guardian is ECDSA. It can only freeze",
                     "Tokens you hold (ERC-20 contracts) have their own admin keys",
-                    "Contracts are unaudited. Keep amounts small; launch caps limit deposits until an audit is done",
+                    "Guarded launch: deposit caps limit how much a vault can hold. Keep amounts small",
                     "Lose your owner backup and passphrase and the vault cannot be recovered",
                   ].map((t) => (
                     <li key={t} className="flex gap-2">

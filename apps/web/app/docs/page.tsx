@@ -159,7 +159,7 @@ export default function DocsPage() {
         <h1 className="text-4xl font-semibold tracking-tight">Docs</h1>
         <p className="mt-3 max-w-2xl text-neutral-400">
           Everything you need to run an Agent Vault. Network: Robinhood Chain mainnet (chain 4663),
-          guarded launch with deposit caps. QKEY is unaudited: start with small amounts.
+          guarded launch with deposit caps: start with small amounts.
         </p>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[220px_1fr]">

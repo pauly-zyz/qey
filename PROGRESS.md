@@ -242,6 +242,6 @@ Owner decision: launch on Robinhood Chain mainnet instead of Elysium (D-49 in `d
       test on mainnet passed (`docs/MAINNET_REPORT.md`); leftover deployer ETH returned. A first
       smoke-test attempt left 0.00012 ETH in an unrecoverable test vault (script fixed).
 - [x] Website points at the new factory (`vercel.json`).
-- [ ] Source verification on Blockscout (blocked from the cloud environment; files in
-      `deployments/verification/robinhood-mainnet/`).
+- [x] Source verification on Blockscout (2026-12-16): all four contracts verified from
+      `deployments/verification/robinhood-mainnet/` (RelayerRegistry as a partial match).
 - [ ] Publish SDK/MCP 0.3.0 (Release workflow).

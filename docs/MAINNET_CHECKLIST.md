@@ -50,7 +50,7 @@ forge script script/Deploy.s.sol --rpc-url $RPC --account <deployer> --broadcast
 
 ## D. Right after deployment
 
-- [ ] Verify every contract on Blockscout:
+- [x] Verify every contract on Blockscout (done 2026-12-16, see `docs/MAINNET_REPORT.md`):
       `forge verify-contract <addr> <path:Name> --chain-id 4663 --verifier blockscout --verifier-url https://robinhoodchain.blockscout.com/api/ --constructor-args <abi-encoded>`.
 - [x] Check on-chain: `FeeManager.owner() == timelock`, `FeeManager.factory() == VaultFactory`,
       `VaultFactory.owner() == Safe`, timelock `getMinDelay() >= 172800`, proposer/executor roles

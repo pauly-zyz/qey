@@ -13,6 +13,6 @@
   "timelock": "0xE1FF94b29Ca071B445fb26Aa67c42F5a7c820BBF",
   "timelockDelay": 172800,
   "vaultFactory": "0x7C6001AA1a7fFd59B43549AaCe04f5b5d2ef6375",
-  "sourceVerified": false,
+  "sourceVerified": true,
   "safeOwner": "0x4b08C1DbE28e4e260037299e8cb4B34c7FBe2195"
 }

@@ -1,5 +1,8 @@
 # Source verification: Robinhood Chain mainnet
 
+**Status (2026-12-16): all four contracts are verified on Blockscout.** RelayerRegistry is a
+partial match (metadata hash only). The files below stay for reproducibility.
+
 The explorer API (`robinhoodchain.blockscout.com`) answers the build environment with a bot
 challenge, so verification has to be done from a normal browser or computer. Everything needed is
 here: compiler **v0.8.28+commit.7893614a**, optimizer on, 200 runs, EVM version **cancun**, no

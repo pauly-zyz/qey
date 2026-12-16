@@ -61,8 +61,15 @@ keyset only in memory, so its 0.00012 ETH (vault `0x65E12928B3C005120315DD42bd50
 be withdrawn. The script now refuses to run when the funding cannot cover the refill fee and backs
 up the owner keyset (encrypted) before creating the vault.
 
+## Source verification (2026-12-16)
+
+All four contracts (VaultFactory, FeeManager, RelayerRegistry, TimelockController) are verified on
+`robinhoodchain.blockscout.com` from the standard-JSON inputs in
+`deployments/verification/robinhood-mainnet/` (Blockscout API, via a browser session because plain
+API clients get a bot challenge; submissions are rate-limited, so send them one at a time).
+Blockscout reported RelayerRegistry as a partial match (bytecode equal, metadata hash differs); the
+compiled code is identical to the repository source.
+
 ## Still open
 
-- Source verification on Blockscout: the explorer API blocks this build environment with a bot
-  challenge. Standard-JSON inputs and a script are in `deployments/verification/robinhood-mainnet/`.
 - Add Safe signers (3-of-5 recommended), audit, $QKEY tokenomics, relayer hosting.

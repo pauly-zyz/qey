@@ -9,6 +9,8 @@ transaction must pass the owner's on-chain **Policy** (per-transaction and daily
 target/selector allowlist, expiry, pause). A relayer pays gas and is reimbursed by the vault in
 ETH within policy limits.
 
+Website and dashboard: **https://useqkey.xyz**
+
 > **Status:** early development. Not audited. Do not use with real funds.
 
 ## Security scope (honest version)

@@ -33,7 +33,7 @@
     "url": "git+https://github.com/pauly-zyz/qey.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://github.com/pauly-zyz/qey#readme",
+  "homepage": "https://useqkey.xyz",
   "engines": {
     "node": ">=22"
   },

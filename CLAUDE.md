@@ -70,6 +70,8 @@ Elysium on 2026-12-15 (D-49); the Elysium contracts stay deployed but are archiv
 - RPC URLs, chain IDs and explorer URLs live in `config/networks.json` and `.env` (see
   `.env.example`).
 - Cloud environment "qey" allows the Robinhood Chain RPC and explorer hosts.
+- Website domain: **https://useqkey.xyz** (Vercel; `NEXT_PUBLIC_QKEY_SITE_URL`). The domain itself is
+  attached and DNS-configured in the Vercel dashboard by the project owner.
 
 ## Stack / layout
 

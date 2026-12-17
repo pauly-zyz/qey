@@ -245,3 +245,9 @@ Owner decision: launch on Robinhood Chain mainnet instead of Elysium (D-49 in `d
 - [x] Source verification on Blockscout (2026-12-16): all four contracts verified from
       `deployments/verification/robinhood-mainnet/` (RelayerRegistry as a partial match).
 - [x] Publish SDK/MCP 0.3.0 (Release workflow, 2026-12-16; `@qey/sdk` and `@qey/mcp` latest = 0.3.0).
+
+## Website domain (2026-12-17)
+
+- [x] Site origin `https://useqkey.xyz` (`apps/web/lib/site.ts`, env `NEXT_PUBLIC_QKEY_SITE_URL`):
+      metadataBase, Open Graph/Twitter image (1200x630), `robots.txt`, `sitemap.xml`; npm homepage.
+- [ ] Owner: add the domain in Vercel (Settings -> Domains) and set the DNS records it shows.
